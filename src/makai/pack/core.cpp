@@ -15,9 +15,11 @@ using namespace CryptoPP;
 using namespace Makai;
 
 using namespace Pack;
-
-//#define HANDLE_CRYPTOPP_ERROR(e) throw Error::FailedAction(e.what())
+#ifdef MAKAILIB_DEBUG_ABSOLUTELY_EVERYTHING
+#define HANDLE_CRYPTOPP_ERROR(e) throw Error::FailedAction(e.what())
+#else
 #define HANDLE_CRYPTOPP_ERROR(e) return null
+#endif
 
 u64 Makai::Pack::hashOf(ConstByteSpan<> const& data) {
 	return CTL::hash(data);

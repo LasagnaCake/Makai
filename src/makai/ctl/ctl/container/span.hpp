@@ -577,8 +577,11 @@ struct CSpan {
 			}
 		}
 
-	PointerType begin() const	{return from;	}
-	PointerType end() const		{return to;		}
+	Iterator<T const> begin() const	{return from;	}
+	Iterator<T const> end() const	{return to;		}
+
+	PointerType cbegin() const	{return from;	}
+	PointerType cend() const	{return to;		}
 
 	PointerType data() const {return from;	}
 	usize size() const {return to - from;	}

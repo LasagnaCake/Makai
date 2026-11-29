@@ -138,12 +138,12 @@ Context::MethodResult Context::callNative(usize const hash, List<Object::Storage
 		if (externalMethods.contains(hash)) {
 			MAKAILIB_DEBUGLN_FULL("Created? ", externalMethods[hash].exists());
 			if (externalMethods[hash].exists())
-				MAKAILIB_DEBUGLN_FULL("Invoker? ", externalMethods[hash]->invoker);
+				MAKAILIB_DEBUGLN_FULL("Invoker? ", externalMethods[hash]->invoker != nullptr);
 		}
 	}
 	if (!hasNativeCall(hash)) return Error::AV2_CCE_MISSING_METHOD;
 	MAKAILIB_DEBUGLN_FULL("!!! Method exists !!!");
-	MAKAILIB_DEBUGLN_FULL("Invoker? ", externalMethods[hash]->invoker);
+	MAKAILIB_DEBUGLN_FULL("Invoker? ", externalMethods[hash]->invoker != nullptr);
 	if (!externalMethods[hash]->invoker) return Error::AV2_CCE_MISSING_INVOKER;
 	if (auto err = externalMethods[hash]->validate(*this, args))
 		return *err;

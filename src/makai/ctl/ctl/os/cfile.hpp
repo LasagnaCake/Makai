@@ -10,6 +10,8 @@ CTL_NAMESPACE_BEGIN
 struct CFile {
 	constexpr CFile() {}
 
+	constexpr CFile(ref<FILE> const file) {open(file);}
+
 	constexpr CFile(cstring const path, cstring const mode) {open(path, mode);}
 
 	constexpr CFile(CFile&&)		= delete;
@@ -26,12 +28,21 @@ struct CFile {
 
 	constexpr CFile& open(cstring const path, cstring const mode) {
 		if (isOpen()) return *this;
+		managed = true;
 		file = fopen(path, mode);
+		return *this;
+	}
+
+	constexpr CFile& open(ref<FILE> const cfile) {
+		if (isOpen()) return *this;
+		managed = false;
+		file = cfile;
 		return *this;
 	}
 
 	constexpr CFile& close() {
 		if (!isOpen()) return *this;
+		if (!managed) return *this;
 		if (file) fclose(file);
 		file = nullptr;
 		return *this;
@@ -58,10 +69,15 @@ struct CFile {
 	}
 
 	template <class T>
-	constexpr bool tryWrite(ref<T> const data, usize const count = 1) {
+	constexpr bool tryWrite(ref<T const> const data, usize const count = 1) {
 		if (!isOpen()) return false;
 		fwrite(data, 1, count * sizeof(T), file);
 		return !ferror(file);
+	}
+
+	template <class T, usize N>
+	constexpr bool tryWrite(As<T const[N]> const& what) {
+		return tryWrite<T>(what, N);
 	}
 
 	constexpr ref<FILE> handle() const {return file;}
@@ -72,7 +88,23 @@ struct CFile {
 
 private:
 	ref<FILE> file = nullptr;
+	bool managed = false;
 };
+
+inline CFile& cin() {
+	static CFile file{stdin};
+	return file;
+}
+
+inline CFile& cout() {
+	static CFile file{stdout};
+	return file;
+}
+
+inline CFile& cerr() {
+	static CFile file{stderr};
+	return file;
+}
 
 CTL_NAMESPACE_END
 

@@ -324,7 +324,7 @@ Makai::UTF8StringList ATransformer::Context::pathOf(Node::Instance const& node) 
 	if (!node)
 		return Makai::UTF8StringList();
 	// CPP::Debug::breakpoint();
-	MAKAILIB_DEBUGLN_FULL("NODE_ADDR_", node.asStrong());
+	MAKAILIB_DEBUGLN_FULL("NODE_ADDR_", usize(node.asStrong()));
 	if (node->content == Node::Content::AV2_TANC_NAME) {
 		MAKAILIB_DEBUGLN_FULL("------ Left:", node->value.getString());
 		return Makai::UTF8StringList::from(node->value.getString());

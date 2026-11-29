@@ -223,7 +223,7 @@ Archive& Archive::close() {
 String Archive::makePasskey(String key, usize rounds) {
 	if (!rounds) rounds = 1;
 	while (rounds--)
-		key = Data::Hashed(
+		key = Data::hashed(
 			Data::encode(
 				Data::hmac(
 					key,

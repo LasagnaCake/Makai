@@ -152,7 +152,7 @@ struct MakePageMain: AMain {
 		showDialogOnError = false;
 	}
 
-	void write(Makai::String const& what) const override {DEBUG(what);}
+	void write(Makai::String const& what) const override {CTL::IO::write(what);}
 
 	void buildFolder(Makai::StringList const& folders, Makai::Data::Value const& env) {
 		auto const outDir = env["project"]["output"].getString();
