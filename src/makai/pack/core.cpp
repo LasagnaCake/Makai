@@ -2,6 +2,7 @@
 #include <cryptopp/zlib.h>
 #include <cryptopp/modes.h>
 #include <cryptopp/sha3.h>
+#include <cryptopp/gcm.h>
 #include <cryptopp/randpool.h>
 
 #include "core.hpp"
@@ -11,21 +12,23 @@
 
 using namespace CryptoPP;
 
-
 using namespace Makai;
 
 using namespace Pack;
+
+//#define HANDLE_CRYPTOPP_ERROR(e) throw Error::FailedAction(e.what())
+#define HANDLE_CRYPTOPP_ERROR(e) return null
 
 u64 Makai::Pack::hashOf(ConstByteSpan<> const& data) {
 	return CTL::hash(data);
 }
 
-
 template<class T>
-static Nullable<Bytes<>> cbcTransform(
+static Nullable<Bytes<>> streamTransform(
 	ConstByteSpan<> const&	data,
 	String const&			password	= "",
-	Bytes<>					block		= {}
+	Bytes<>					block		= {},
+	bool					pad			= false
 ) try {
 	std::string result;
 	T tf;
@@ -40,12 +43,38 @@ static Nullable<Bytes<>> cbcTransform(
 		new StreamTransformationFilter(
 			tf,
 			new StringSink(result),
-			CryptoPP::BlockPaddingSchemeDef::BlockPaddingScheme::NO_PADDING
+			pad ? StreamTransformationFilter::PKCS_PADDING : StreamTransformationFilter::NO_PADDING
 		)
 	);
 	return Bytes<>((ref<byte>)result.data(), result.size());
 } catch (std::exception const& e) {
-	throw Error::FailedAction(e.what());
+	HANDLE_CRYPTOPP_ERROR(e);
+}
+
+template<class T>
+static Nullable<Bytes<>> aefTransform(
+	ConstByteSpan<> const&	data,
+	String const&			password	= "",
+	Bytes<>					block		= {}
+) try {
+	std::string result;
+	T ff;
+	String pass = password;
+	pass.resize(ff.MaxKeyLength(), ' ');
+	block.resize(12, ' ');
+	ff.SetKeyWithIV((ref<byte>)pass.data(), pass.size(), (ref<byte>)block.data(), 16);
+	StringSource ss(
+		data.data(),
+		data.size(),
+		true,
+		new AuthenticatedEncryptionFilter(
+			ff,
+			new StringSink(result)
+		)
+	);
+	return Bytes<>((ref<byte>)result.data(), result.size());
+} catch (std::exception const& e) {
+	HANDLE_CRYPTOPP_ERROR(e);
 }
 
 template<Makai::Type::Equal<Deflator> T>
@@ -78,25 +107,46 @@ static Nullable<Bytes<>> flate(
 	}
 	return Bytes<>((ref<byte>)result.data(), result.size());
 } catch (std::exception const& e) {
-	throw Error::FailedAction(e.what());
+	HANDLE_CRYPTOPP_ERROR(e);
 }
 
 template<typename T>
-static Nullable<Bytes<>> cbcEncrypt(
+static Nullable<Bytes<>> streamEncrypt(
+	ConstByteSpan<> const&	data,
+	String const&			password	= "",
+	Bytes<> const&			block		= {},
+	bool					pad			= false
+) {
+	return streamTransform<typename T::Encryption>(data, password, block, pad);
+}
+
+template<typename T>
+static Nullable<Bytes<>> streamDecrypt(
+	ConstByteSpan<> const&	data,
+	String const&			password	= "",
+	Bytes<> const&			block		= {},
+	bool					pad			= false
+) {
+	return streamTransform<typename T::Decryption>(data, password, block, pad);
+}
+
+
+template<typename T>
+static Nullable<Bytes<>> aefEncrypt(
 	ConstByteSpan<> const&	data,
 	String const&			password	= "",
 	Bytes<> const&			block		= {}
 ) {
-	return cbcTransform<typename CBC_Mode<T>::Encryption>(data, password, block);
+	return aefTransform<typename T::Encryption>(data, password, block);
 }
 
 template<typename T>
-static Nullable<Bytes<>> cbcDecrypt(
+static Nullable<Bytes<>> aefDecrypt(
 	ConstByteSpan<> const&	data,
 	String const&			password	= "",
 	Bytes<> const&			block		= {}
 ) {
-	return cbcTransform<typename CBC_Mode<T>::Decryption>(data, password, block);
+	return aefTransform<typename T::Decryption>(data, password, block);
 }
 
 Nullable<Bytes<>> Makai::Pack::encrypt(
@@ -108,7 +158,9 @@ Nullable<Bytes<>> Makai::Pack::encrypt(
 	switch (method) {
 		default: return null;
 		case Encryption::PE_NO_ENCRYPTION:	return Bytes<>(data);
-		case Encryption::PE_AES256:			return cbcEncrypt<AES>(data, password, block);
+		case Encryption::PE_CBC_AES256:		return streamEncrypt<CBC_Mode<AES>>(data, password, block, true);
+		case Encryption::PE_CTR_AES256:		return streamEncrypt<CTR_Mode<AES>>(data, password, block, false);
+		case Encryption::PE_GCM_AES256:		return aefEncrypt<GCM<AES>>(data, password, block);
 	}
 	return null;
 }
@@ -122,7 +174,9 @@ Nullable<Bytes<>> Makai::Pack::decrypt(
 	switch (method) {
 		default: return null;
 		case Encryption::PE_NO_ENCRYPTION:	return Bytes<>(data);
-		case Encryption::PE_AES256:			return cbcDecrypt<AES>(data, password, block);
+		case Encryption::PE_CBC_AES256:		return streamDecrypt<CBC_Mode<AES>>(data, password, block, true);
+		case Encryption::PE_CTR_AES256:		return streamDecrypt<CTR_Mode<AES>>(data, password, block, false);
+		case Encryption::PE_GCM_AES256:		return aefDecrypt<GCM<AES>>(data, password, block);
 	}
 	return null;
 }

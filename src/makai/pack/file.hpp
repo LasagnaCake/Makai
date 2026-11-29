@@ -17,7 +17,7 @@ namespace Makai::Pack {
 	struct [[CTL_PACKED_STRUCT]] PackedEntry {
 		struct [[CTL_PACKED_STRUCT]] Mode {
 			Compression		compression	= Compression::PC_ZIP;
-			Encryption		encryption	= Encryption::PE_AES256;
+			Encryption		encryption	= Encryption::PE_CTR_AES256;
 			u8				level		= 9;
 		};
 
@@ -122,6 +122,8 @@ namespace Makai::Pack {
 		constexpr operator bool() const	{return exists();	}
 
 		static UTF8String normalized(UTF8String path);
+
+		static String makePasskey(String password, usize rounds = 8);
 
 	private:
 		bool						isOpen = false;

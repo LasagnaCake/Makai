@@ -87,7 +87,7 @@ namespace Command {
 		{
 			Makai::Pack::Archive pa;
 			pa.open(
-				Makai::Data::hashed(cfg["pass"].getString(), Makai::Data::HashMode::HM_SHA3_256),
+				Makai::Pack::Archive::makePasskey(cfg["pass"].getString(), 8),
 				Makai::Pack::Archive::Destination::create<Makai::Pack::BF::Writer>(outFile)
 			);
 			DEBUGLN("Folder: ", source);
@@ -110,7 +110,7 @@ namespace Command {
 		{
 			Makai::Pack::Archive pa;
 			pa.open(
-				Makai::Data::hashed(cfg["pass"].getString(), Makai::Data::HashMode::HM_SHA3_256),
+				Makai::Pack::Archive::makePasskey(cfg["pass"].getString(), 8),
 				Makai::Pack::Archive::Source::create<Makai::InputFileStream<Makai::Bytes<>>>(cfg["__args"][1].getString())
 			);
 			pa.files().then([&] (auto const& files) {
@@ -129,7 +129,7 @@ namespace Command {
 
 	static void doKeygen(Makai::Data::Value const& cfg) {
 		usize sz = srng.number<usize>(64, 128);
-		CTL::String passhash = Makai::Data::hashed(cfg["pass"].getString(), Makai::Data::HashMode::HM_SHA3_512);
+		CTL::String passhash = Makai::Pack::Archive::makePasskey(cfg["pass"].getString(), 8);
 		if (cfg["type"].getString() == "embed") {
 			CTL::String const pkid = CTL::toString("PASSKEY_ID", srng.integer<usize>(), "EX");
 			CTL::String keyfile = "";
@@ -189,13 +189,13 @@ namespace Command {
 		CTL::Bytes<> salt = cfg["pass"].getString().toBytes();
 		auto const rounds = cfg["gen"].getUnsigned();
 		for (usize i = 0; i < rounds; ++i)
-			salt = Makai::Data::hashed(
+			salt = Makai::Pack::Archive::makePasskey(
 				CTL::String::fromBytes(salt)
 			+	Makai::Data::encode(
 					generateSalt(),
 					Makai::Data::EncodingType::ET_BASE64
 				),
-				Makai::Data::HashMode::HM_SHA3_512
+				2
 			).toBytes();
 		DEBUGLN(
 			"base64:",

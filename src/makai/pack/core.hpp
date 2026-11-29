@@ -7,7 +7,9 @@ namespace Makai::Pack {
 	/// @brief Encryption method.
 	enum class Encryption: u16 {
 		PE_NO_ENCRYPTION,
-		PE_AES256
+		PE_CBC_AES256,
+		PE_CTR_AES256,
+		PE_GCM_AES256
 	};
 
 	/// @brief Compression method.
@@ -19,27 +21,27 @@ namespace Makai::Pack {
 	/// @brief Encrypts data.
 	/// @param data Data to encrypt.
 	/// @param password Password to use. Can be a hashed string. By default, it is empty.
-	/// @param method Encryption method. By default, it is `Encryption::PE_AES256`.
+	/// @param method Encryption method. By default, it is `Encryption::PE_CTR_AES256`.
 	/// @param block IV block. By default, it is set to all zeroes.
 	/// @return Encrypted data.
 	Nullable<Bytes<>> encrypt(
 		ConstByteSpan<> const&	data,
 		Bytes<> const&			block,
 		String const&			key		= "",
-		Encryption const		method	= Encryption::PE_AES256
+		Encryption const		method	= Encryption::PE_CTR_AES256
 	);
 
 	/// @brief Decrypts data.
 	/// @param data Data to decrypt.
 	/// @param password Password to use. Can be a hashed string. By default, it is empty.
-	/// @param method Decryption method. By default, it is `Encryption::PE_AES256`.
+	/// @param method Decryption method. By default, it is `Encryption::PE_CTR_AES256`.
 	/// @param block IV block. By default, it is set to all zeroes.
 	/// @return Decrypted data.
 	Nullable<Bytes<>> decrypt(
 		ConstByteSpan<> const&	data,
 		Bytes<> const&			block,
 		String const&			key		= "",
-		Encryption const		method	= Encryption::PE_AES256
+		Encryption const		method	= Encryption::PE_CTR_AES256
 	);
 
 	/// @brief Compresses data.
@@ -67,14 +69,14 @@ namespace Makai::Pack {
 	/// @brief Encrypts data.
 	/// @param data Data to encrypt.
 	/// @param password Password to use. Can be a hashed string. By default, it is empty.
-	/// @param method Encryption method. By default, it is `Encryption::PE_AES256`.
+	/// @param method Encryption method. By default, it is `Encryption::PE_CTR_AES256`.
 	/// @param block IV block. By default, it is set to all zeroes.
 	/// @return Encrypted data.
 	inline Nullable<Bytes<>> encrypt(
 		Bytes<> const&		data,
 		Bytes<> const&		block,
 		String const&		key		= "",
-		Encryption const	method	= Encryption::PE_AES256
+		Encryption const	method	= Encryption::PE_CTR_AES256
 	) {
 		return encrypt(data.span(), block, key, method);
 	}
@@ -82,14 +84,14 @@ namespace Makai::Pack {
 	/// @brief Decrypts data.
 	/// @param data Data to decrypt.
 	/// @param password Password to use. Can be a hashed string. By default, it is empty.
-	/// @param method Decryption method. By default, it is `Encryption::PE_AES256`.
+	/// @param method Decryption method. By default, it is `Encryption::PE_CTR_AES256`.
 	/// @param block IV block. By default, it is set to all zeroes.
 	/// @return Decrypted data.
 	inline Nullable<Bytes<>> decrypt(
 		Bytes<> const&		data,
 		Bytes<> const&		block,
 		String const&		key		= "",
-		Encryption const	method	= Encryption::PE_AES256
+		Encryption const	method	= Encryption::PE_CTR_AES256
 	) {
 		return decrypt(data.span(), block, key, method);
 	}
@@ -124,7 +126,7 @@ namespace Makai::Pack {
 		ConstByteSpan<> const&	data,
 		Bytes<> const&			block,
 		String const&			key		= "",
-		Encryption const		enc		= Encryption::PE_AES256,
+		Encryption const		enc		= Encryption::PE_CTR_AES256,
 		Compression const		comp	= Compression::PC_ZIP,
 		uint8 const				level	= 9
 	);
@@ -133,7 +135,7 @@ namespace Makai::Pack {
 		ConstByteSpan<> const&	data,
 		Bytes<> const&			block,
 		String const&			key		= "",
-		Encryption const		enc		= Encryption::PE_AES256,
+		Encryption const		enc		= Encryption::PE_CTR_AES256,
 		Compression const		comp	= Compression::PC_ZIP,
 		uint8 const				level	= 9
 	);
@@ -142,7 +144,7 @@ namespace Makai::Pack {
 		Bytes<> const&		data,
 		Bytes<> const&		block,
 		String const&		key		= "",
-		Encryption const	enc		= Encryption::PE_AES256,
+		Encryption const	enc		= Encryption::PE_CTR_AES256,
 		Compression const	comp	= Compression::PC_ZIP,
 		uint8 const			level	= 9
 	) {
@@ -153,7 +155,7 @@ namespace Makai::Pack {
 		Bytes<> const&		data,
 		Bytes<> const&		block,
 		String const&		key		= "",
-		Encryption const	enc		= Encryption::PE_AES256,
+		Encryption const	enc		= Encryption::PE_CTR_AES256,
 		Compression const	comp	= Compression::PC_ZIP,
 		uint8 const			level	= 9
 	) {

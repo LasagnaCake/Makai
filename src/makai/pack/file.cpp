@@ -1,5 +1,7 @@
 #include "file.hpp"
 
+#include "../data/data.hpp"
+
 using namespace Makai::Pack;
 
 using namespace Makai;
@@ -16,17 +18,15 @@ static CTL::Random::Engine::Secure& rng() {
 }
 
 Bytes<> Block::createFor(Encryption const mode) {
+	Bytes<> bk;
 	switch (mode) {
-		case Encryption::PE_NO_ENCRYPTION:
-			return Bytes<>();
-		case Encryption::PE_AES256: {
-			Bytes<> str;
-			str.resize(16, 0);
-			for (auto& c: str)
-				c = rng().next() % 0xFF;
-			return str;
-		};
+		case Encryption::PE_NO_ENCRYPTION: break;
+		case Encryption::PE_CBC_AES256:
+		case Encryption::PE_CTR_AES256: bk.resize(16, 0); break;
+		case Encryption::PE_GCM_AES256: bk.resize(12, 0); break;
 	}
+	for (auto& c: bk) c = rng().next() % 0xFF;
+	return bk;
 	return Bytes<>();
 }
 
@@ -218,4 +218,23 @@ Archive& Archive::close() {
 	inBuf.clear();
 	outBuf.clear();
 	return *this;
+}
+
+String Archive::makePasskey(String key, usize rounds) {
+	if (!rounds) rounds = 1;
+	while (rounds--)
+		key = Data::Hashed(
+			Data::encode(
+				Data::hmac(
+					key,
+					Data::hashed(
+						key,
+						Data::HashMode::HM_SHA3_512
+					), Data::HashMode::HM_SHA3_512
+				).reverse().toBytes(),
+				Data::EncodingType::ET_BASE64
+			),
+			Data::HashMode::HM_SHA3_512
+		);
+	return key;
 }
