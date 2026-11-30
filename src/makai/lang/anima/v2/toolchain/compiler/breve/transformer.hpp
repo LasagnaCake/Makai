@@ -111,7 +111,7 @@ namespace Makai::Anima::V2::Toolchain::Compiler::Breve::Transformer {
 			Makai::Result<Namespace::Instance, String> reify(Node::Instance const& node, ReificationArgs const& targs);
 			SymbolTable::Template::Instance templateFor(Node::Instance const& node);
 
-			static Namespace::TypeRef infoType();
+			static Namespace::TypeRef metaInfoType();
 
 			static Result info(Namespace::Instance const& ns);
 

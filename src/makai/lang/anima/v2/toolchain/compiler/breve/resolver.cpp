@@ -1063,6 +1063,10 @@ Node::Instance PromotionResolver::resolve(Parser& parser, Node::Instance const& 
 	result->content = Node::Content::AV2_TANC_PROMOTION;
 	if (parser.context.peek().type == LTS_TT_QUESTION)
 		result->base = parser.context.next().token();
+	if (parser.context.peek().type == LTS_TT_COLON) {
+		result->base = parser.context.next().token();
+		result->content = Node::Content::AV2_TANC_DEMOTION;
+	}
 	else result->leftSide = parser.nextExpression();
 	return result;
 }

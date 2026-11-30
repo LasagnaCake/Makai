@@ -1608,6 +1608,7 @@ ATransformer::Result Expression::transform(Context& context, Node::Instance cons
 		case Node::Content::AV2_TANC_PROOF:					return context.transform<Proof>(node);
 		case Node::Content::AV2_TANC_ASSERTION:				return context.transform<Assertion>(node);
 		case Node::Content::AV2_TANC_PROMOTION:				return context.transform<Promotion>(node);
+		case Node::Content::AV2_TANC_DEMOTION:				return context.transform<Demotion>(node);
 		case Node::Content::AV2_TANC_FILE_MODULE_DECL:		return context.transform<FileModule>(node);
 		case Node::Content::AV2_TANC_EXIT:					return context.transform<Exit>(node);
 		case Node::Content::AV2_TANC_STRING_INTERPOLATION:	return context.transform<StringInterpolation>(node);
@@ -3099,6 +3100,8 @@ ATransformer::Result Assertion::transform(Context& context, Node::Instance const
 }
 
 ATransformer::Result Promotion::transform(Context& context, Node::Instance const& node) {
+	if (node->base.type == LTS_TT_QUESTION)
+		return {.scope = context.metaInfoType()->scope.asStrong(), .type = context.metaInfoType()};
 	auto const sym = context.getExpression(node->leftSide);
 	auto result = context.info(sym.scope);
 	return sym;
@@ -3108,14 +3111,14 @@ ATransformer::Result Demotion::transform(Context& context, Node::Instance const&
 	auto const expr = context.getExpression(node->leftSide);
 	if (expr.direct.isUndefined())
 		context.error("Value is not meta!", node->leftSide);
-	if (expr.type != context.infoType())
+	if (expr.type != context.metaInfoType())
 		context.error("Value is not meta!", node->leftSide);
 	String const id = expr.direct.getString();
 	auto const mac = id.splitAtFirst('@');
 	if (mac.front() == "type") {
 		if (!context.symbols.types.contains(mac.back()))
 			context.error("This type does not exist!", node->leftSide);
-		return {.type = context.symbols.types[mac.back()]};
+		return {.scope = context.symbols.all[mac.back()], .type = context.symbols.types[mac.back()]};
 	}
 	if (!context.symbols.all.contains(mac.back()))
 		context.error("This symbol does not exist!", node->leftSide);
@@ -4112,11 +4115,12 @@ Makai::Nullable<bool> ATransformer::Context::satisfies(Namespace::VariableRef co
 	return constraint->value.getBoolean();
 }
 
-Namespace::TypeRef ATransformer::Context::infoType() {
+Namespace::TypeRef ATransformer::Context::metaInfoType() {
 	static Namespace::TypeRef const type = [] {
 		auto const t = type.create();
-		t->name = "::meta";
+		t->name = "#symbol";
 		t->flags.hasNoResult = true;
+		t->scope = t->scope.create("#symbol");
 		return t;
 	} ();
 	return type;
@@ -4132,7 +4136,7 @@ ATransformer::Result ATransformer::Context::info(Namespace::Instance const& ns) 
 	else if (ns->attribute)	id = "attr@";
 	else					id = "ns@";
 	id += ns->metaID();
-	return {.scope = ns, .type = infoType(), .direct = id};
+	return {.scope = ns, .type = metaInfoType(), .direct = id};
 }
 
 Makai::Function<File(Makai::UTF8String const&)> Import::importer = [] (auto const&) -> File {
