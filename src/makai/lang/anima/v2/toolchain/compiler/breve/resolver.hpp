@@ -342,7 +342,7 @@ namespace Makai::Anima::V2::Toolchain::Compiler::Breve {
 	};
 
 	struct PromotionResolver: AResolver {
-		PromotionResolver(): AResolver() {}
+		PromotionResolver(): AResolver(Parser::Precedence::AV2_TAPP_PREFIX, true) {}
 		virtual ~PromotionResolver() {}
 		Node::Instance resolve(Parser& parser, Node::Instance const& lhs, BaseContext::Axiom const& token) override;
 	};

@@ -1067,7 +1067,7 @@ Node::Instance PromotionResolver::resolve(Parser& parser, Node::Instance const& 
 		result->base = parser.context.next().token();
 		result->content = Node::Content::AV2_TANC_DEMOTION;
 	}
-	else result->leftSide = parser.nextExpression();
+	else result->leftSide = parser.nextExpression(precedence);
 	return result;
 }
 

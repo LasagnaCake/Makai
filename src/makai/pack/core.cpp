@@ -38,7 +38,7 @@ static Nullable<Bytes<>> streamTransform(
 	String pass = password;
 	pass.resize(tf.MaxKeyLength(), ' ');
 	block.resize(16, ' ');
-	tf.SetKeyWithIV((ref<byte>)pass.data(), pass.size(), (ref<byte>)block.data(), 16);
+	tf.SetKeyWithIV((ref<byte>)pass.data(), pass.size(), (ref<byte>)block.data(), block.size());
 	StringSource ss(
 		data.data(),
 		data.size(),
@@ -65,7 +65,7 @@ static Nullable<Bytes<>> aefTransform(
 	String pass = password;
 	pass.resize(ff.MaxKeyLength(), ' ');
 	block.resize(12, ' ');
-	ff.SetKeyWithIV((ref<byte>)pass.data(), pass.size(), (ref<byte>)block.data(), 16);
+	ff.SetKeyWithIV((ref<byte>)pass.data(), pass.size(), (ref<byte>)block.data(), block.size());
 	StringSource ss(
 		data.data(),
 		data.size(),
@@ -194,7 +194,7 @@ Nullable<Bytes<>> Makai::Pack::compress(
 	Compression const		method,
 	uint8 const				level
 ) {
-	return flate<true>(data, method, level);
+	return flate<false>(data, method, level);
 }
 
 Nullable<Bytes<>> Makai::Pack::decompress(
@@ -202,7 +202,7 @@ Nullable<Bytes<>> Makai::Pack::decompress(
 	Compression const		method,
 	uint8 const				level
 ) {
-	return flate<false>(data, method, level);
+	return flate<true>(data, method, level);
 }
 
 
