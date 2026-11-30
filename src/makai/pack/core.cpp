@@ -4,6 +4,7 @@
 #include <cryptopp/sha3.h>
 #include <cryptopp/gcm.h>
 #include <cryptopp/randpool.h>
+#include <cryptopp/filters.h>
 
 #include "core.hpp"
 
@@ -79,34 +80,39 @@ static Nullable<Bytes<>> aefTransform(
 	HANDLE_CRYPTOPP_ERROR(e);
 }
 
-template<Makai::Type::Equal<Deflator> T>
-static T* getFlator(std::string& result, uint8 const level) {
-	return new T(new StringSink(result), level);
+using Flator = Unique<BufferedTransformation>;
+
+template<class T, bool I>
+static Flator getFlator(std::string& result, uint8 const level) {
+	if constexpr (I)
+		return Flator::create<T>(new StringSink(result));
+	else return Flator::create<T>(new StringSink(result), level);
 }
 
-template<Makai::Type::Equal<Inflator> T>
-static T* getFlator(std::string& result, uint8 const level) {
-	return new T(new StringSink(result));
-}
+template <bool I>
+using Zip = Meta::If<I, Inflator, Deflator>;
 
-template<class T>
+template<bool I>
 static Nullable<Bytes<>> flate(
 	ConstByteSpan<> const&	data,
 	Compression const&		method	= Compression::PC_ZIP,
-	uint8 const				level	= 9
+	uint8					level	= 9
 ) try {
+	if (method == Compression::PC_NO_COMPRESSION) return Bytes<>(data);
+	level = Makai::Math::clamp<uint8>(level, 0, 9);
 	std::string result;
+	Flator flator;
 	switch (method) {
-	case Compression::PC_NO_COMPRESSION: return Bytes<>(data);
-	case Compression::PC_ZIP: {
-			StringSource ss(
-				data.data(),
-				data.size(),
-				true,
-				getFlator<T>(result, Makai::Math::clamp<uint8>(level, 0, 9))
-			);
-		}
+	default: return Bytes<>(data);
+	case Compression::PC_ZIP: flator = getFlator<Zip<I>, I>(result, level); break;
 	}
+	StringSource ssrc(
+		data.data(),
+		data.size(),
+		true,
+		new Redirector(*flator)
+	);
+	flator->MessageEnd();
 	return Bytes<>((ref<byte>)result.data(), result.size());
 } catch (std::exception const& e) {
 	HANDLE_CRYPTOPP_ERROR(e);
@@ -188,7 +194,7 @@ Nullable<Bytes<>> Makai::Pack::compress(
 	Compression const		method,
 	uint8 const				level
 ) {
-	return flate<Deflator>(data, method, level);
+	return flate<true>(data, method, level);
 }
 
 Nullable<Bytes<>> Makai::Pack::decompress(
@@ -196,7 +202,7 @@ Nullable<Bytes<>> Makai::Pack::decompress(
 	Compression const		method,
 	uint8 const				level
 ) {
-	return flate<Inflator>(data, method, level);
+	return flate<false>(data, method, level);
 }
 
 

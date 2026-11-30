@@ -210,7 +210,7 @@ struct Unique:
 	/// @return Unique pointer.
 	template<class... Args>
 	constexpr static SelfType create(Args&&... args) {
-		return SelfType(new DataType(forward<Args>(args)...));
+		return SelfType(new DataType(::CTL::forward<Args>(args)...));
 	}
 
 	/// @brief Creates an unique pointer.
@@ -220,7 +220,7 @@ struct Unique:
 	/// @return Unique pointer.
 	template<Type::Derived<DataType> TDerived, class... Args>
 	constexpr static SelfType create(Args&&... args) {
-		return SelfType(new TDerived(forward<Args>(args)...));
+		return SelfType(new TDerived(::CTL::forward<Args>(args)...));
 	}
 
 private:

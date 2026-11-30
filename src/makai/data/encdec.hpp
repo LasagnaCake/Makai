@@ -6,7 +6,7 @@
 /// @brief Data manipulation facilities.
 namespace Makai::Data {
 	/// @brief Binary data encoding type.
-	enum class EncodingType {
+	enum class EncodingType: u16 {
 		ET_UNKNOWN = -1,
 		ET_BASE32,
 		ET_BASE64,

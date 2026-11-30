@@ -1,5 +1,6 @@
 #include <cryptopp/sha.h>
 #include <cryptopp/sha3.h>
+#include <cryptopp/blake2.h>
 
 #include "hash.hpp"
 
@@ -34,7 +35,9 @@ BinaryData<> Makai::Data::hashed(BinaryData<> const& data, HashMode const mode) 
 		case HashMode::HM_SHA3_384:	return hashData<CryptoPP::SHA3_384>(data);
 		case HashMode::HM_SHA3_512:	return hashData<CryptoPP::SHA3_512>(data);
 		case HashMode::HM_SHA1:		return hashData<CryptoPP::SHA1>(data);
-	};
+		case HashMode::HM_BLAKE2B:	return hashData<CryptoPP::BLAKE2b>(data);
+		case HashMode::HM_BLAKE2S:	return hashData<CryptoPP::BLAKE2s>(data);
+	}
 	return data;
 }
 
@@ -50,7 +53,9 @@ String Makai::Data::hashed(String const& str, HashMode const mode) {
 		case HashMode::HM_SHA3_384: return hashString<CryptoPP::SHA3_384>(str);
 		case HashMode::HM_SHA3_512: return hashString<CryptoPP::SHA3_512>(str);
 		case HashMode::HM_SHA1:		return hashString<CryptoPP::SHA1>(str);
-	};
+		case HashMode::HM_BLAKE2B:	return hashString<CryptoPP::BLAKE2b>(str);
+		case HashMode::HM_BLAKE2S:	return hashString<CryptoPP::BLAKE2s>(str);
+	}
 	return str;
 }
 

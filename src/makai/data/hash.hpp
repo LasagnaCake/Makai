@@ -6,12 +6,14 @@
 /// @brief Data manipulation facilities.
 namespace Makai::Data {
 	/// @brief Data hash mode.
-	enum class HashMode {
+	enum class HashMode: u16 {
 		HM_SHA3_224,
 		HM_SHA3_256,
 		HM_SHA3_384,
 		HM_SHA3_512,
 		HM_SHA1,
+		HM_BLAKE2B,
+		HM_BLAKE2S,
 	};
 
 	/// @brief Hashes the given bytes in a given hashing scheme.
