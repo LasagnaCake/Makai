@@ -45,7 +45,7 @@ struct FetchMain: AMain {
 		Makai::String buf;
 		Makai::String data;
 		buf.reserve(255, '\0');
-		while (auto const sx = Makai::cin().tryRead(buf, 255))
+		while (auto const sx = Makai::cin().tryRead(buf.data(), buf.size()))
 			data += buf.sliced(0, sx.value());
 		Makai::Net::HTTP::Request req;
 		auto const action = args["action"].getString().lower();
@@ -59,11 +59,11 @@ struct FetchMain: AMain {
 		else error("Unsupported request type!");
 		req.data = data;
 		auto const resp = Makai::Net::HTTP::fetch(
-			data["__data"][0].getString(),
+			args["__args"][0].getString(),
 			req
 		);
 		if (resp != decltype(resp.type)::MN_HRS_OK)
-			error("Request failed with error [" + Makai::toString(Makai::enumcast(resp.type)) + "]!\n\n" + content);
+			error("Request failed with error [" + Makai::toString(Makai::enumcast(resp.type)) + "]!\n\n" + resp.content);
 	}
 };
 
