@@ -89,7 +89,7 @@ struct Data2DataMain: AMain {
 				parse = convert(parse, srcType, destType);
 			if (args.contains("out"))
 				Makai::File::saveText(args["out"].getString(), parse);
-			else std::cout << parse;
+			else Makai::Console::print(parse);
 		}
 	}
 };

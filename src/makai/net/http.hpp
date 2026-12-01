@@ -5,7 +5,7 @@
 
 namespace Makai::Net::HTTP {
 	struct Response {
-		enum class Status: uint32 {
+		enum class Status: u32 {
 			MN_HRS_CURL_ERROR	= 1,
 			MN_HRS_HTTP_START	= 100,
 			MN_HRS_OK			= 200,

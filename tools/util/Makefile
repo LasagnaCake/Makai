@@ -81,7 +81,7 @@ endif
 .ONESHELL:
 .SHELLFLAGS = -ec
 
-tooling: prologue d2d packer mkpg finale # concerto
+tooling: prologue d2d fetch packer mkpg finale # concerto
 
 all: tooling
 
@@ -107,6 +107,9 @@ mkpg:
 	$(call compile, $@)
 
 d2d:
+	$(call compile, $@)
+
+fetch:
 	$(call compile, $@)
 
 mk-push:
