@@ -17,12 +17,16 @@ struct FetchMain: AMain {
 		Makai::Data::Value cfg;
 		cfg["help"]	= false;
 		cfg["type"]	= "get";
+		cfg["echo"]	= false;
+		cfg["flow"]	= false;
 		return cfg;
 	}
 
 	static void translationBase(Makai::CLI::Parser::Translation& tl) {
 		tl["H"]		= "help";
 		tl["t"]		= "type";
+		tl["E"]		= "echo";
+		tl["F"]		= "flow";
 	}
 
 	using TokenType = Lexer::CStyle::TokenStream::Token::Type;
@@ -42,13 +46,11 @@ struct FetchMain: AMain {
 			return helpMessage();
 		if (args["__args"].size() < 1)
 			error("Missing target URL!");
-		Makai::String buf;
-		Makai::String data;
-		buf.reserve(255, '\0');
-		while (auto const sx = Makai::cin().tryRead(buf.data(), buf.size()))
-			data += buf.sliced(0, sx.value());
+		Makai::String data = Makai::IO::readAll().orElse("");
+		if (args.fetch("echo", false))
+			Makai::IO::writeLine("body:\n", data);
 		Makai::Net::HTTP::Request req;
-		auto const action = args["action"].getString().lower();
+		auto const action = args["type"].getString().lower();
 		if (action == "get")			req.type = decltype(req.type)::MN_HRT_GET;
 		else if (action == "head")		req.type = decltype(req.type)::MN_HRT_HEAD;
 		else if (action == "post")		req.type = decltype(req.type)::MN_HRT_POST;
@@ -62,8 +64,13 @@ struct FetchMain: AMain {
 			args["__args"][0].getString(),
 			req
 		);
-		if (resp != decltype(resp.type)::MN_HRS_OK)
-			error("Request failed with error [" + Makai::toString(Makai::enumcast(resp.type)) + "]!\n\n" + resp.content);
+		Makai::Data::Value rv;
+		rv["status"] = Makai::enumcast(resp.status);
+		rv["time"] = resp.time;
+		rv["source"] = resp.source;
+		rv["header"] = resp.header;
+		rv["body"] = resp.content;
+		Makai::IO::writeLine(args.fetch("flow", false) ? rv.toFLOWString("  ") : rv.toJSONString("  "));
 	}
 };
 

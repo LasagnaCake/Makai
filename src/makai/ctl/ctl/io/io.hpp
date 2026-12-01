@@ -4,6 +4,7 @@
 #include "console.hpp"
 #include "ansi.hpp"
 #include "write.hpp"
+#include "read.hpp"
 #include "writer.hpp"
 
 #endif // CTL_IO_H

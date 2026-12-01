@@ -133,8 +133,8 @@ struct Data2DataMain: AMain {
 			return Command::invoke({"sudo", StringList::from("sh")});
 		else if (cd.name == "run")
 			return Command::invoke({"./" + cmd.name, cmd.args});
-		else if (cd.name == "rbv")
-			return Command::invoke({"art", {"-S", "-BA:C", "-BA:T", "-BA:S", "--pipe", cmd.args.join(" ")}});
+		else if (cd.name == "bar")
+			return Command::invoke({"art", {"-S", "-BA:C", "-BA:T", "-BA:S", "-*source", cmd.args.join(" ")}});
 		else if (cd.name == "echo")
 			writeLine(cmd.args.join(" "));
 		else return Command::invoke(cmd);
@@ -174,7 +174,7 @@ struct Data2DataMain: AMain {
 
 	void run(Makai::Data::Value const& args) override {
 		if (args.fetch("help", false))
-			helpMessage()
+			helpMessage();
 		else if (args.contains("exec")) {
 			auto const commands = args["__args"].toList<String>([] (auto const& e) {return e.getString()});
 			String com = "";
@@ -184,15 +184,10 @@ struct Data2DataMain: AMain {
 		} else {
 			cstring line = nullptr;
 			while (true) {
-				String line;
-				while ((true)) {
-					char const c = fgetc(stdin);
-					while (c == '\\') c = (fgetc(stdin), fgetc(stdin));
-					if (c == '\n') break;
-					else line.pushBack(c);
-				}
-				if (line.isNullOrSpaces()) continue;
-				doLine(line);
+				String line = Makai::IO::readLine();
+				if (!line) break;
+				if (line.value().isNullOrSpaces()) continue;
+				doLine(line.value());
 			}
 		}
 	}

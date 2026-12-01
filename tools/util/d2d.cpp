@@ -27,6 +27,7 @@ struct Data2DataMain: AMain {
 		cfg["help"]	= false;
 		cfg["from"]	= "flow";
 		cfg["to"]	= "json";
+		cfg["pipe"]	= false;
 		return cfg;
 	}
 
@@ -35,6 +36,7 @@ struct Data2DataMain: AMain {
 		tl["f"]		= "file";
 		tl["o"]		= "out";
 		tl["in"]	= "from";
+		tl["P"]		= "pipe";
 	}
 
 	Data2DataMain(Makai::CLI::Parser& cli): AMain(cli) {
@@ -80,7 +82,9 @@ struct Data2DataMain: AMain {
 			String parse;
 			if (args.contains("file")) {
 				parse = Makai::File::getText(args["file"].getString());
-			} else if (args["__args"].size() < 1)
+			} else if (args.fetch("pipe", false))
+				parse = Makai::IO::readAll().orElse("");
+			else if (args["__args"].size() < 1)
 				throw Error::FailedAction("Expected file content to follow 'd2d'!");
 			else parse = args["__args"][0].getString();
 			auto const srcType = fromString(args["from"].getString());

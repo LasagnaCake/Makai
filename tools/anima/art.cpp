@@ -293,7 +293,7 @@ struct ARTEMain: Makai::AMain {
 				Makai::String fdata;
 				if (args.contains("pipe")) {
 					fpath="<<stdin>>.bv";
-					fdata = args["pipe"].getString();
+					fdata = Makai::IO::readAll().orElse("");
 				} else {
 					fpath = args["__args"][0].getString();
 					fdata = Makai::File::getText(fpath);

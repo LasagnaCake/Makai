@@ -62,15 +62,33 @@ struct CFile {
 	template <class T>
 	constexpr Nullable<usize> tryRead(ref<T> const out, usize const count = 1) {
 		if (!isOpen()) return null;
+		if (!out) return null;
 		auto const total = fread(out, 1, count * sizeof(T), file);
 		if (ferror(file))
 			return null;
 		return total;
 	}
 
+
+	template <class T>
+	constexpr Nullable<usize> tryReadUntil(T const& end, ref<T> out, usize count = 1) {
+		if (!isOpen()) return null;
+		if (!out) return null;
+		usize total = 0;
+		while (count) {
+			total += fread(out++, 1, sizeof(T), file);
+			if (ferror(file))
+				return null;
+			if (*(out-1) == end) break;
+			--count;
+		}
+		return total - sizeof(T);
+	}
+
 	template <class T>
 	constexpr bool tryWrite(ref<T const> const data, usize const count = 1) {
 		if (!isOpen()) return false;
+		if (!data) return false;
 		fwrite(data, 1, count * sizeof(T), file);
 		return !ferror(file);
 	}

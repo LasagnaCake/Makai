@@ -116,6 +116,7 @@ mk-push:
 	cp packer$(EXEC_TYPE) ../../output/bin
 	cp mkpg$(EXEC_TYPE) ../../output/bin
 	cp d2d$(EXEC_TYPE) ../../output/bin
+	cp fetch$(EXEC_TYPE) ../../output/bin
 
 finale:
 	@echo 
