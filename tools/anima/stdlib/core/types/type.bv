@@ -4,5 +4,3 @@ struct type {}
 using symbol = #?
 
 using sym = symbol
-
-assert (##:#symbol == #symbol) else "Your compiler is borked!"

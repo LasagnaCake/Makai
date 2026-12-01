@@ -5,7 +5,6 @@ using namespace Makai;
 using namespace Makai::Data;
 
 BinaryData<> Makai::Data::decode(String const& data, EncodingType const& encoding) {
-	std::vector<ubyte> result;
 	switch (encoding) {
 		case EncodingType::ET_BASE32: return Convert::fromBase<CTL::Convert::Base::CB_BASE32>(data);
 		case EncodingType::ET_BASE64: return Convert::fromBase<CTL::Convert::Base::CB_BASE64>(data);
@@ -15,7 +14,7 @@ BinaryData<> Makai::Data::decode(String const& data, EncodingType const& encodin
 		case EncodingType::ET_BASE16: return Convert::fromBase<CTL::Convert::Base::CB_BASE16>(data);
 		default: throw Error::InvalidValue("Invalid encoding type!", CTL_CPP_PRETTY_SOURCE);
 	}
-	return BinaryData<>(result.data(), result.data() + result.size());
+	return BinaryData<>();
 }
 
 String Makai::Data::encode(BinaryData<> const& data, EncodingType const& encoding) {
