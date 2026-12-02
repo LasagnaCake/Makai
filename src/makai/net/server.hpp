@@ -3,11 +3,28 @@
 
 #include "../compat/ctl.hpp"
 
-namespace Makai::Net::Server {
-
-	template <Type::OneOf<OS::Net::Server, OS::Net::Client> TSocket>
+namespace Makai::Net::IO {
+	template <Type::OneOf<OS::Net::Connection, OS::Net::Server, OS::Net::Client> TSocket>
 	struct Socket {
-		bool open(String const& ip, u16 const port = 11037, OS::Net::Socket::Type const type = decltype(type)::ST_TCP) {
+		struct Wrapper: TSocket {
+			~Wrapper() {
+				if constexpr (Type::OneOf<TSocket, OS::Net::Server, OS::Net::Client>)
+					close();
+			}
+		};
+
+		using Listener = Socket<OS::Net::Connection>;
+
+		Socket() {}
+
+		Socket(Socket const&)	= default;
+		Socket(Socket&&)		= default;
+
+		Socket& operator=(Socket const&)	= default;
+		Socket& operator=(Socket&&)			= default;
+
+		bool open(String const& ip, u16 const port = 11037, OS::Net::Socket::Type const type = decltype(type)::ST_TCP)
+	 	requires (Type::OneOf<TSocket, OS::Net::Server, OS::Net::Client>) {
 			OS::Net::Socket::Config cfg;
 			if (ip.find(':')) {
 				auto parts = ip.split(':');
@@ -35,13 +52,15 @@ namespace Makai::Net::Server {
 		}
 
 		template <class T>
-		bool send(List<T> const& data) const {
+		bool send(List<T> const& data) const
+		requires (Type::NoneOf<TSocket, OS::Net::Server>) {
 			if (!isOpen()) return false;
 			return sock->tryWrite(data.data(), data.size());
 		}
 
 		template <class T>
-		Nullable<List<T>> recieve(usize const count = 1) const {
+		Nullable<List<T>> recieve(usize const count = 1) const
+		requires (Type::NoneOf<TSocket, OS::Net::Server>) {
 			if (!isOpen()) return nullptr;
 			List<T> out;
 			out.resize(count, T{});
@@ -53,7 +72,8 @@ namespace Makai::Net::Server {
 		}
 
 		template <class T>
-		Nullable<List<T>> recieveUntil(T const& end, usize const count = 1) const {
+		Nullable<List<T>> recieveUntil(T const& end, usize const count = 1) const
+		requires (Type::NoneOf<TSocket, OS::Net::Server>) {
 			if (!isOpen()) return nullptr;
 			List<T> out;
 			out.resize(count, T{});
@@ -65,7 +85,8 @@ namespace Makai::Net::Server {
 		}
 
 		template <class T>
-		Nullable<List<T>> recieveAll(usize const chunks = 255) const {
+		Nullable<List<T>> recieveAll(usize const chunks = 255) const
+		requires (Type::NoneOf<TSocket, OS::Net::Server>) {
 			if (!isOpen()) return nullptr;
 			List<T> out;
 			while (auto const buf = recieve<T>(255))
@@ -75,7 +96,8 @@ namespace Makai::Net::Server {
 		}
 
 		template <class T>
-		Nullable<List<T>> recieveAllUntil(T const& end, usize const chunks = 255) const {
+		Nullable<List<T>> recieveAllUntil(T const& end, usize const chunks = 255) const
+		requires (Type::NoneOf<TSocket, OS::Net::Server>) {
 			if (!isOpen()) return nullptr;
 			List<T> out;
 			while (auto const buf = recieveUntil<T>(end, 255))
@@ -85,31 +107,52 @@ namespace Makai::Net::Server {
 		}
 
 		template <class T>
-		bool send(List<T> const& data) const {
+		bool send(List<T> const& data) const
+		requires (Type::NoneOf<TSocket, OS::Net::Server>) {
+			if (!isOpen()) return false;
 			return sock->tryWrite(data.data(), data.size());
 		}
 
 		template <class T>
-		bool send(T const& data) const {
+		bool send(T const& data) const
+		requires (Type::NoneOf<TSocket, OS::Net::Server>) {
+			if (!isOpen()) return false;
 			return sock->tryWrite(&data, 1);
 		}
 
 		bool isOpen() const {return sock;}
 
+		bool listen(u32 const max = 32) requires (Type::Equal<TSocket, OS::Net::Server>) {
+			if (!isOpen()) return false;
+			return sock->listen(max);
+		}
+
+		Listener accept() requires (Type::Equal<TSocket, OS::Net::Server>) {
+			if (!isOpen()) return null;
+			auto const lid = sock->accept();
+			if (!lid) return;
+			Listener lx = lx.create();
+			lx.sock = lx.sock.create(lid.value().handle());
+			return lx;
+		}
+
+		bool connect() requires (Type::Equal<TSocket, OS::Net::Client>) {
+			if (!isOpen()) return false;
+			return sock->connect();
+		}
+
 	protected:
-		AtomicCell<TSocket> socket() const {return sock;}
+		AtomicCell<Wrapper> socket() const {return sock;}
 
 	private:
-		AtomicCell<TSocket> sock;
+		AtomicCell<Wrapper> sock;
+
+		inline static OS::Net::Impl::API napi{};
 	};
 
-	struct Server: Socket<OS::Net::Server> {
+	struct Server: Socket<OS::Net::Server> {};
 
-	};
-
-	struct Client: Socket<OS::Net::Client> {
-
-	};
+	struct Client: Socket<OS::Net::Client> {};
 }
 
 #endif
