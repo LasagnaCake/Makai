@@ -65,6 +65,7 @@ No plans to support 32-bit systems.
 
 - GCC (13+) via MinGW (MSYS (Recommended), Cygwin, TDM-GCC) 
 - Make
+- `unzip` utility
 
 #### Optional packages
 
@@ -77,11 +78,12 @@ If using MSYS, all of them must be installed via pacman:
 ```
 For toolchain (GCC): pacman -S mingw-w64-x86_64-toolchain
 For make: pacman -S make
+For unzip: pacman -S unzip
 
 (Optionals)
 For 7-zip: mingw-w64-x86_64-7zip
 
-In a single line: pacman -S mingw-w64-x86_64-toolchain make mingw-w64-x86_64-7zip
+In a single line: pacman -S mingw-w64-x86_64-toolchain make mingw-w64-x86_64-7zip unzip
 ```
 
 ### Linux
