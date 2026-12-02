@@ -33,10 +33,10 @@ namespace Impl {
 			#endif
 		}
 
-		#ifdef CTL_NET_HANDLE_INIT
-		inline static API napi;
-		#endif
 		inline static usize initCount = 0;
+		#ifdef CTL_NET_HANDLE_INIT
+		inline static API napi{};
+		#endif
 	};
 }
 
@@ -90,6 +90,16 @@ struct Connection {
 
 	Handle handle() const {return id;}
 
+	void close() {
+		if (!isOpen()) return;
+		#ifdef CTL_ON_WINDOWS
+		closesocket(id);
+		#else
+		close(id);
+		#endif
+		id = -1;
+	}
+
 	friend constexpr void swap(Connection& a, Connection& b) {
 		swap(a.id, b.id);
 	}
@@ -101,7 +111,7 @@ private:
 };
 
 struct Socket: private Net::Connection {
-	using Connection::isOpen, Connection::handle;
+	using Connection::isOpen, Connection::handle, Connection::close;
 
 	using typename Connection::Handle;
 
@@ -151,16 +161,6 @@ struct Socket: private Net::Connection {
 		return true;
 	}
 
-	void close() {
-		if (!isOpen()) return;
-		#ifdef CTL_ON_WINDOWS
-		closesocket(id);
-		#else
-		close(id);
-		#endif
-		id = -1;
-	}
-
 	Config const& config() const {return cf;}
 
 	friend constexpr void swap(Socket& a, Socket& b) {
@@ -173,10 +173,10 @@ private:
 };
 
 struct Server: Socket {
-	using typename Net::Connection::Handle;
+	using typename Net::Connection::Handle, Connection::close;
 
 	struct Listener: private Net::Connection {
-		using Net::Connection::Connection, Net::Connection::isOpen;
+		using Net::Connection::Connection, Net::Connection::isOpen, Connection::close;
 	};
 
 	bool listen(u16 const max = 32) {
