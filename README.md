@@ -79,11 +79,9 @@ If using MSYS, all of them must be installed via pacman:
 For toolchain (GCC): pacman -S mingw-w64-x86_64-toolchain
 For make: pacman -S make
 For unzip: pacman -S unzip
+For 7-zip: p7zip
 
-(Optionals)
-For 7-zip: mingw-w64-x86_64-7zip
-
-In a single line: pacman -S mingw-w64-x86_64-toolchain make mingw-w64-x86_64-7zip unzip
+In a single line: pacman -S mingw-w64-x86_64-toolchain make p7zip unzip
 ```
 
 ### Linux
