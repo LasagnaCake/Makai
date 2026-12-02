@@ -66,9 +66,8 @@ struct CFile {
 		auto const total = fread(out, 1, count * sizeof(T), file);
 		if (ferror(file))
 			return null;
-		return total;
+		return total / sizeof(T);
 	}
-
 
 	template <class T>
 	constexpr Nullable<usize> tryReadUntil(T const& end, ref<T> out, usize count = 1) {

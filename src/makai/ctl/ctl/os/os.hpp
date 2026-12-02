@@ -4,5 +4,7 @@
 #include "filesystem.hpp"
 #include "system.hpp"
 #include "time.hpp"
+#include "socket.hpp"
+#include "cfile.hpp"
 
 #endif // CTL_OS_H

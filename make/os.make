@@ -4,7 +4,7 @@ SHARELIB := libcurl libSDL2 libOpenCL
 
 ifeq ($(os),win)
 link-shared = $(foreach lib,$(1), $(shell pkg-config --libs "$(strip $(lib)).dll"))
-export OS_LIBS := -lole32 -loleaut32 -limm32 -lwinmm -lversion -lpowrprof -lcomdlg32 -lsetupapi -lgdi32 -ldwmapi -lbcrypt -ldbghelp
+export OS_LIBS := -lole32 -loleaut32 -limm32 -lwinmm -lversion -lpowrprof -lcomdlg32 -lsetupapi -lgdi32 -ldwmapi -lbcrypt -ldbghelp -lws2_32
 export EXEC_TYPE :=.exe
 export DYNLIB_TYPE :=dll
 export ADDLIBS :=
