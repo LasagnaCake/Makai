@@ -14,7 +14,9 @@ runs:
         suppress-deprecation-warnings: msystem-mingw64
         update: true
         cache: true
-        install: git mingw-w64-x86_64-toolchain mingw-w64-ucrt-x86_64-7zip make unzip
+        install: git mingw-w64-x86_64-toolchain make unzip p7zip
     - name: Alias GNU Make
       shell: msys2 {0}
-      run: alias make=mingw32-make
+      run: |
+        7z --help
+        alias make=mingw32-make
