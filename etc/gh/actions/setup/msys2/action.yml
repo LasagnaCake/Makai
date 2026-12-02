@@ -11,9 +11,10 @@ runs:
       uses: msys2/setup-msys2@v2
       with:
         msystem: ${{inputs.env}}
+        suppress-deprecation-warnings: msystem-mingw64
         update: true
         cache: true
-        install: git mingw-w64-x86_64-toolchain mingw-w64-x86_64-7zip make
+        install: git mingw-w64-x86_64-toolchain mingw-w64-ucrt-x86_64-7zip make
     - name: Alias GNU Make
       shell: msys2 {0}
       run: alias make=ming32-make
