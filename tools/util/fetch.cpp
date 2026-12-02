@@ -37,7 +37,7 @@ struct FetchMain: AMain {
 
 	using TokenType = Lexer::CStyle::TokenStream::Token::Type;
 
-	void write(Makai::String const& str) override {
+	void write(Makai::String const& str) const override {
 		Makai::IO::write(str);
 	}
 
