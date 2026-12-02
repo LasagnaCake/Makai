@@ -93,17 +93,17 @@ template<typename T, typename I, bool S>
 void printMap(BaseListMap<T, T, I, S> const& m, T const& k) {
 	auto r = m.search(k);
 	if (r != -1)
-		CTL::Console::println("K: ", k, ", L: ", r, ", V: ", m[k]);
+		DEBUGLN("K: ", k, ", L: ", r, ", V: ", m[k]);
 	else
-		CTL::Console::println("K: ", k, ", L: ", r);
+		DEBUGLN("K: ", k, ", L: ", r);
 }
 
 template<typename T, typename I>
 void printMap(TreeMap<T, T, I> const& m, T const& k) {
 	if (m.contains(k))
-		CTL::Console::println("K: ", k, ", V: ", m[k]);
+		DEBUGLN("K: ", k, ", V: ", m[k]);
 	else
-		CTL::Console::println("K: ", k, ", none");
+		DEBUGLN("K: ", k, ", none");
 }
 
 void testString() {

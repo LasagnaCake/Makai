@@ -75,17 +75,17 @@ void print(List<KeyValuePair<K, V>> const& m) {
 template<typename K, typename V, typename I, bool S>
 void print(BaseListMap<K, V, I, S> const& m, K const& k) {
 	if (m.contains(k))
-		CTL::Console::println("K: ", k, ", V: ", m[k]);
+		DEBUGLN("K: ", k, ", V: ", m[k]);
 	else
-		CTL::Console::println("K: ", k, ", none");
+		DEBUGLN("K: ", k, ", none");
 }
 
 template<typename K, typename V, typename I>
 void print(TreeMap<K, V, I> const& m, K const& k) {
 	if (m.contains(k))
-		CTL::Console::println("K: ", k, ", V: ", m[k]);
+		DEBUGLN("K: ", k, ", V: ", m[k]);
 	else
-		CTL::Console::println("K: ", k, ", none");
+		DEBUGLN("K: ", k, ", none");
 }
 
 template<template<typename K, typename V> class TMap = ListMap>
