@@ -4,6 +4,7 @@
 #include "file.hpp"
 #include "http.hpp"
 #include "uri.hpp"
+#include "io.hpp"
 
 namespace MkNet = Makai::Net;
 

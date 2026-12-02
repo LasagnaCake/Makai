@@ -1,5 +1,5 @@
-#ifndef MAKAILIB_NET_SERVER_H
-#define MAKAILIB_NET_SERVER_H
+#ifndef MAKAILIB_NET_IO_H
+#define MAKAILIB_NET_IO_H
 
 #include "../compat/ctl.hpp"
 
