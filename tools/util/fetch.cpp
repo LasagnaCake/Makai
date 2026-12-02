@@ -52,8 +52,10 @@ struct FetchMain: AMain {
 		Makai::String data = Makai::IO::readAll().orElse("");
 		Makai::Net::HTTP::Request req;
 		auto const action = args["type"].getString().lower();
-		if (args.contains("mime"))
-			req.header["Content-Type"] = args["mime"];
+		if (args.contains("mime")) {
+			req.header["Content-Type"]	= args["mime"];
+			req.header["Accepts"]		= args["mime"];
+		}
 		if (args.fetch("echo", false)) {
 			Makai::IO::writeLine("header:", req.header.toString());
 			Makai::IO::writeLine("body:", data);

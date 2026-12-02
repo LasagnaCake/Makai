@@ -165,7 +165,7 @@ struct ARTEMain: Makai::AMain {
 		cfg["bapi:time"]		= false;
 		cfg["bapi:shell"]		= false;
 		cfg["bapi:net"]			= false;
-		tl["pipe"]				= false;
+		cfg["pipe"]				= false;
 		return cfg;
 	}
 
