@@ -31,7 +31,7 @@ Response Makai::Net::HTTP::fetch(Makai::String const& url, Request const& reques
 	for (auto const& key: request.header.keys()) {
 		String val = key + ":";
 		if (request.header[key].size())
-			val += " " + request.header[key].isString() ? request.header[key].getString() : request.header[key].toString();
+			val += " " + (request.header[key].isString() ? request.header[key].getString() : request.header[key].toString());
 		header = curl_slist_append(header, val.cstr());
 	}
 	Response resp;

@@ -6,5 +6,6 @@
 #include "write.hpp"
 #include "read.hpp"
 #include "writer.hpp"
+#include "net.hpp"
 
 #endif // CTL_IO_H

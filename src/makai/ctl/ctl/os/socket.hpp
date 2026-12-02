@@ -13,7 +13,7 @@
 
 CTL_NAMESPACE_BEGIN;
 
-namespace OS::Net {
+namespace OS::CNet {
 
 namespace Impl {
 	struct API {
@@ -110,7 +110,7 @@ private:
 	Handle id;
 };
 
-struct Socket: private Net::Connection {
+struct Socket: private CNet::Connection {
 	using Connection::isOpen, Connection::handle, Connection::close;
 
 	using typename Connection::Handle;
@@ -173,10 +173,10 @@ private:
 };
 
 struct Server: Socket {
-	using typename Net::Connection::Handle;
+	using typename CNet::Connection::Handle;
 
-	struct Listener: private Net::Connection {
-		using Net::Connection::Connection, Net::Connection::isOpen, Net::Connection::close;
+	struct Listener: private CNet::Connection {
+		using CNet::Connection::Connection, CNet::Connection::isOpen, CNet::Connection::close;
 	};
 
 	bool listen(u16 const max = 32) {

@@ -1,19 +1,25 @@
-#ifndef MAKAILIB_NET_IO_H
-#define MAKAILIB_NET_IO_H
+#ifndef CTL_IO_NET_H
+#define CTL_IO_NET_H
 
-#include "../compat/ctl.hpp"
+#include "../container/nullable.hpp"
+#include "../container/strings/strings.hpp"
+#include "../container/pointer/atomiccell.hpp"
+#include "../os/socket.hpp"
 
-namespace Makai::Net::IO {
-	template <Type::OneOf<OS::Net::Connection, OS::Net::Server, OS::Net::Client> TSocket>
+CTL_NAMESPACE_BEGIN;
+
+namespace IO::Net {
+	template <Type::OneOf<OS::CNet::Connection, OS::CNet::Server, OS::CNet::Client> TSocket>
 	struct Socket {
 		struct Wrapper: TSocket {
+			using TSocket::close;
 			~Wrapper() {
-				if constexpr (Type::OneOf<TSocket, OS::Net::Server, OS::Net::Client>)
+				if constexpr (Type::OneOf<TSocket, OS::CNet::Server, OS::CNet::Client>)
 					close();
 			}
 		};
 
-		using Listener = Socket<OS::Net::Connection>;
+		using Listener = Socket<OS::CNet::Connection>;
 
 		Socket() {}
 
@@ -23,15 +29,15 @@ namespace Makai::Net::IO {
 		Socket& operator=(Socket const&)	= default;
 		Socket& operator=(Socket&&)			= default;
 
-		bool open(String const& ip, u16 const port = 11037, OS::Net::Socket::Type const type = decltype(type)::ST_TCP)
-	 	requires (Type::OneOf<TSocket, OS::Net::Server, OS::Net::Client>) {
-			OS::Net::Socket::Config cfg;
+		bool open(String const& ip, u16 const port = 11037, OS::CNet::Socket::Type const type = decltype(type)::ST_TCP)
+	 	requires (Type::OneOf<TSocket, OS::CNet::Server, OS::CNet::Client>) {
+			OS::CNet::Socket::Config cfg;
 			if (ip.find(':')) {
 				auto parts = ip.split(':');
 				if (parts.size() < 8) {
 					auto const loc = parts.find("");
-					loc.eraseLike("");
-					parts.insert(loc.value(), "0000", 8 - parts.size());
+					parts.eraseLike("");
+					parts.insert(loc-1, "0000", 8 - parts.size());
 				}
 				for (usize i = 0; i < 8; ++i)
 					cfg.addr.words[i] = toUInt16(parts[i], 16);
@@ -51,16 +57,14 @@ namespace Makai::Net::IO {
 			}
 		}
 
-		template <class T>
-		bool send(List<T> const& data) const
-		requires (Type::NoneOf<TSocket, OS::Net::Server>) {
-			if (!isOpen()) return false;
-			return sock->tryWrite(data.data(), data.size());
+		void open() requires (Type::OneOf<TSocket, OS::CNet::Server, OS::CNet::Client>) {
+			if (!isOpen()) return;
+			sock->close();
 		}
 
 		template <class T>
 		Nullable<List<T>> recieve(usize const count = 1) const
-		requires (Type::NoneOf<TSocket, OS::Net::Server>) {
+		requires (Type::NoneOf<TSocket, OS::CNet::Server>) {
 			if (!isOpen()) return nullptr;
 			List<T> out;
 			out.resize(count, T{});
@@ -73,7 +77,7 @@ namespace Makai::Net::IO {
 
 		template <class T>
 		Nullable<List<T>> recieveUntil(T const& end, usize const count = 1) const
-		requires (Type::NoneOf<TSocket, OS::Net::Server>) {
+		requires (Type::NoneOf<TSocket, OS::CNet::Server>) {
 			if (!isOpen()) return nullptr;
 			List<T> out;
 			out.resize(count, T{});
@@ -86,7 +90,7 @@ namespace Makai::Net::IO {
 
 		template <class T>
 		Nullable<List<T>> recieveAll(usize const chunks = 255) const
-		requires (Type::NoneOf<TSocket, OS::Net::Server>) {
+		requires (Type::NoneOf<TSocket, OS::CNet::Server>) {
 			if (!isOpen()) return nullptr;
 			List<T> out;
 			while (auto const buf = recieve<T>(255))
@@ -97,7 +101,7 @@ namespace Makai::Net::IO {
 
 		template <class T>
 		Nullable<List<T>> recieveAllUntil(T const& end, usize const chunks = 255) const
-		requires (Type::NoneOf<TSocket, OS::Net::Server>) {
+		requires (Type::NoneOf<TSocket, OS::CNet::Server>) {
 			if (!isOpen()) return nullptr;
 			List<T> out;
 			while (auto const buf = recieveUntil<T>(end, 255))
@@ -108,35 +112,35 @@ namespace Makai::Net::IO {
 
 		template <class T>
 		bool send(List<T> const& data) const
-		requires (Type::NoneOf<TSocket, OS::Net::Server>) {
+		requires (Type::NoneOf<TSocket, OS::CNet::Server>) {
 			if (!isOpen()) return false;
 			return sock->tryWrite(data.data(), data.size());
 		}
 
 		template <class T>
 		bool send(T const& data) const
-		requires (Type::NoneOf<TSocket, OS::Net::Server>) {
+		requires (Type::NoneOf<TSocket, OS::CNet::Server>) {
 			if (!isOpen()) return false;
 			return sock->tryWrite(&data, 1);
 		}
 
 		bool isOpen() const {return sock;}
 
-		bool listen(u32 const max = 32) requires (Type::Equal<TSocket, OS::Net::Server>) {
+		bool listen(u32 const max = 32) requires (Type::Equal<TSocket, OS::CNet::Server>) {
 			if (!isOpen()) return false;
 			return sock->listen(max);
 		}
 
-		Listener accept() requires (Type::Equal<TSocket, OS::Net::Server>) {
+		Nullable<Listener> accept() requires (Type::Equal<TSocket, OS::CNet::Server>) {
 			if (!isOpen()) return null;
 			auto const lid = sock->accept();
-			if (!lid) return;
-			Listener lx = lx.create();
+			if (!lid) return null;
+			Listener lx;
 			lx.sock = lx.sock.create(lid.value().handle());
 			return lx;
 		}
 
-		bool connect() requires (Type::Equal<TSocket, OS::Net::Client>) {
+		bool connect() requires (Type::Equal<TSocket, OS::CNet::Client>) {
 			if (!isOpen()) return false;
 			return sock->connect();
 		}
@@ -147,12 +151,14 @@ namespace Makai::Net::IO {
 	private:
 		AtomicCell<Wrapper> sock;
 
-		inline static OS::Net::Impl::API napi{};
+		inline static OS::CNet::Impl::API napi{};
 	};
 
-	struct Server: Socket<OS::Net::Server> {};
+	struct Server: Socket<OS::CNet::Server> {};
 
-	struct Client: Socket<OS::Net::Client> {};
+	struct Client: Socket<OS::CNet::Client> {};
 }
+
+CTL_NAMESPACE_END
 
 #endif
