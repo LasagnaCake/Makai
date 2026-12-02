@@ -37,7 +37,7 @@ namespace IO::Net {
 				if (parts.size() < 8) {
 					auto const loc = parts.find("");
 					parts.eraseLike("");
-					parts.insert(loc-1, "0000", 8 - parts.size());
+					parts.insert("0000", 8 - parts.size(), loc-1);
 				}
 				for (usize i = 0; i < 8; ++i)
 					cfg.addr.words[i] = toUInt16(parts[i], 16);
