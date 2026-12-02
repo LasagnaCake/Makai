@@ -202,7 +202,7 @@ struct ARTEMain: Makai::AMain {
 	void doHelp(Makai::Data::Value const& args) {
 		writeLine("Anima RunTime - V" + VER.serialize().get<Makai::String>());
 		writeLine("Usage:");
-		writeLine("\nart <program> [-BA:C] [-BA:T] [-BA:S] [-BA:N] [-DL] [-B] [-S] [--: <args> ...]");
+		writeLine("\nart <program> [-BA:C] [-BA:T] [-BA:S] [-BA:N] [-DL] [-B] [-S] [-- <args> ...]");
 		writeLine("\nWhere:");
 		writeLine("[-BA:C]:         Enable builtin API console shim");
 		writeLine("[-BA:T]:         Enable builtin API time shim");
