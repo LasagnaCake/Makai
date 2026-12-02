@@ -20,6 +20,7 @@ struct FetchMain: AMain {
 		cfg["echo"]	= false;
 		cfg["flow"]	= false;
 		cfg["body"]	= false;
+		cfg["pipe"]	= false;
 		return cfg;
 	}
 
@@ -30,9 +31,15 @@ struct FetchMain: AMain {
 		tl["F"]		= "flow";
 		tl["B"]		= "body";
 		tl["m"]		= "mime";
+		tl["d"]		= "data";
+		tl["!"]		= "pipe";
 	}
 
 	using TokenType = Lexer::CStyle::TokenStream::Token::Type;
+
+	void write(Makai::String const& str) override {
+		Makai::IO::write(str);
+	}
 
 	FetchMain(Makai::CLI::Parser& cli): AMain(cli) {
 		translationBase(cli.tl);
@@ -41,7 +48,17 @@ struct FetchMain: AMain {
 	}
 
 	void helpMessage() {
-
+		writeLine("Fetch - V" + VER.serialize().get<Makai::String>());
+		writeLine("Usage:");
+		writeLine("\nfetch <url> [--type <type>] [--mime <mime-type>] [-E] [-F] [-B] [-!] [--data <data>]");
+		writeLine("\nWhere:");
+		writeLine("[--type <type>]:         Fetch action ([GET], PUT, HEAD, POST, UPDATE, PATCH, DELETE)");
+		writeLine("[--mime <mime-type>]:    Body MIME type");
+		writeLine("[-E]:                    Print request to STDOUT");
+		writeLine("[-F]:                    Print response as FLOW instead of JSON");
+		writeLine("[-B]:                    Print response body only");
+		writeLine("[-!]:                    Add body passed via STDIN (i.e. piped) to request");
+		writeLine("[--data <data>]:         Add <data> as body to request");
 	}
 
 	void run(Makai::Data::Value const& args) override {
@@ -49,7 +66,11 @@ struct FetchMain: AMain {
 			return helpMessage();
 		if (args["__args"].size() < 1)
 			error("Missing target URL!");
-		Makai::String data = Makai::IO::readAll().orElse("");
+		Makai::String data;
+		if (args.fetch("pipe", false))
+			data = Makai::IO::readAll().orElse("");
+		else if (args.contains("data"))
+			data = args["data"].getString();
 		Makai::Net::HTTP::Request req;
 		auto const action = args["type"].getString().lower();
 		if (args.contains("mime")) {
@@ -57,8 +78,8 @@ struct FetchMain: AMain {
 			req.header["Accepts"]		= args["mime"];
 		}
 		if (args.fetch("echo", false)) {
-			Makai::IO::writeLine("header:", req.header.toString());
-			Makai::IO::writeLine("body:", data);
+			writeLine("header:", req.header.toString());
+			writeLine("body:", data);
 		}
 		if (action == "get")			req.type = decltype(req.type)::MN_HRT_GET;
 		else if (action == "head")		req.type = decltype(req.type)::MN_HRT_HEAD;
@@ -74,14 +95,16 @@ struct FetchMain: AMain {
 			req
 		);
 		if (args.fetch("body", true))
-			return Makai::IO::writeLine(resp.content);
+			return writeLine(resp.content);
 		Makai::Data::Value rv = rv.object();
 		rv["status"] = Makai::enumcast(resp.status);
 		rv["time"] = resp.time;
 		rv["source"] = resp.source;
 		rv["header"] = resp.header;
 		rv["body"] = resp.content;
-		Makai::IO::writeLine(args.fetch("flow", false) ? rv.toFLOWString("  ") : rv.toJSONString("  "));
+		writeLine(args.fetch("flow", false) ? rv.toFLOWString("  ") : rv.toJSONString("  "));
+		if (resp.status != decltype(resp.status)::MN_HRS_OK)
+			exit(-1);
 	}
 };
 
