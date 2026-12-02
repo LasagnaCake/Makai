@@ -146,7 +146,7 @@ Since a version of (most of) them are bundled[^1], including your own version of
 
 ## Documentation
 
-The API is documented. Should be able to be generated via doxygen (TODO: figure out that).
+(Most of) the API is documented. Should be able to be generated via doxygen (TODO: figure out that).
 
 In the meantime, you can read the headers directly.
 
