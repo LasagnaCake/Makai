@@ -165,6 +165,7 @@ struct ARTEMain: Makai::AMain {
 		cfg["bapi:time"]		= false;
 		cfg["bapi:shell"]		= false;
 		cfg["bapi:net"]			= false;
+		tl["pipe"]				= false;
 		return cfg;
 	}
 
@@ -178,6 +179,7 @@ struct ARTEMain: Makai::AMain {
 		tl["BA:T"]	= "bapi:time";
 		tl["BA:S"]	= "bapi:shell";
 		tl["BA:N"]	= "bapi:net";
+		tl["!"]		= "pipe";
 	}
 
 	ARTEMain(Makai::CLI::Parser& cli): AMain(cli) {
@@ -209,6 +211,7 @@ struct ARTEMain: Makai::AMain {
 		writeLine("[-DL]:           Enable loading of shared libraries");
 		writeLine("[-W]:            Attempt to search for .anp files before searching for .anpb ones");
 		writeLine("[-S]:            Load, compile and run ART language source file in one go (\"Build-and-Run\" mode)");
+		writeLine("[-!]:            Read file from standard input");
 		writeLine("[-- <args...>]:  Named arguments to pass to the program (like those seen here)");
 	}
 

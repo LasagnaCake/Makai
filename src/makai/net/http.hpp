@@ -27,9 +27,10 @@ namespace Makai::Net::HTTP {
 			MN_HRT_UPDATE,
 			MN_HRT_DELETE,
 		};
-		Type	type;
-		String	data;
-		String	ssl;
+		Type		type;
+		Data::Value	header;
+		String		body;
+		String		ssl;
 	};
 
 	Response fetch(String const& url, Request const& request);

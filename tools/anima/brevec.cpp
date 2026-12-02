@@ -28,7 +28,7 @@ static void translationBase(Makai::CLI::Parser::Translation& tl) {
 	tl["S"]	= "strip";
 	tl["P"]	= "pretty";
 	tl["W"]	= "web";
-	tl["p"]	= "pipe";
+	tl["!"]	= "pipe";
 }
 
 static void doHelpMessage() {
@@ -42,6 +42,7 @@ static void doHelpMessage() {
 	DEBUGLN(R"#([-*s <dirs> ...]:  Additional directories to look for source files in)#");
 	DEBUGLN(R"#([-W]:              Output web-compatible .anp files)#");
 	DEBUGLN(R"#([-S]:              Strip file of superfluous content (symbol names, etc.))#");
+	DEBUGLN(R"#([-!]:              File is piped from standard input)#");
 }
 
 int main(int argc, char** argv) try {
@@ -73,7 +74,7 @@ int main(int argc, char** argv) try {
 			throw Makai::Error::NonexistentValue("No file given!");
 		auto const file =
 			cfg.contains("pipe")
-		?	cfg.fetch("pipe").getString()
+		?	Makai::IO::readAll().orElse("")
 		:	Makai::OS::FS::standardize(
 				cfg["__args"][0].get<Makai::String>(),
 				Makai::OS::FS::PathSeparator::PS_POSIX

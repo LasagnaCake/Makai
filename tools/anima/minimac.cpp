@@ -20,7 +20,7 @@ static void translationBase(Makai::CLI::Parser::Translation& tl) {
 	tl["l"]	= "link";
 	tl["S"]	= "strip";
 	tl["P"]	= "pretty";
-	tl["p"]	= "pipe";
+	tl["!"]	= "pipe";
 }
 
 static void doHelpMessage() {
@@ -43,7 +43,7 @@ int main(int argc, char** argv) try {
 		DEBUGLN("Assembilg minima program...");
 		if (cfg["__args"].empty() && !cfg.contains("pipe"))
 			throw Makai::Error::NonexistentValue("No file given!");
-		auto const file = cfg.contains("pipe") ? cfg["pipe"].getString() : Makai::File::getText(cfg["__args"][0].getString());
+		auto const file = cfg.contains("pipe") ? Makai::IO::readAll().orElse("") : Makai::File::getText(cfg["__args"][0].getString());
 		auto const outName = Makai::Regex::replace(
 			cfg["output"].getString(),
 			R"(\*\*\{\{name\}\})",

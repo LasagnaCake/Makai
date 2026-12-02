@@ -36,7 +36,7 @@ struct Data2DataMain: AMain {
 		tl["f"]		= "file";
 		tl["o"]		= "out";
 		tl["in"]	= "from";
-		tl["P"]		= "pipe";
+		tl["!"]		= "pipe";
 	}
 
 	Data2DataMain(Makai::CLI::Parser& cli): AMain(cli) {

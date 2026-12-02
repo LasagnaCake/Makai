@@ -19,6 +19,7 @@ struct FetchMain: AMain {
 		cfg["type"]	= "get";
 		cfg["echo"]	= false;
 		cfg["flow"]	= false;
+		cfg["body"]	= false;
 		return cfg;
 	}
 
@@ -27,6 +28,8 @@ struct FetchMain: AMain {
 		tl["t"]		= "type";
 		tl["E"]		= "echo";
 		tl["F"]		= "flow";
+		tl["B"]		= "body";
+		tl["m"]		= "mime";
 	}
 
 	using TokenType = Lexer::CStyle::TokenStream::Token::Type;
@@ -47,10 +50,14 @@ struct FetchMain: AMain {
 		if (args["__args"].size() < 1)
 			error("Missing target URL!");
 		Makai::String data = Makai::IO::readAll().orElse("");
-		if (args.fetch("echo", false))
-			Makai::IO::writeLine("body:\n", data);
 		Makai::Net::HTTP::Request req;
 		auto const action = args["type"].getString().lower();
+		if (args.contains("mime"))
+			req.header["Content-Type"] = args["mime"];
+		if (args.fetch("echo", false)) {
+			Makai::IO::writeLine("header:", req.header.toString());
+			Makai::IO::writeLine("body:", data);
+		}
 		if (action == "get")			req.type = decltype(req.type)::MN_HRT_GET;
 		else if (action == "head")		req.type = decltype(req.type)::MN_HRT_HEAD;
 		else if (action == "post")		req.type = decltype(req.type)::MN_HRT_POST;
@@ -59,12 +66,14 @@ struct FetchMain: AMain {
 		else if (action == "update")	req.type = decltype(req.type)::MN_HRT_UPDATE;
 		else if (action == "delete")	req.type = decltype(req.type)::MN_HRT_DELETE;
 		else error("Unsupported request type!");
-		req.data = data;
+		req.body = data;
 		auto const resp = Makai::Net::HTTP::fetch(
 			args["__args"][0].getString(),
 			req
 		);
-		Makai::Data::Value rv;
+		if (args.fetch("body", true))
+			return Makai::IO::writeLine(resp.content);
+		Makai::Data::Value rv = rv.object();
 		rv["status"] = Makai::enumcast(resp.status);
 		rv["time"] = resp.time;
 		rv["source"] = resp.source;

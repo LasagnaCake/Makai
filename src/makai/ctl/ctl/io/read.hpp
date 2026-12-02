@@ -17,6 +17,7 @@ namespace IO {
 			sx = cin().tryRead(buf.data(), buf.size());
 		}
 		if (!sx) return null;
+		else data += buf.sliced(0, sx.value());
 		return data;
 	}
 
@@ -31,6 +32,7 @@ namespace IO {
 			sx = cin().tryReadUntil('\n', buf.data(), buf.size());
 		}
 		if (!sx) return null;
+		else data += buf.sliced(0, sx.value());
 		return data;
 	}
 }

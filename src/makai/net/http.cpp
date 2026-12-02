@@ -26,7 +26,14 @@ Response Makai::Net::HTTP::fetch(Makai::String const& url, Request const& reques
 	if (!curl) throw Makai::Error::FailedAction("Failed to initialize cURL!", CTL_CPP_PRETTY_SOURCE);
 	String err = String(CURL_ERROR_SIZE, '\0');
 	String reqdat;
-	if (request.data.size()) reqdat = request.data;
+	if (request.body.size()) reqdat = request.body;
+	ref<curl_slist> header = NULL;
+	for (auto const& key: request.header.keys()) {
+		String val = key + ":";
+		if (request.header[key].size())
+			val += " " + request.header[key].isString() ? request.header[key].getString() : request.header[key].toString();
+		header = curl_slist_append(header, val.cstr());
+	}
 	Response resp;
 	curl_easy_setopt(curl, CURLOPT_URL, url.cstr());
 	curl_easy_setopt(curl, CURLOPT_ERRORBUFFER, err.cstr());
@@ -38,6 +45,8 @@ Response Makai::Net::HTTP::fetch(Makai::String const& url, Request const& reques
 	curl_easy_setopt(curl, CURLOPT_USERAGENT, "curl/7.42.0");
 	curl_easy_setopt(curl, CURLOPT_MAXREDIRS, 50L);
 	curl_easy_setopt(curl, CURLOPT_TCP_KEEPALIVE, 1L);
+	if (header)
+		curl_easy_setopt(curl, CURLOPT_HTTPHEADER, header);
 	switch (request.type) {
 		case Request::Type::MN_HRT_GET: {
 			curl_easy_setopt(curl, CURLOPT_HTTPGET, 1);
@@ -46,7 +55,7 @@ Response Makai::Net::HTTP::fetch(Makai::String const& url, Request const& reques
 			curl_easy_setopt(curl, CURLOPT_NOBODY, 1);
 		} break;
 		case Request::Type::MN_HRT_POST: {
-			curl_easy_setopt(curl, CURLOPT_MIMEPOST, 1);
+			curl_easy_setopt(curl, CURLOPT_POST, 1);
 		} break;
 		case Request::Type::MN_HRT_PUT: {
 			curl_easy_setopt(curl, CURLOPT_UPLOAD, 1);
