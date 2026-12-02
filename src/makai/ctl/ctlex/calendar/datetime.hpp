@@ -82,7 +82,7 @@ struct DateTime {
 	constexpr explicit DateTime(int64 const year, uint8 const month, uint8 const day) {
 		if (((month % 12) + 1) == 2)
 			buildFromDate(year, (month % 12) + 1, (day % (isLeap(year) ? 29 : 28)) + 1);
-		else 
+		else
 			buildFromDate(year, (month % 12) + 1, (day % ((month % 2 == 0) ? 30 : 31)) + 1);
 	}
 
@@ -240,7 +240,7 @@ struct DateTime {
 		time += other.time % SECONDS_IN_DAY + (other.time < 0 ? SECONDS_IN_DAY : 0);
 		return *this;
 	}
-	
+
 	constexpr DateTime& operator-=(DateTime const& other) {
 		addYears(-other.year());
 		addMonths(-other.month());
@@ -253,7 +253,7 @@ struct DateTime {
 		time += seconds;
 		return *this;
 	}
-	
+
 	constexpr DateTime& addMinutes(int64 const minutes) {
 		time += minutes * 60;
 		return *this;
@@ -317,9 +317,6 @@ struct DateTime {
 		else
 			return fromISODateString(iso);
 	}
-
-	/*constexpr String toString(String const& format) const {
-	}*/
 
 private:
 	constexpr static DateTime fromISODateString(String const& date) {
