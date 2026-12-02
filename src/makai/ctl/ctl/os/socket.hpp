@@ -173,10 +173,10 @@ private:
 };
 
 struct Server: Socket {
-	using typename Net::Connection::Handle, Connection::close;
+	using typename Net::Connection::Handle;
 
 	struct Listener: private Net::Connection {
-		using Net::Connection::Connection, Net::Connection::isOpen, Connection::close;
+		using Net::Connection::Connection, Net::Connection::isOpen, Net::Connection::close;
 	};
 
 	bool listen(u16 const max = 32) {
