@@ -95,6 +95,9 @@ In a single line: pacman -S mingw-w64-x86_64-toolchain make mingw-w64-x86_64-7zi
 - Make
 - libgl1-mesa-dev
 - libopencl1
+- libcurl
+- unzip
+- 7z
 
 ## How to use
 
