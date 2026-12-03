@@ -1,3 +1,3 @@
 #include "net.hpp"
 
-OS::CNet::Impl::API napi{};
+Makai::OS::CNet::Impl::API napi{};
