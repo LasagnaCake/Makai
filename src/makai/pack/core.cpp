@@ -54,8 +54,8 @@ static Nullable<Bytes<>> streamTransform(
 	HANDLE_CRYPTOPP_ERROR(e);
 }
 
-template<class T>
-static Nullable<Bytes<>> aefTransform(
+template<class T, class F>
+static Nullable<Bytes<>> afTransform(
 	ConstByteSpan<> const&	data,
 	String const&			password	= "",
 	Bytes<>					block		= {}
@@ -70,7 +70,7 @@ static Nullable<Bytes<>> aefTransform(
 		data.data(),
 		data.size(),
 		true,
-		new AuthenticatedEncryptionFilter(
+		new F(
 			ff,
 			new StringSink(result)
 		)
@@ -140,21 +140,21 @@ static Nullable<Bytes<>> streamDecrypt(
 
 
 template<typename T>
-static Nullable<Bytes<>> aefEncrypt(
+static Nullable<Bytes<>> afEncrypt(
 	ConstByteSpan<> const&	data,
 	String const&			password	= "",
 	Bytes<> const&			block		= {}
 ) {
-	return aefTransform<typename T::Encryption>(data, password, block);
+	return afTransform<typename T::Encryption, AuthenticatedEncryptionFilter>(data, password, block);
 }
 
 template<typename T>
-static Nullable<Bytes<>> aefDecrypt(
+static Nullable<Bytes<>> afDecrypt(
 	ConstByteSpan<> const&	data,
 	String const&			password	= "",
 	Bytes<> const&			block		= {}
 ) {
-	return aefTransform<typename T::Decryption>(data, password, block);
+	return afTransform<typename T::Decryption, AuthenticatedDecryptionFilter>(data, password, block);
 }
 
 Nullable<Bytes<>> Makai::Pack::encrypt(
@@ -168,7 +168,7 @@ Nullable<Bytes<>> Makai::Pack::encrypt(
 		case Encryption::PE_NO_ENCRYPTION:	return Bytes<>(data);
 		case Encryption::PE_CBC_AES256:		return streamEncrypt<CBC_Mode<AES>>(data, password, block, true);
 		case Encryption::PE_CTR_AES256:		return streamEncrypt<CTR_Mode<AES>>(data, password, block, false);
-		case Encryption::PE_GCM_AES256:		return aefEncrypt<GCM<AES>>(data, password, block);
+		case Encryption::PE_GCM_AES256:		return afEncrypt<GCM<AES>>(data, password, block);
 	}
 	return null;
 }
@@ -184,7 +184,7 @@ Nullable<Bytes<>> Makai::Pack::decrypt(
 		case Encryption::PE_NO_ENCRYPTION:	return Bytes<>(data);
 		case Encryption::PE_CBC_AES256:		return streamDecrypt<CBC_Mode<AES>>(data, password, block, true);
 		case Encryption::PE_CTR_AES256:		return streamDecrypt<CTR_Mode<AES>>(data, password, block, false);
-		case Encryption::PE_GCM_AES256:		return aefDecrypt<GCM<AES>>(data, password, block);
+		case Encryption::PE_GCM_AES256:		return afDecrypt<GCM<AES>>(data, password, block);
 	}
 	return null;
 }

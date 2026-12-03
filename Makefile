@@ -24,6 +24,7 @@ SDL			= lib/SDL2-2.0.10/lib/$(LIBFILE_SRC)/libSDL2$(LIBFILE_TYPE)
 SDLNET		= lib/SDL2-2.0.10/lib/$(LIBFILE_SRC)/libSDL2_net.a
 CRYPTOPP	= lib/cryptopp-modern/lib/$(LIBFILE_SRC)/libcryptopp.a
 CURL		= lib/curl/lib/$(LIBFILE_SRC)/libcurl$(LIBFILE_TYPE)
+FFI			= lib/libffi/lib/$(LIBFILE_SRC)/libffi$(LIBFILE_TYPE)
 #OPENSSL		= lib/openssl/lib/$(LIBFILE_SRC)/openssl$(LIBFILE_TYPE)
 PCRE2_8		= lib/pcre2/lib/$(LIBFILE_SRC)/libpcre2-8.a
 PCRE2_16	= lib/pcre2/lib/$(LIBFILE_SRC)/libpcre2-16.a
@@ -36,7 +37,7 @@ OCL_UTIL	= lib/OpenCL/lib/$(LIBFILE_SRC)/libOpenCLUtils$(LIBFILE_TYPE)
 OCL_UTILCPP	= lib/OpenCL/lib/$(LIBFILE_SRC)/libOpenCLUtilsCpp$(LIBFILE_TYPE)
 endif
 
-BASE_LIBS := cryptopp:$(CRYPTOPP) sdl-net:$(SDLNET)
+BASE_LIBS := cryptopp:$(CRYPTOPP) sdl-net:$(SDLNET) ffi:$(FFI)
 BASE_LIBS += pcre2-8:$(PCRE2_8) pcre2-16:$(PCRE2_16) pcre2-32:$(PCRE2_32) pcre2-posix:$(PCRE2_POSIX)
 BASE_LIBS += ocl:$(OCL)
 ifeq ($(os),win)

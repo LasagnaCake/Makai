@@ -150,8 +150,6 @@ namespace IO::Net {
 
 	private:
 		AtomicCell<Wrapper> sock;
-
-		inline static OS::CNet::Impl::API napi{};
 	};
 
 	struct Server: Socket<OS::CNet::Server> {};

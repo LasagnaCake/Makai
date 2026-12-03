@@ -9,26 +9,6 @@
 #error "This library expects at least GCC-13!"
 #endif
 
-#ifdef CTL_DEVMODE_DEBUG
-#include <iostream>
-#define CTL_DEVMODE_FN_BEGIN		std::cout << "<" <<  __builtin_FUNCTION() << ">\n"
-#define CTL_DEVMODE_FN_END			std::cout << "</" <<  __builtin_FUNCTION() << ">\n"
-#define CTL_DEVMODE_OUT(CONTENT)	std::cout << CONTENT
-namespace CTL::_Devmode {
-	struct Scope {
-		const char* const fname;
-		Scope(const char* fname): fname(fname) {CTL_DEVMODE_OUT("<" <<  fname << ">\n");}
-		~Scope() {CTL_DEVMODE_OUT("</" << fname << ">\n");}
-	};
-}
-#define CTL_DEVMODE_FN_DECL			auto const _SCOPE = ::CTL::_Devmode::Scope(__builtin_FUNCTION())
-#else
-#define CTL_DEVMODE_FN_DECL
-#define CTL_DEVMODE_FN_BEGIN
-#define CTL_DEVMODE_FN_END
-#define CTL_DEVMODE_OUT(CONTENT)
-#endif
-
 #define CTL_DIAGBLOCK_BEGIN _Pragma("GCC diagnostic push")
 #define CTL_DIAGBLOCK_END _Pragma("GCC diagnostic pop")
 
@@ -86,6 +66,12 @@ namespace CTL::_Devmode {
 #if defined(__aarch64__) || defined(_M_ARM64)
 #define CTL_TARGET_ARCH (CTL_ARCH_ARM)
 #define CTL_ON_ARM (1)
+#endif
+
+#ifdef CTL_ON_WINDOWS
+// This is called the "SHUT UP, WINSOCK2" strategy
+#include <winsock2.h>
+#include <windows.h>
 #endif
 
 #if CTL_ON_WINDOWS
@@ -167,7 +153,27 @@ namespace CTL = ::CTL;
 CTL_NAMESPACE_END
 
 #ifdef CTL_ON_MSVC
-#error "MSVC is not supported!"
+#error "MSVC is not supported! Please use GCC or Clang!"
+#endif
+
+#ifdef CTL_DEVMODE_DEBUG
+#include <iostream>
+#define CTL_DEVMODE_FN_BEGIN		std::cout << "<" <<  __builtin_FUNCTION() << ">\n"
+#define CTL_DEVMODE_FN_END			std::cout << "</" <<  __builtin_FUNCTION() << ">\n"
+#define CTL_DEVMODE_OUT(CONTENT)	std::cout << CONTENT
+namespace CTL::_Devmode {
+	struct Scope {
+		const char* const fname;
+		Scope(const char* fname): fname(fname) {CTL_DEVMODE_OUT("<" <<  fname << ">\n");}
+		~Scope() {CTL_DEVMODE_OUT("</" << fname << ">\n");}
+	};
+}
+#define CTL_DEVMODE_FN_DECL			auto const _SCOPE = ::CTL::_Devmode::Scope(__builtin_FUNCTION())
+#else
+#define CTL_DEVMODE_FN_DECL
+#define CTL_DEVMODE_FN_BEGIN
+#define CTL_DEVMODE_FN_END
+#define CTL_DEVMODE_OUT(CONTENT)
 #endif
 
 #endif // CTL_NAMESPACE_H

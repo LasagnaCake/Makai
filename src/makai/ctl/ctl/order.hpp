@@ -133,6 +133,9 @@ struct ValueOrder {
 	/// @return Order value.
 	constexpr StandardOrder order()		{return val;			}
 
+	constexpr friend ValueOrder operator&&(ValueOrder const& a, ValueOrder const& b) {if (a.val != StandardOrder::EQUAL) return a; return b;}
+	constexpr friend ValueOrder operator||(ValueOrder const& a, ValueOrder const& b) {if (a.val == StandardOrder::EQUAL) return a; return b;}
+
 private:
 	/// @brief Order value.
 	StandardOrder val = StandardOrder::UNORDERED;

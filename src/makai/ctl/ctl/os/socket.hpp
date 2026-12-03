@@ -47,7 +47,9 @@ struct Connection {
 	using Handle = int;
 	#endif
 
-	Connection(int const id = -1): id(id) {}
+	constexpr static Handle NONE = -1;
+
+	Connection(Handle const id = NONE): id(id) {}
 
 	Connection(Connection&&)		= default;
 	Connection(Connection const&)	= default;
@@ -57,10 +59,10 @@ struct Connection {
 
 	template <class T>
 	constexpr Nullable<usize> tryRead(ref<T> const out, usize const count = 1) {
-		if (id == -1) return null;
+		if (id == NONE) return null;
 		if (!out) return null;
 		auto const total = read(id, out, count * sizeof(T));
-		if (total == -1) return null;
+		if (total == NONE) return null;
 		return total / sizeof(T);
 	}
 
@@ -86,7 +88,7 @@ struct Connection {
 		return write(id, data, count * sizeof(T)) != -1;
 	}
 
-	bool isOpen() const {return id != -1;}
+	bool isOpen() const {return id != NONE;}
 
 	Handle handle() const {return id;}
 
@@ -97,7 +99,7 @@ struct Connection {
 		#else
 		close(id);
 		#endif
-		id = -1;
+		id = NONE;
 	}
 
 	friend constexpr void swap(Connection& a, Connection& b) {
@@ -156,7 +158,7 @@ struct Socket: private CNet::Connection {
 			case Type::ST_UDP: stype = SOCK_DGRAM;	break;
 		}
 		id = socket(stype, cfg.ipv6 ? AF_INET6 : AF_INET, 0);
-		if (id == -1) return false;
+		if (id == Connection::NONE) return false;
 		cf = cfg;
 		return true;
 	}
@@ -204,7 +206,7 @@ struct Server: Socket {
 		sockaddr clientAddr;
 		int clientLen;
 		Handle client = ::accept(handle(), (ref<sockaddr>)&clientAddr, &clientLen);
-		if (client == -1) return null;
+		if (client == CNet::Connection::NONE) return null;
 		return Listener(client);
 	}
 };

@@ -85,7 +85,7 @@ namespace Math {
 			return first;
 		else if constexpr(sizeof...(Rest) == 1)
 			return max(first, rest...);
-		else return max(first, largest(rest...));
+		else return highest(first, highest(rest...));
 	}
 
 	/// @brief Returns the lowest in a set of values.
@@ -95,7 +95,7 @@ namespace Math {
 			return first;
 		else if constexpr(sizeof...(Rest) == 1)
 			return min(first, rest...);
-		else return min(first, largest(rest...));
+		else return lowest(first, lowest(rest...));
 	}
 
 	/// @brief Clamps the value between a given range.

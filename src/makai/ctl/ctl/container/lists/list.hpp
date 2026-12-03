@@ -786,6 +786,25 @@ public:
 	/// @return Resulting list.
 	constexpr SelfType replaced(SelfType const& values, DataType const& rep) const	{return SelfType(*this).replace(values, rep);	}
 
+	/// @brief Splits the list by a separator.
+	/// @param sep Separator.
+	/// @return List of split lists.
+	constexpr List<SelfType, SizeType> split(DataType const& sep) const {
+		List<SelfType, SizeType> res;
+		SelfType buf;
+		for (ConstReferenceType v : *this) {
+			if (v == sep) {
+				res.pushBack(buf);
+				buf.clear();
+				continue;
+			}
+			buf.appendBack(v);
+		}
+		res.pushBack(buf);
+		if (res.empty()) res.pushBack(*this);
+		return res;
+	}
+
 	/// @brief Returns a `List` containing all elements starting from a given index.
 	/// @param start Starting index to copy from.
 	/// @return `List` containing elements starting from the given `start`.

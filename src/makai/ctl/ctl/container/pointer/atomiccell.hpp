@@ -104,6 +104,14 @@ struct AtomicCell:
 		unbind();
 	}
 
+	/// @brief Returns a pointer to the underlying value, or `nullptr`.
+	/// @return Pointer to value.
+	PointerType raw() const {
+		if (!tryLock()) return nullptr;
+		wrapper->oplock.unlock();
+		return &wrapper->value;
+	}
+
 	/// @brief Returns a pointer to the underlying value.
 	/// @return Pointer to value.
 	/// @throw `NullPointerException` if object does not exist.

@@ -10,7 +10,7 @@ INCLUDES := $(INC_CURL) $(INC_SDL_NET)
 .SHELLFLAGS = -ec
 
 define MAKE_SUB
-	$(call compile-all, file http)
+	$(call compile-all, file http sockinit)
 endef
 
 all: debug release

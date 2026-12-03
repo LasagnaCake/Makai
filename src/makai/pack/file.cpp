@@ -25,7 +25,7 @@ Bytes<> Block::createFor(Encryption const mode) {
 		case Encryption::PE_CTR_AES256: bk.resize(16, 0); break;
 		case Encryption::PE_GCM_AES256: bk.resize(12, 0); break;
 	}
-	for (auto& c: bk) c = rng().next() % 0xFF;
+	for (auto& c: bk) c = (rng().next() % 0x100) & 0xFF;
 	return bk;
 	return Bytes<>();
 }
@@ -46,26 +46,25 @@ Nullable<Archive::LoadError> Archive::open(String const& passkey, Source&& inx, 
 			if (auto const dir = pack.value().directory.fromBytes(*in)) {
 				auto const ddx = dir.value();
 				auto const files = unpack(ddx.files, *in);
-				auto const names = unpack(ddx.names, *in);
+				auto const nblock = ddx.names.fromBytes(*in);
 				auto const bbx = ddx.block.fromBytes(*in);
+				UTF8StringList names;
 				if (!bbx) return LoadError::PLE_BROKEN_DIR_STRUCTURE;
-				if (files && names) {
-					auto const fx = *files;
-					auto const nx = *names;
-					u64 lhash = 0;
-					for (usize i = 0; i < Math::lowest(fx.size(), nx.size()); ++i) {
-						auto const q = nx[i];
-						auto const qe = Pack::unpack(q.span(), *bbx, key, ddx.mode.encryption, ddx.mode.compression, ddx.mode.level);
-						if (!qe) return LoadError::PLE_BROKEN_FILE_NAMES;
-						qe.then([&] (auto const ex) -> void {
-								inBuf[UTF8String::fromBytes(ex)] = fx[i];
-								lhash += hashOf(ex.span());
-							})
-						;
-					}
-					if (ddx.hash != lhash)
+				if (nblock && files) {
+					auto const nx = *nblock;
+					auto const qe = Pack::unpack(nx, *bbx, key, ddx.mode.encryption, ddx.mode.compression, ddx.mode.level);
+					if (!qe) return LoadError::PLE_BROKEN_FILE_NAMES;
+					auto const fnb = *qe;
+					if (ddx.hash != hashOf(Makai::rospan(fnb)))
 						 return LoadError::PLE_INVALID_FILE_NAMES;
+					auto const fnames = fnb.split(0);
+					names.resize(fnames.size());
+					for (auto const& name: fnames)
+						names.pushBack(UTF8String::fromBytes(name));
 				} else return LoadError::PLE_BROKEN_DIR_STRUCTURE;
+				auto const fx = *files;
+				for (usize i = 0; i < Makai::Math::lowest(fx.size(), names.size()); ++i)
+					inBuf[names[i]] = fx[i];
 			} else return LoadError::PLE_BROKEN_DIR_HEADER;
 		} else return LoadError::PLE_BROKEN_HEADER;
 	} else pack = info.orElse({});
@@ -150,7 +149,7 @@ Nullable<UTF8StringList> Archive::files() const {
 	for (auto const& [file, _]: outBuf)
 		checked[file] = true;
 	for (auto const& [file, _]: inBuf)
-		if (checked.contains(file))
+		if (!checked.contains(file))
 			checked[file] = true;
 	auto const chk = checked.keys();
 	return chk;
@@ -166,12 +165,11 @@ Archive& Archive::close() {
 				builder.file = pack;
 				Directory dd;
 				dd.hash = 0;
-				List<Entry> efiles;
-				List<Bytes<>> names;
+				List<Entry> packedFiles;
 				auto const dblk = Block::createFor(dd.mode.encryption);
 				dd.block = BF::RawBytes{builder.append(dblk)};
+				Bytes<> fileNames;
 				for (auto const& file: files().orElse({})) {
-					auto const f = tryGet(file);
 					tryGet(file)
 						.then([&] (auto const& fd) -> void {
 							File fzx {{.unpacked = fd.data.size(), .mode = fd.mode}};
@@ -185,15 +183,8 @@ Archive& Archive::close() {
 									fzx.block = {builder.append(blk)};
 								})
 							;
-							efiles.pushBack(builder.put(fzx));
-							auto fnb = file.toString().toBytes();
-							dd.hash += hashOf(Makai::rospan(fnb));
-							auto const pq = Pack::pack(Makai::rospan(fnb), dblk, key, dd.mode.encryption, dd.mode.compression, dd.mode.level);
-							if (!pq) throw Error::FailedAction("Failed to add file name!");
-							pq.then([&] (auto const& ed) -> void {
-									names.pushBack(ed);
-								})
-							;
+							packedFiles.pushBack(builder.put(fzx));
+							fileNames.appendBack(file.toString().toBytes().pushBack(0));
 						})
 						.onError([] (auto const& e) {
 							switch (e) {
@@ -208,8 +199,13 @@ Archive& Archive::close() {
 						})
 					;
 				}
-				dd.files = {builder.append(efiles)};
-				dd.names = {builder.embed(names)};
+				auto const pfn = Pack::pack(Makai::rospan(fileNames), dblk, key, dd.mode.encryption, dd.mode.compression, dd.mode.level);
+				if (!pfn) throw Error::FailedAction("Failed to add file names!");
+				pfn.then([&] (auto const& ecb) {
+					dd.hash += hashOf(Makai::rospan(ecb));
+					dd.names = {builder.append(ecb)};
+				});
+				dd.files = {builder.append(packedFiles)};
 				builder.file.directory = {builder.put(dd)};
 			})
 			.end();

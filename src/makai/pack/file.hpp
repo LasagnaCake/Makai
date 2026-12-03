@@ -35,7 +35,7 @@ namespace Makai::Pack {
 	};
 
 	struct [[CTL_PACKED_STRUCT]] Directory: PackedEntry {
-		BF::ByteBlockTable	names;
+		BF::RawBytes		names;
 		HeaderTable<File>	files;
 	};
 
