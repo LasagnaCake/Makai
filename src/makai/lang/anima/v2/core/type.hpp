@@ -4,6 +4,7 @@
 #include "forward.hpp"
 #include "entry.hpp"
 #include "flags.hpp"
+#include "../../../../ffi/ffi.hpp"
 
 namespace Makai::Anima::V2::Core {
 	/// @brief Operator.

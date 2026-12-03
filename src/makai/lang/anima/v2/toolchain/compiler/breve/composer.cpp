@@ -19,8 +19,10 @@ static void doFunction(Composer& composer, Namespace::FunctionRef const& fn) {
 		MAKAILIB_DEBUGLN_FULL("Name: ", ov->entry);
 		MAKAILIB_DEBUGLN_FULL("Variant: ", ov->serialize()["variant"].getString());
 		if (ov->dynlib.size()) {
-			if (ov->variant.external == Function::Overload::Variant::External::AV2_TCB_FO_VE_FFI)
+			if (ov->variant.external == Function::Overload::Variant::External::AV2_TCB_FO_VE_FFI) {
 				ovstr += "@ffi";
+				// TODO: FFI
+			}
 			else ovstr += "@shared";
 			ovstr += "[\"" + ov->dynlib + "\" : \"" + ov->outEntry + "\"] ";
 		}

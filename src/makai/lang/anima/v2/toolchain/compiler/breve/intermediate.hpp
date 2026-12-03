@@ -360,6 +360,16 @@ namespace Makai::Anima::V2::Toolchain::Compiler::Breve {
 		Node::Instance		lastConsumer;
 		bool				isConstant = false;
 
+		struct FFIRemap {
+			Makai::FFI::Type::ID	toType;
+			bool					isString = false;
+			bool					byRef = false;
+
+			static AtomicCell<FFIRemap> from(Namespace::TypeRef const& type);
+		};
+
+		AtomicCell<FFIRemap> ffi;
+
 		ExecutionContext	context = ExecutionContext::AV2_TCB_EC_NONE;
 
 		constexpr bool isCompiled() const {

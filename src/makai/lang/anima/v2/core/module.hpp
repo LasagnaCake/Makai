@@ -33,6 +33,18 @@ namespace Makai::Anima::V2::Core {
 			uint64			size;
 			Data::Value		meta;
 
+			struct FFIRemap {
+				struct Arg {
+					uint64			artType;
+					FFI::Type::ID	ffiType;
+					bool			byRef;
+				};
+				List<Arg>	args;
+				Arg			ret;
+			};
+
+			Nullable<FFIRemap> ffi;
+
 			Data::Value serialize() const;
 			static Method deserialize(Data::Value const& v);
 		};

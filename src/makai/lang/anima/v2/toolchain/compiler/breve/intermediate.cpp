@@ -270,6 +270,36 @@ static Attribute::Target fromString(Makai::UTF8String const& name) {
 	return Attribute::Target::AV2_TAAT_EMPTY;
 }
 
+Makai::AtomicCell<Variable::FFIRemap> Variable::FFIRemap::from(Namespace::TypeRef const& type) {
+	using enum Makai::FFI::Type::ID;
+	using enum Core::BasicType;
+	if (!type) return null;
+	if (!type->flags.isValueType) return null;
+	Makai::AtomicCell<Variable::FFIRemap> remap = remap.create();
+	if (type->flags.isValueType && !type->basic)
+		remap->toType = MFTI_POINTER;
+	else if (type->basic) switch (*.type->basic) {
+		case (AV2_BT_VOID):		remap->toType = MFTI_VOID;		break;
+		case (AV2_BT_BOOL):		remap->toType = MFTI_BOOL;		break;
+		case (AV2_BT_INT8):		remap->toType = MFTI_I8;		break;
+		case (AV2_BT_INT16):	remap->toType = MFTI_I16;		break;
+		case (AV2_BT_INT32):	remap->toType = MFTI_I32;		break;
+		case (AV2_BT_INT64):	remap->toType = MFTI_I64;		break;
+		case (AV2_BT_UINT8):	remap->toType = MFTI_U8;		break;
+		case (AV2_BT_UINT16):	remap->toType = MFTI_U16;		break;
+		case (AV2_BT_CHAR):
+		case (AV2_BT_UINT32):	remap->toType = MFTI_U32;		break;
+		case (AV2_BT_UINT64):	remap->toType = MFTI_U64;		break;
+		case (AV2_BT_REAL32):	remap->toType = MFTI_F32;		break;
+		case (AV2_BT_REAL64):	remap->toType = MFTI_F64;		break;
+		case (AV2_BT_REAL128):	remap->toType = MFTI_F128;		break;
+		case (AV2_BT_STRING):
+		case (AV2_BT_BYTES):	remap->toType = MFTI_POINTER;	break;
+		default: return null;
+	}
+	return remap;
+}
+
 static Namespace::AttributeRef createMetaAttribute() {
 	using enum Makai::Data::Value::Kind;
 	using enum Core::BasicType;
@@ -518,11 +548,19 @@ static Namespace::AttributeRef createForeignAttribute() {
 	attrib->fields["lib"]		= {.type=DVK_STRING, .path=true};
 	attrib->fields["lang"]		= {.type=DVK_STRING, .defaultValue="C"};
 	attrib->transform = ATTRIBUTE_TRANSFORMER() {
+		Transformer::ATransformer::Context::error("FFI is currently in the works!", ns->node);
 		static usize id = 0;
 		auto const name = (v["name"].getString());
 		bool hit = false;
 		for (auto& ov: ns->function->current)
 			if (ov->variant == Function::Overload::Variant::External::AV2_TCB_FO_VE_NONE && !ov->hasImplementation) {
+				bool miss = false;
+				for (auto& arg: ov->arguments)
+					if (!(arg && arg->ffi)) {
+						miss = true;
+						break;
+					}
+				if (miss) continue;
 				if (ov->variant.context > ExecutionContext::AV2_TCB_EC_RUNTIME)
 					continue;
 				auto const isOptional = v["optional"].getBoolean();
@@ -535,10 +573,76 @@ static Namespace::AttributeRef createForeignAttribute() {
 				ov->hasImplementation = true;
 				ov->outEntry = name;
 				ov->optional = isOptional;
-				ov->entry = "__extern_c_call_" + Makai::toString(id) + ov->entry;
+				ov->entry = "__extern_ffi_call_" + Makai::toString(id) + ov->entry;
 			}
 		if (!hit)
-			Transformer::ATransformer::Context::error("Missing valid internal call declaration!", ns->node);
+			Transformer::ATransformer::Context::error("No sutable foreign call declaration was found!", ns->node);
+	};
+	return attrib;
+}
+
+static Namespace::AttributeRef createRemapAttribute() {
+	using enum Makai::Data::Value::Kind;
+	using enum Core::BasicType;
+	using enum Makai::FFI::Type::ID;
+	Namespace::AttributeRef attrib = attrib.create();
+	attrib->name = "Remap";
+	attrib->target = Attribute::Target::AV2_TAAT_VARIABLE;
+	attrib->fields["to"]		= {.type=DVK_STRING,	.defaultValue="?"		};
+	attrib->fields["charType"]	= {.type=DVK_STRING,	.defaultValue="byte"	};
+	attrib->fields["byRef"]		= {.type=DVK_BOOLEAN,	.defaultValue=false		};
+	attrib->transform = ATTRIBUTE_TRANSFORMER() {
+		static usize id = 0;
+		auto& var *ns->variable;
+		if (!var->remap)
+			Transformer::ATransformer::Context::error("This ART type is disallowed in foreign calls!", ns->node);
+		auto const toType = (v["type"].getString());
+		if (var->type.basic == AV2_BT_STRING) {
+			auto const charType = (v["type"].getString());
+			var.ffi->isString = true;
+			if (toType != "?")
+				Transformer::ATransformer::Context::error("Strings cannot be remapped to a different foreign type!", ns->node);
+			if (charType == "u8")			var.ffi->toType = MFTI_U8;
+			else if (charType == "u32")		var.ffi->toType = MFTI_U32;
+			else if (charType == "byte")	var.ffi->toType = MFTI_POINTER;
+			else Transformer::ATransformer::Context::error("Invalid foreign character type!", ns->node);
+		} else if (toType == "void")	var.ffi->toType = MFTI_VOID;
+		else if (toType == "bool")		var.ffi->toType = MFTI_BOOL;
+		else if (toType == "u8")		var.ffi->toType = MFTI_U8;
+		else if (toType == "u16")		var.ffi->toType = MFTI_U16;
+		else if (toType == "u32")		var.ffi->toType = MFTI_U32;
+		else if (toType == "u64")		var.ffi->toType = MFTI_U64;
+		else if (toType == "i8")		var.ffi->toType = MFTI_I8;
+		else if (toType == "i16")		var.ffi->toType = MFTI_I16;
+		else if (toType == "i32")		var.ffi->toType = MFTI_I32;
+		else if (toType == "i64")		var.ffi->toType = MFTI_I64;
+		else if (toType == "f32")		var.ffi->toType = MFTI_F32;
+		else if (toType == "f64")		var.ffi->toType = MFTI_F64;
+		else if (toType == "f128")		var.ffi->toType = MFTI_F128;
+		else if (toType == "pointer")	var.ffi->toType = MFTI_POINTER;
+		else if (toType == "?") {
+			if (var.type->flags.isValueType && !var.type->basic)
+				tid = MFTI_POINTER;
+			else if (var.type->basic) switch (*var.type->basic) {
+				case (AV2_BT_VOID):		tid = MFTI_VOID;	break;
+				case (AV2_BT_BOOL):		tid = MFTI_BOOL;	break;
+				case (AV2_BT_INT8):		tid = MFTI_I8;		break;
+				case (AV2_BT_INT16):	tid = MFTI_I16;		break;
+				case (AV2_BT_INT32):	tid = MFTI_I32;		break;
+				case (AV2_BT_INT64):	tid = MFTI_I64;		break;
+				case (AV2_BT_UINT8):	tid = MFTI_U8;		break;
+				case (AV2_BT_UINT16):	tid = MFTI_U16;		break;
+				case (AV2_BT_CHAR):
+				case (AV2_BT_UINT32):	tid = MFTI_U32;		break;
+				case (AV2_BT_UINT64):	tid = MFTI_U64;		break;
+				case (AV2_BT_REAL32):	tid = MFTI_F32;		break;
+				case (AV2_BT_REAL64):	tid = MFTI_F64;		break;
+				case (AV2_BT_REAL128):	tid = MFTI_F128;	break;
+				case (AV2_BT_STRING):
+				case (AV2_BT_BYTES):	tid = MFTI_POINTER;	break;
+				default: Transformer::ATransformer::Context::error("This ART type is disallowed in foreign calls!", ns->node);
+			} else Transformer::ATransformer::Context::error("This ART type is disallowed in foreign calls!", ns->node);
+		} else Transformer::ATransformer::Context::error("Invalid foreign type!", ns->node);
 	};
 	return attrib;
 }
@@ -1118,6 +1222,7 @@ Intermediate::Intermediate() {
 	addGlobalAttribute(createVariadicAttribute());
 	addGlobalAttribute(createConstructorNewAttribute());
 	addGlobalAttribute(createExplicitNewAttribute());
+	addGlobalAttribute(createRemapAttribute());
 }
 
 Makai::Data::Value Implementation::serialize() const {

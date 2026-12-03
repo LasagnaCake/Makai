@@ -431,6 +431,7 @@ ATransformer::Result VariableDecl::transform(Context& context, Node::Instance co
 		context.error("Variables cannot have discardable types!", node);
 	else if (var.type->name == "::meta")
 		context.error("This type is only usable in compilation!", node);
+	var.ffi = Variable::FFIRemap::from(var.type.asStrong());
 	return {{"ref " + var.getSource()}, scope, var.type.asStrong(), direct};
 }
 

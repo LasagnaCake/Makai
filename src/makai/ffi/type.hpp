@@ -4,20 +4,10 @@
 #include "../compat/ctl.hpp"
 
 namespace Makai::FFI {
+	struct Array;
+
 	struct Type: Ordered {
 		struct Impl;
-
-		struct Array {
-			Type	base;
-			usize	size;
-
-			Ordered::OrderType operator <=>(Type const& other) const {
-				return (
-					base <=> other.base
-				&&	size <=> other.size
-				);
-			}
-		};
 
 		enum class ID: u64 {
 			MFTI_VOID,
@@ -55,6 +45,8 @@ namespace Makai::FFI {
 		Type(Type const&);
 		Type& operator=(Type const&);
 
+		~Type();
+
 	private:
 		Type();
 
@@ -65,6 +57,18 @@ namespace Makai::FFI {
 		static Map<Array, Type>			arrays;
 		static Map<List<Type>, Type>	unions;
 		static Map<List<Type>, Type>	tuples;
+	};
+
+	struct Array {
+		Type	base;
+		usize	size;
+
+		Ordered::OrderType operator <=>(Array const& other) const {
+			return (
+				base <=> other.base
+			&&	size <=> other.size
+			);
+		}
 	};
 }
 

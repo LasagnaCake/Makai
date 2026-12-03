@@ -26,6 +26,10 @@ Type::Type() {
 	impl = impl.create();
 }
 
+Type::~Type() {
+	impl = impl.create();
+}
+
 Type Type::byID(Type::ID const id) {
 	if (basicTypes.contains(id))
 		return basicTypes[id];

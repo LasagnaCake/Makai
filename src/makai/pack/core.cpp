@@ -112,7 +112,6 @@ static Nullable<Bytes<>> flate(
 		true,
 		new Redirector(*flator)
 	);
-	flator->MessageEnd();
 	return Bytes<>((ref<byte>)result.data(), result.size());
 } catch (std::exception const& e) {
 	HANDLE_CRYPTOPP_ERROR(e);
