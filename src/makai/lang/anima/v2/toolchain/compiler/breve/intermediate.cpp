@@ -278,7 +278,7 @@ Makai::AtomicCell<Variable::FFIRemap> Variable::FFIRemap::from(Namespace::TypeRe
 	Makai::AtomicCell<Variable::FFIRemap> remap = remap.create();
 	if (type->flags.isValueType && !type->basic)
 		remap->toType = MFTI_POINTER;
-	else if (type->basic) switch (*.type->basic) {
+	else if (type->basic) switch (*type->basic) {
 		case (AV2_BT_VOID):		remap->toType = MFTI_VOID;		break;
 		case (AV2_BT_BOOL):		remap->toType = MFTI_BOOL;		break;
 		case (AV2_BT_INT8):		remap->toType = MFTI_I8;		break;
@@ -593,11 +593,11 @@ static Namespace::AttributeRef createRemapAttribute() {
 	attrib->fields["byRef"]		= {.type=DVK_BOOLEAN,	.defaultValue=false		};
 	attrib->transform = ATTRIBUTE_TRANSFORMER() {
 		static usize id = 0;
-		auto& var *ns->variable;
-		if (!var->remap)
+		auto& var = *ns->variable;
+		if (!var.ffi)
 			Transformer::ATransformer::Context::error("This ART type is disallowed in foreign calls!", ns->node);
 		auto const toType = (v["type"].getString());
-		if (var->type.basic == AV2_BT_STRING) {
+		if (var.type->basic == AV2_BT_STRING) {
 			auto const charType = (v["type"].getString());
 			var.ffi->isString = true;
 			if (toType != "?")
@@ -622,24 +622,24 @@ static Namespace::AttributeRef createRemapAttribute() {
 		else if (toType == "pointer")	var.ffi->toType = MFTI_POINTER;
 		else if (toType == "?") {
 			if (var.type->flags.isValueType && !var.type->basic)
-				tid = MFTI_POINTER;
+				var.ffi->toType = MFTI_POINTER;
 			else if (var.type->basic) switch (*var.type->basic) {
-				case (AV2_BT_VOID):		tid = MFTI_VOID;	break;
-				case (AV2_BT_BOOL):		tid = MFTI_BOOL;	break;
-				case (AV2_BT_INT8):		tid = MFTI_I8;		break;
-				case (AV2_BT_INT16):	tid = MFTI_I16;		break;
-				case (AV2_BT_INT32):	tid = MFTI_I32;		break;
-				case (AV2_BT_INT64):	tid = MFTI_I64;		break;
-				case (AV2_BT_UINT8):	tid = MFTI_U8;		break;
-				case (AV2_BT_UINT16):	tid = MFTI_U16;		break;
+				case (AV2_BT_VOID):		var.ffi->toType = MFTI_VOID;	break;
+				case (AV2_BT_BOOL):		var.ffi->toType = MFTI_BOOL;	break;
+				case (AV2_BT_INT8):		var.ffi->toType = MFTI_I8;		break;
+				case (AV2_BT_INT16):	var.ffi->toType = MFTI_I16;		break;
+				case (AV2_BT_INT32):	var.ffi->toType = MFTI_I32;		break;
+				case (AV2_BT_INT64):	var.ffi->toType = MFTI_I64;		break;
+				case (AV2_BT_UINT8):	var.ffi->toType = MFTI_U8;		break;
+				case (AV2_BT_UINT16):	var.ffi->toType = MFTI_U16;		break;
 				case (AV2_BT_CHAR):
-				case (AV2_BT_UINT32):	tid = MFTI_U32;		break;
-				case (AV2_BT_UINT64):	tid = MFTI_U64;		break;
-				case (AV2_BT_REAL32):	tid = MFTI_F32;		break;
-				case (AV2_BT_REAL64):	tid = MFTI_F64;		break;
-				case (AV2_BT_REAL128):	tid = MFTI_F128;	break;
+				case (AV2_BT_UINT32):	var.ffi->toType = MFTI_U32;		break;
+				case (AV2_BT_UINT64):	var.ffi->toType = MFTI_U64;		break;
+				case (AV2_BT_REAL32):	var.ffi->toType = MFTI_F32;		break;
+				case (AV2_BT_REAL64):	var.ffi->toType = MFTI_F64;		break;
+				case (AV2_BT_REAL128):	var.ffi->toType = MFTI_F128;	break;
 				case (AV2_BT_STRING):
-				case (AV2_BT_BYTES):	tid = MFTI_POINTER;	break;
+				case (AV2_BT_BYTES):	var.ffi->toType = MFTI_POINTER;	break;
 				default: Transformer::ATransformer::Context::error("This ART type is disallowed in foreign calls!", ns->node);
 			} else Transformer::ATransformer::Context::error("This ART type is disallowed in foreign calls!", ns->node);
 		} else Transformer::ATransformer::Context::error("Invalid foreign type!", ns->node);
