@@ -68,6 +68,10 @@ namespace Command {
 		}
 	}
 
+	static Makai::String getKey(Makai::Data::Value const& cfg) {
+		return Makai::Pack::Archive::makePasskey(cfg["pass"].getString(), 8);
+	}
+
 	static void doPack(Makai::Data::Value const& cfg) {
 		DEBUGLN("Packing archive...");
 		if (cfg["__args"].size() < 2)
@@ -87,7 +91,7 @@ namespace Command {
 		{
 			Makai::Pack::Archive pa;
 			pa.open(
-				Makai::Pack::Archive::makePasskey(cfg["pass"].getString(), 8),
+				getKey(cfg),
 				Makai::Pack::Archive::Destination::create<Makai::Pack::BF::Writer>(outFile)
 			);
 			DEBUGLN("Folder: ", source);
@@ -110,7 +114,7 @@ namespace Command {
 		{
 			Makai::Pack::Archive pa;
 			pa.open(
-				Makai::Pack::Archive::makePasskey(cfg["pass"].getString(), 8),
+				getKey(cfg),
 				Makai::Pack::Archive::Source::create<Makai::InputFileStream<Makai::Bytes<>>>(cfg["__args"][1].getString())
 			);
 			pa.files().then([&] (auto const& files) {
@@ -129,7 +133,7 @@ namespace Command {
 
 	static void doKeygen(Makai::Data::Value const& cfg) {
 		usize sz = srng.number<usize>(64, 128);
-		CTL::String passhash = Makai::Pack::Archive::makePasskey(cfg["pass"].getString(), 8);
+		CTL::String passhash = getKey(cfg);
 		if (cfg["type"].getString() == "embed") {
 			CTL::String const pkid = CTL::toString("PASSKEY_ID", srng.integer<usize>(), "EX");
 			CTL::String keyfile = "";
