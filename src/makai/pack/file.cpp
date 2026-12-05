@@ -51,10 +51,10 @@ Nullable<Archive::LoadError> Archive::open(String const& passkey, Source&& inx, 
 				UTF8StringList names;
 				if (!bbx) return LoadError::PLE_BROKEN_DIR_STRUCTURE;
 				if (nblock && files) {
-					//auto const nx = *nblock;
-					//auto const qe = Pack::unpack(nx, *bbx, key, ddx.mode.encryption, ddx.mode.compression, ddx.mode.level);
-					//if (!qe) return LoadError::PLE_BROKEN_FILE_NAMES;
-					auto const fnb = *nblock;
+					auto const nx = *nblock;
+					auto const qe = Pack::unpack(nx, *bbx, key, ddx.mode.encryption, ddx.mode.compression, ddx.mode.level);
+					if (!qe) return LoadError::PLE_BROKEN_FILE_NAMES;
+					auto const fnb = *qe;
 					if (ddx.hash != hashOf(Makai::rospan(fnb)))
 						 return LoadError::PLE_INVALID_FILE_NAMES;
 					auto const fnames = fnb.split(0);
@@ -202,9 +202,9 @@ Archive& Archive::close() {
 					;
 				}
 				dd.hash = hashOf(Makai::rospan(fileNames));
-				//auto const pfn = Pack::pack(Makai::rospan(fileNames), dblk, key, dd.mode.encryption, dd.mode.compression, dd.mode.level);
-				//if (!pfn) throw Error::FailedAction("Failed to add file names!");
-				dd.names = {builder.append(fileNames)};
+				auto const pfn = Pack::pack(Makai::rospan(fileNames), dblk, key, dd.mode.encryption, dd.mode.compression, dd.mode.level);
+				if (!pfn) throw Error::FailedAction("Failed to add file names!");
+				dd.names = {builder.append(*pfn)};
 				dd.files = {builder.append(packedFiles)};
 				builder.file.directory = {builder.put(dd)};
 			})
