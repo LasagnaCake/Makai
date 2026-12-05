@@ -203,9 +203,9 @@ Archive& Archive::close() {
 				auto const dblk = Block::createFor(dd.mode.encryption);
 				auto const pfn = Pack::pack(Makai::rospan(fileNames), dblk, key, dd.mode.encryption, dd.mode.compression, dd.mode.level);
 				if (!pfn) throw Error::FailedAction("Failed to add file names!");
+				dd.block = BF::RawBytes{builder.append(dblk)};
 				dd.names = {builder.append(*pfn)};
 				dd.files = {builder.append(packedFiles)};
-				dd.block = BF::RawBytes{builder.append(dblk)};
 				builder.file.directory = {builder.put(dd)};
 			})
 			.end();
