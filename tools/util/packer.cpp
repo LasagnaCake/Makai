@@ -6,7 +6,7 @@ constexpr auto const VER = Makai::Data::Version{1};
 static Makai::Data::Value configBase() {
 	Makai::Data::Value cfg;
 	cfg["help"]		= false;
-	cfg["output"]	= "${name}.pack";
+	cfg["output"]	= "${name}.mpf";
 	cfg["root"]		= "";
 	cfg["pass"]		= "";
 	cfg["type"]		= "";
@@ -48,9 +48,10 @@ namespace Command {
 	static void doHelpMessage() {
 		DEBUGLN("Anima Packer - V" + VER.serialize().get<Makai::String>());
 		DEBUGLN("Available commands:");
-		DEBUGLN("pack <folder> [--password <password>] [--output <archive>]");
-		DEBUGLN("unpack <archive> [--password <password>] [--output <folder>]");
-		DEBUGLN("keygen <file> [--password <password>] [--type <type>]");
+		DEBUGLN("pack <folder> [--pass <password>] [--output <archive>]");
+		DEBUGLN("unpack <archive> [--pass <password>] [--output <folder>]");
+		DEBUGLN("keygen <file> [--pass <password>] [--type <type>]");
+		DEBUGLN("salt [--pass <nonce>] [--gen <iterations>] ");
 	}
 
 	static void packFolder(Makai::Pack::Archive& pa, Makai::String const& folder, Makai::String const& source, Makai::String const& root) {
@@ -69,7 +70,7 @@ namespace Command {
 	}
 
 	static Makai::String getKey(Makai::Data::Value const& cfg) {
-		return Makai::Pack::Archive::makePasskey(cfg["pass"].getString(), 8);
+		return Makai::Pack::Archive::makePasskey(cfg["pass"].getString(), cfg.fetch("gen", 4));
 	}
 
 	static void doPack(Makai::Data::Value const& cfg) {
@@ -132,8 +133,8 @@ namespace Command {
 	}
 
 	static void doKeygen(Makai::Data::Value const& cfg) {
-		usize sz = srng.number<usize>(64, 128);
 		CTL::String passhash = getKey(cfg);
+		usize sz = srng.number<usize>(passhash.size() * 1.6, passhash.size() * 2.4);
 		if (cfg["type"].getString() == "embed") {
 			CTL::String const pkid = CTL::toString("PASSKEY_ID", srng.integer<usize>(), "EX");
 			CTL::String keyfile = "";
