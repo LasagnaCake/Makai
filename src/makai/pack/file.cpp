@@ -59,8 +59,10 @@ Nullable<Archive::LoadError> Archive::open(String const& passkey, Source&& inx, 
 						 return LoadError::PLE_INVALID_FILE_NAMES;
 					auto const fnames = fnb.split(0);
 					names.resize(fnames.size());
-					for (auto const& name: fnames)
+					for (auto const& name: fnames) {
+						MAKAILIB_DEBUGLN_FULL(UTF8String::fromBytes(name));
 						names.pushBack(UTF8String::fromBytes(name));
+					}
 				} else return LoadError::PLE_BROKEN_DIR_STRUCTURE;
 				auto const fx = *files;
 				for (usize i = 0; i < Makai::Math::lowest(fx.size(), names.size()); ++i)
@@ -184,7 +186,7 @@ Archive& Archive::close() {
 								})
 							;
 							packedFiles.pushBack(builder.put(fzx));
-							fileNames.appendBack(file.toString().toBytes().pushBack(0));
+							fileNames.appendBack(file.toString().toBytes());
 						})
 						.onError([] (auto const& e) {
 							switch (e) {
