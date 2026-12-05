@@ -80,13 +80,13 @@ static Nullable<Bytes<>> afTransform(
 	HANDLE_CRYPTOPP_ERROR(e);
 }
 
-using Flator = Unique<BufferedTransformation>;
+using Flator = owner<BufferedTransformation>;
 
 template<class T, bool I>
 static Flator getFlator(std::string& result, uint8 const level) {
 	if constexpr (I)
-		return Flator::create<T>(new StringSink(result));
-	else return Flator::create<T>(new StringSink(result), level);
+		return new T(new StringSink(result));
+	else return new T(new StringSink(result), level);
 }
 
 template <bool I>
@@ -110,7 +110,7 @@ static Nullable<Bytes<>> flate(
 		data.data(),
 		data.size(),
 		true,
-		new Redirector(*flator)
+		flator
 	);
 	return Bytes<>((ref<byte>)result.data(), result.size());
 } catch (std::exception const& e) {
