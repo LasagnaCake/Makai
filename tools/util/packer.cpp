@@ -102,6 +102,28 @@ namespace Command {
 		}
 		Makai::File::saveBinary(packName, outFile);
 		DEBUGLN("Done!");
+		{
+			// 2026-12-06:
+			//		For testing purposes
+			//		Somehow, the archive is broken????????
+			Makai::Pack::Archive pa;
+			auto const e = pa.open(
+				getKey(cfg),
+				Makai::Pack::Archive::Source::create<Makai::InputFileStream<Makai::Bytes<>>>(packName)
+			);
+			if (e) switch (*e) {
+				using enum Makai::Pack::Archive::LoadError;
+				case PLE_ALREADY_OPEN:			break;
+				case PLE_FILE_IS_TOO_NEW:		throw Makai::Error::FailedAction("File format is newer than supported format!", CTL_CPP_PRETTY_SOURCE);
+				case PLE_BROKEN_HEADER:			throw Makai::Error::FailedAction("Broken pack header!", CTL_CPP_PRETTY_SOURCE);
+				case PLE_BROKEN_DIR_HEADER:		throw Makai::Error::FailedAction("Broken directory header!", CTL_CPP_PRETTY_SOURCE);
+				case PLE_BROKEN_DIR_STRUCTURE:	throw Makai::Error::FailedAction("Broken directory file structure!", CTL_CPP_PRETTY_SOURCE);
+				case PLE_BROKEN_FILE_NAMES:		throw Makai::Error::FailedAction("Broken file names!", CTL_CPP_PRETTY_SOURCE);
+				case PLE_INVALID_FILE_NAMES:	throw Makai::Error::FailedAction("File names do not match archive structure!", CTL_CPP_PRETTY_SOURCE);
+				case PLE_NOT_A_PACK:			throw Makai::Error::FailedAction("Not an archive pack!", CTL_CPP_PRETTY_SOURCE);
+				case PLE_NO_HEADER:				throw Makai::Error::FailedAction("Archive has no readable header!", CTL_CPP_PRETTY_SOURCE);
+			}
+		}
 	}
 
 	static void doUnpack(Makai::Data::Value const& cfg) {
@@ -115,10 +137,22 @@ namespace Command {
 		);
 		{
 			Makai::Pack::Archive pa;
-			pa.open(
+			auto const e = pa.open(
 				getKey(cfg),
 				Makai::Pack::Archive::Source::create<Makai::InputFileStream<Makai::Bytes<>>>(cfg["__args"][1].getString())
 			);
+			if (e) switch (*e) {
+				using enum Makai::Pack::Archive::LoadError;
+				case PLE_ALREADY_OPEN:			break;
+				case PLE_FILE_IS_TOO_NEW:		throw Makai::Error::FailedAction("File format is newer than supported format!", CTL_CPP_PRETTY_SOURCE);
+				case PLE_BROKEN_HEADER:			throw Makai::Error::FailedAction("Broken pack header!", CTL_CPP_PRETTY_SOURCE);
+				case PLE_BROKEN_DIR_HEADER:		throw Makai::Error::FailedAction("Broken directory header!", CTL_CPP_PRETTY_SOURCE);
+				case PLE_BROKEN_DIR_STRUCTURE:	throw Makai::Error::FailedAction("Broken directory file structure!", CTL_CPP_PRETTY_SOURCE);
+				case PLE_BROKEN_FILE_NAMES:		throw Makai::Error::FailedAction("Broken file names!", CTL_CPP_PRETTY_SOURCE);
+				case PLE_INVALID_FILE_NAMES:	throw Makai::Error::FailedAction("File names do not match archive structure!", CTL_CPP_PRETTY_SOURCE);
+				case PLE_NOT_A_PACK:			throw Makai::Error::FailedAction("Not an archive pack!", CTL_CPP_PRETTY_SOURCE);
+				case PLE_NO_HEADER:				throw Makai::Error::FailedAction("Archive has no readable header!", CTL_CPP_PRETTY_SOURCE);
+			}
 			pa.files().then([&] (auto const& files) {
 				for (auto const& f: files) {
 					pa.tryGet(f).then([&] (auto const& fe) {
