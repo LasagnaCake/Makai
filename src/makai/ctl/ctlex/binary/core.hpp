@@ -169,7 +169,7 @@ namespace BinaryFormat {
 		template <class T>
 		constexpr List<T> toList(Bytes<> const& block) {
 			List<T> out;
-			out.reserve(block.size() / sizeof(T), T());
+			out.resize(block.size() / sizeof(T), T());
 			MX::excopy<T>(out.data(), (ref<T const>)block.data(), out.size());
 			return wrap<Nullable>(out);
 		}

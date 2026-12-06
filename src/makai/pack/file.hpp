@@ -17,7 +17,7 @@ namespace Makai::Pack {
 	struct [[CTL_PACKED_STRUCT]] PackedEntry {
 		struct [[CTL_PACKED_STRUCT]] Mode {
 			Compression		compression	= Compression::PC_ZIP;
-			Encryption		encryption	= Encryption::PE_CTR_AES256;
+			Encryption		encryption	= Encryption::PE_GCM_AES256;
 			u8				level		= 9;
 		};
 
