@@ -62,8 +62,9 @@ namespace Command {
 			DEBUGLN("- ", f, " -> ", destPath);
 			if (auto const e = pa.tryAdd(destPath, {.data = Makai::File::loadBinary(f)})) {
 				switch (e.value()) {
-					case Makai::Pack::Archive::AddError::PAE_NOT_OPEN:	throw Makai::Error::FailedAction("");
-					case Makai::Pack::Archive::AddError::PAE_READ_ONLY:	throw Makai::Error::FailedAction("");
+					case Makai::Pack::Archive::AddError::PAE_NOT_OPEN:			throw Makai::Error::FailedAction("Uh Oh 1 (this shouldn't have happened...)");
+					case Makai::Pack::Archive::AddError::PAE_READ_ONLY:			throw Makai::Error::FailedAction("Uh Oh 2 (this shouldn't have happened...)");
+					case Makai::Pack::Archive::AddError::PAE_INVALID_FILE_NAME:	throw Makai::Error::FailedAction("Uh Oh 3 (this shouldn't have happened...)");
 				}
 			}
 		}

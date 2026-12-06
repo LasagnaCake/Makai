@@ -87,7 +87,8 @@ namespace Makai::Pack {
 
 		enum class AddError: u16 {
 			PAE_NOT_OPEN,
-			PAE_READ_ONLY
+			PAE_READ_ONLY,
+			PAE_INVALID_FILE_NAME
 		};
 
 		using Source = Unique<BF::IReadable>;
@@ -124,6 +125,8 @@ namespace Makai::Pack {
 		static UTF8String normalized(UTF8String path);
 
 		static String makePasskey(String password, usize rounds = 8);
+
+		static bool validate(UTF8String const& path);
 
 	private:
 		bool						isOpen = false;

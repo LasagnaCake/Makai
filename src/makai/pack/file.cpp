@@ -52,9 +52,13 @@ Nullable<Archive::LoadError> Archive::open(String const& passkey, Source&& inx, 
 				if (!bbx) return LoadError::PLE_BROKEN_DIR_STRUCTURE;
 				if (nblock && files) {
 					auto const nx = *nblock;
+					if (nx.size() != ddx.packed)
+						return LoadError::PLE_BROKEN_FILE_NAMES;
 					auto const qe = Pack::unpack(nx, *bbx, key, ddx.mode.encryption, ddx.mode.compression, ddx.mode.level);
 					if (!qe) return LoadError::PLE_BROKEN_FILE_NAMES;
 					auto const fnb = *qe;
+					if (fnb.size() != ddx.unpacked)
+						return LoadError::PLE_BROKEN_FILE_NAMES;
 					if (ddx.hash != hashOf(Makai::rospan(fnb)))
 						 return LoadError::PLE_INVALID_FILE_NAMES;
 					auto const fnames = fnb.split(0);
@@ -107,6 +111,21 @@ UTF8String Archive::normalized(UTF8String path) {
 	);
 }
 
+bool Archive::validate(UTF8String const& path) {
+	for (auto const& c: path) {
+		if (
+			c == UTF8Char{'|'}
+		or	c == UTF8Char{'>'}
+		or	c == UTF8Char{'<'}
+		or	c == UTF8Char{':'}
+		or	c == UTF8Char{'?'}
+		or	c == UTF8Char{'"'}
+		or	c.value() < 0x20
+		) return false;
+	}
+	return true;
+}
+
 Result<Archive::FileEntry, Archive::GetError> Archive::tryGet(UTF8String path) {
 	if (!isOpen) return GetError::PGE_NOT_OPEN;
 	path = normalized(path);
@@ -126,6 +145,7 @@ Result<Archive::FileEntry, Archive::GetError> Archive::tryGet(UTF8String path) {
 Nullable<Archive::AddError> Archive::tryAdd(UTF8String path, Archive::FileEntry const& file) {
 	if (!isOpen) return AddError::PAE_NOT_OPEN;
 	if (!out) return AddError::PAE_READ_ONLY;
+	if (!validate(path)) return AddError::PAE_INVALID_FILE_NAME;
 	path = normalized(path);
 	outBuf[path] = file;
 	return null;
@@ -199,13 +219,17 @@ Archive& Archive::close() {
 						})
 					;
 				}
+				dd.unpacked = fileNames.size();
 				dd.hash = hashOf(Makai::rospan(fileNames));
 				auto const dblk = Block::createFor(dd.mode.encryption);
 				auto const pfn = Pack::pack(Makai::rospan(fileNames), dblk, key, dd.mode.encryption, dd.mode.compression, dd.mode.level);
 				if (!pfn) throw Error::FailedAction("Failed to add file names!");
-				dd.block = BF::RawBytes{builder.append(dblk)};
-				dd.names = {builder.append(*pfn)};
-				dd.files = {builder.append(packedFiles)};
+				pfn.then([&] (auto const& ef) {
+					dd.block = BF::RawBytes{builder.append(dblk)};
+					dd.names = {builder.append(ef)};
+					dd.files = {builder.append(packedFiles)};
+					dd.packed = ef.size();
+				});
 				builder.file.directory = {builder.put(dd)};
 			})
 			.end();
