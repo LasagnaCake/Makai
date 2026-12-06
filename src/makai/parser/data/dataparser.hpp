@@ -11,11 +11,14 @@ namespace Makai::Parser::Data {
 		/// @brief Result type.
 		using ResultType = Result<Value, StringParseError>;
 
+		/// @brief Parse state type.
+		using ParseStateType = Nullable<StringParseError>;
+
 		/// @brief Virtual destructor.
 		constexpr virtual ~IStringParser() {}
 
 		/// @brief Tries to parse a string. Must be implemented.
-		constexpr virtual ResultType tryParse(Value::StringType const& str) = 0;	
+		constexpr virtual ResultType tryParse(Value::StringType const& str) = 0;
 	};
 
 	/// @brief Byte parser interface.
@@ -27,7 +30,7 @@ namespace Makai::Parser::Data {
 		constexpr virtual ~IByteParser() {}
 
 		/// @brief Tries to parse a series of bytes. Must be implemented.
-		constexpr virtual ResultType tryParse(Value::ByteListType const& str) = 0;	
+		constexpr virtual ResultType tryParse(Value::ByteListType const& str) = 0;
 	};
 }
 
