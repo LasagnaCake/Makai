@@ -198,6 +198,11 @@ Archive& Archive::close() {
 							auto const pk = Pack::pack(fd.data.span(), blk, key, fd.mode.encryption, fd.mode.compression, fd.mode.level);
 							if (!pk) throw Error::FailedAction("Failed to pack file!");
 							pk.then([&] (auto const& cd) -> void {
+									// Only for testing
+									MAKAILIB_DEBUG_BLOCK_FULL {
+										auto const pppp = Pack::unpack(cd.span(), blk, key, fd.mode.encryption, fd.mode.compression, fd.mode.level);
+										if (!pppp) throw Error::FailedAction("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA");
+									}
 									fzx.packed = cd.size();
 									fzx.contents = {builder.append(cd)};
 									fzx.block = {builder.append(blk)};
@@ -225,6 +230,11 @@ Archive& Archive::close() {
 				auto const pfn = Pack::pack(Makai::rospan(fileNames), dblk, key, dd.mode.encryption, dd.mode.compression, dd.mode.level);
 				if (!pfn) throw Error::FailedAction("Failed to add file names!");
 				pfn.then([&] (auto const& ef) {
+					// Only for testing
+					MAKAILIB_DEBUG_BLOCK_FULL {
+						auto const pppp = Pack::unpack(ef.span(), dblk, key, dd.mode.encryption, dd.mode.compression, dd.mode.level);
+						if (!pppp) throw Error::FailedAction("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA");
+					}
 					dd.block = BF::RawBytes{builder.append(dblk)};
 					dd.names = {builder.append(ef)};
 					dd.files = {builder.append(packedFiles)};
