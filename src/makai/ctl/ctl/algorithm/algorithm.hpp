@@ -13,5 +13,6 @@
 #include "validate.hpp"
 #include "convert/convert.hpp"
 #include "swap.hpp"
+#include "endian.hpp"
 
 #endif // CTL_ALGORITHM_H
