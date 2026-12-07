@@ -39,7 +39,7 @@ namespace Makai::Pack {
 		HeaderTable<File>	files;
 	};
 
-	constexpr BF::Version const FILE_FORMAT_VERSION = {1};
+	constexpr BF::Version const FILE_FORMAT_VERSION = {1, 0, 0, 0, 0};
 
 	struct [[CTL_PACKED_STRUCT]] PackInfo {
 		/// @brief Size of file token identifier.

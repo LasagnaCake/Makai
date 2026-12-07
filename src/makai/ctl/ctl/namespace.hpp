@@ -68,6 +68,20 @@
 #define CTL_ON_ARM (1)
 #endif
 
+#define CTL_ORDER_UNKNOWN (0)
+#define CTL_ORDER_LE (1)
+#define CTL_ORDER_BE (2)
+
+#if (__BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__)
+#define CTL_TARGET_ORDER (CTL_ORDER_LE)
+#define CTL_ON_LE (1)
+#elif (__BYTE_ORDER__ == __ORDER_BIG_ENDIAN__)
+#define CTL_TARGET_ORDER (CTL_ORDER_BE)
+#define CTL_ON_BE (1)
+#elif (__BYTE_ORDER__ == __ORDER_PDP_ENDIAN__)
+#error "No."
+#endif
+
 #ifdef CTL_ON_WINDOWS
 // This is called the "SHUT UP, WINSOCK2" strategy
 #include <winsock2.h>
