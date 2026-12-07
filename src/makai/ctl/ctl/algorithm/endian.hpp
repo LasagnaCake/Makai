@@ -10,11 +10,18 @@ CTL_NAMESPACE_BEGIN;
 
 template <Type::Integer T>
 constexpr T endianSwap(T const val) {
-	T out = val;
-	ref<byte> bytes = (ref<bytes>)&out;
-	for (usize i = 0; i < sizeof(T) / 2; ++i)
-		swap(bytes[i], bytes[sizeof(T) - i - 1]);
-	return out;
+	if (inCompileTime()) {
+		T out = 0;
+		for (usize i = 0; i < sizeof(T); ++i)
+			out |= ((val >> (sizeof(T) - i - 1)) & 0xFF) << i;
+		return out;
+	} else {
+		T out = val;
+		ref<byte> bytes = (ref<bytes>)&out;
+		for (usize i = 0; i < sizeof(T) / 2; ++i)
+			swap(bytes[i], bytes[sizeof(T) - i - 1]);
+		return out;
+	}
 }
 
 template <Type::Integer T>
