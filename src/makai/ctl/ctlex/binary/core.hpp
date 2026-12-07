@@ -8,26 +8,7 @@ CTL_EX_NAMESPACE_BEGIN
 
 namespace BinaryFormat {
 	using IReadable = IInputStream<Bytes<>>;
-
-	struct IWritable: IOutputStream<ConstByteSpan<>> {
-		virtual ~IWritable() {}
-
-		template <class T>
-		void put(T const& data) {
-			write({
-				(ref<byte const>)&data,
-				sizeof(T)
-			});
-		}
-
-		template <class T>
-		void append(List<T> const& data) {
-			write({
-				(ref<byte const>)data.data(),
-				data.size() * sizeof(T)
-			});
-		}
-	};
+	using IWritable = IOutputStream<ConstByteSpan<>>;
 
 	struct Reader: IReadable {
 		Bytes<>	input;
@@ -78,6 +59,33 @@ namespace BinaryFormat {
 		}
 
 		Writer(Bytes<>& output): output(output) {}
+	};
+
+	struct Adaptor: IWritable {
+		IWritable& writer;
+
+		Adaptor(IWritable& writer): writer(writer) {}
+
+		template <class T>
+		void put(T const& data) {
+			write({
+				(ref<byte const>)&data,
+				sizeof(T)
+			});
+		}
+
+		template <class T>
+		void append(List<T> const& data) {
+			write({
+				(ref<byte const>)data.data(),
+				data.size() * sizeof(T)
+			});
+		}
+
+		void write(ConstByteSpan<> const& bytes) override	{return writer.write(bytes);	}
+		bool isOpen() const override						{return writer.isOpen();		}
+		usize position() const override						{return writer.position();		}
+		void go(usize const pos) override					{return writer.go(pos);			}
 	};
 
 	struct [[CTL_PACKED_STRUCT]] Version {

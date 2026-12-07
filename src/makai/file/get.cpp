@@ -197,7 +197,7 @@ String Makai::File::loadText(String const& path) {
 	assertFileExists(path);
 	// Try and read file
 	String content;
-	InputFileStream<String> file{path};
+	InputTextFileStream file{path};
 	if (!file.isOpen())
 		fileLoadError(path, "Failed to open file!");
 	if (auto const v = file.tryReadAll())
@@ -213,7 +213,7 @@ BinaryData<> Makai::File::loadBinary(String const& path) {
 	assertFileExists(path);
 	// Try and read file
 	Bytes<> content;
-	InputFileStream<Bytes<>> file{path};
+	InputByteFileStream file{path};
 	if (!file.isOpen())
 		fileLoadError(path, "Failed to open file!");
 	if (auto const v = file.tryReadAll())
@@ -224,43 +224,34 @@ BinaryData<> Makai::File::loadBinary(String const& path) {
 }
 
 Makai::File::CSVData Makai::File::loadCSV(String const& path, char const delimiter) {
-	// Try and read file
 	StringList content;
-	InputFileStream<String> file{path};
+	InputTextFileStream file{path};
 	if (!file.isOpen())
 		fileLoadError(path, "Failed to open file!");
 	if (auto const v = file.tryReadUntil(delimiter))
 		content.pushBack(v.value());
 	else fileLoadError(path, "Failed to read contents!");
-	// Return contents
 	return content;
 }
 
 void Makai::File::saveBinary(String const& path, CTL::ByteSpan<> const& data) {
 	assertPathIsValid(path);
 	try {OS::FS::makeDirectory(OS::FS::directoryFromPath(path));} catch (...) {}
-	// Try and save data
-	OutputFileStream<Bytes<>> file{path};
-	if (!file.isOpen())
-		fileSaveError(path, "Failed to open file!");
-	file.write(Bytes<>(data));
-}
-
-void Makai::File::saveBinary(String const& path, BinaryData<> const& data) {
-	assertPathIsValid(path);
-	try {OS::FS::makeDirectory(OS::FS::directoryFromPath(path));} catch (...) {}
-	// Try and save data
-	OutputFileStream<Bytes<>> file{path};
+	OutputByteFileStream file{path};
 	if (!file.isOpen())
 		fileSaveError(path, "Failed to open file!");
 	file.write(data);
+}
+
+void Makai::File::saveBinary(String const& path, Bytes<> const& data) {
+	saveBinary(path, rospan(data));
 }
 
 void Makai::File::saveText(String const& path, String const& text) {
 	assertPathIsValid(path);
 	try {OS::FS::makeDirectory(OS::FS::directoryFromPath(path));} catch (...) {}
 	// Try and save data
-	OutputFileStream<String> file{path};
+	OutputTextFileStream file{path};
 	if (!file.isOpen())
 		fileSaveError(path, "Failed to open file!");
 	file.write(text);

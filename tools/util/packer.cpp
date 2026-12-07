@@ -89,18 +89,14 @@ namespace Command {
 		);
 		auto const source = cfg["__args"][1].getString();
 		auto const packRoot = packName.replaced('\\', '/').splitAtLast('/').back();
-		Makai::Bytes<> outFile;
-		{
-			Makai::Pack::Archive pa;
-			pa.open(
-				getKey(cfg),
-				Makai::Pack::Archive::Destination::create<Makai::Pack::BF::Writer>(outFile)
-			);
-			DEBUGLN("Folder: ", source);
-			packFolder(pa, source, source, cfg["root"].getString());
-			pa.close();
-		}
-		Makai::File::saveBinary(packName, outFile);
+		Makai::Pack::Archive pa;
+		pa.open(
+			getKey(cfg),
+			Makai::Pack::Archive::Destination::create<Makai::OutputByteFileStream>(packName)
+		);
+		DEBUGLN("Folder: ", source);
+		packFolder(pa, source, source, cfg["root"].getString());
+		pa.close();
 		DEBUGLN("Done!");
 		{
 			// 2026-12-06:
@@ -109,7 +105,7 @@ namespace Command {
 			Makai::Pack::Archive pa;
 			auto const e = pa.open(
 				getKey(cfg),
-				Makai::Pack::Archive::Source::create<Makai::InputFileStream<Makai::Bytes<>>>(packName)
+				Makai::Pack::Archive::Source::create<Makai::InputByteFileStream>(packName)
 			);
 			if (e) switch (*e) {
 				using enum Makai::Pack::Archive::LoadError;
@@ -139,7 +135,7 @@ namespace Command {
 			Makai::Pack::Archive pa;
 			auto const e = pa.open(
 				getKey(cfg),
-				Makai::Pack::Archive::Source::create<Makai::InputFileStream<Makai::Bytes<>>>(cfg["__args"][1].getString())
+				Makai::Pack::Archive::Source::create<Makai::InputByteFileStream>(cfg["__args"][1].getString())
 			);
 			if (e) switch (*e) {
 				using enum Makai::Pack::Archive::LoadError;

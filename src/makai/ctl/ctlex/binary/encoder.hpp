@@ -8,8 +8,8 @@ CTL_EX_NAMESPACE_BEGIN
 namespace BinaryFormat {
 	template <class TFile>
 	struct Encoder {
-		IWritable&	writer;
-		TFile		file;
+		Adaptor	writer;
+		TFile	file;
 
 		template <class T>
 		Entry put(T const& value) {

@@ -484,6 +484,13 @@ private:
 	usize			count		= S;
 };
 
+/// @brief `Span` analog for a viewable set of constant data.
+/// @tparam S Span size.
+/// @tparam TIndex Index type.
+/// @tparam EXTENT Extent size deduction.
+template<class T, usize S = DYNAMIC_SIZE, Type::Integer TIndex = usize, ExtentSize EXTENT = ExtentSize::CES_AUTO>
+using ConstSpan = Span<T const, S, TIndex, EXTENT>;
+
 /// @brief `Span` analog for a viewable set of bytes.
 /// @tparam S Span size.
 /// @tparam TIndex Index type.
@@ -496,7 +503,7 @@ using ByteSpan = Span<uint8, S, TIndex, EXTENT>;
 /// @tparam TIndex Index type.
 /// @tparam EXTENT Extent size deduction.
 template<usize S = DYNAMIC_SIZE, Type::Integer TIndex = usize, ExtentSize EXTENT = ExtentSize::CES_AUTO>
-using ConstByteSpan = Span<uint8 const, S, TIndex, EXTENT>;
+using ConstByteSpan = ConstSpan<uint8, S, TIndex, EXTENT>;
 
 template <class T>
 constexpr Span<T> span(Iterator<T> const& begin, Iterator<T> const& end) {

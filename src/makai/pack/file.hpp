@@ -91,9 +91,8 @@ namespace Makai::Pack {
 			PAE_INVALID_FILE_NAME
 		};
 
-		using Source = Unique<BF::IReadable>;
-
-		using Destination = Unique<BF::IWritable>;
+		using Source		= Unique<BF::IReadable>;
+		using Destination	= Unique<BF::IWritable>;
 
 		Archive();
 
