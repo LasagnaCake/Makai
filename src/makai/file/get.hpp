@@ -73,7 +73,7 @@ namespace Makai::File {
 	/// @throw Makai::File::FileSaveError on file save errors.
 	template<Makai::Type::NonVoid T>
 	inline void saveBinary(String const& path, T* const data, usize const count) {
-		saveBinary(path, ByteSpan<>((ubyte*)data, count * sizeof(T)));
+		saveBinary(path, ConstByteSpan<>((ubyte*)data, count * sizeof(T)));
 	}
 
 	/// @brief Writes a binary file to disk.
@@ -100,7 +100,7 @@ namespace Makai::File {
 	/// @throw Makai::File::FileSaveError on file save errors.
 	template<Makai::Type::NonVoid T>
 	inline void saveBinary(String const& path, T const& data) {
-		saveBinary(path, ByteSpan<>(&data, sizeof(T)));
+		saveBinary(path, ConstByteSpan<>(&data, sizeof(T)));
 	}
 
 	/// @brief Loads a CSV file from disk.

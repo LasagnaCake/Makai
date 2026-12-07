@@ -234,7 +234,7 @@ Makai::File::CSVData Makai::File::loadCSV(String const& path, char const delimit
 	return content;
 }
 
-void Makai::File::saveBinary(String const& path, CTL::ByteSpan<> const& data) {
+void Makai::File::saveBinary(String const& path, CTL::ConstSpan<u8> const& data) {
 	assertPathIsValid(path);
 	try {OS::FS::makeDirectory(OS::FS::directoryFromPath(path));} catch (...) {}
 	OutputByteFileStream file{path};

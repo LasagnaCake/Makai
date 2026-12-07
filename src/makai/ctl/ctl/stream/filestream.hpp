@@ -10,15 +10,15 @@
 
 CTL_NAMESPACE_BEGIN
 
-enum class FileType {
-	FT_TEXT,
-	FT_BINARY
+enum class FileMode {
+	FM_TEXT,
+	FM_BINARY
 };
 
 namespace Impl {
-	template <FileType F, class T = Meta::If<F == FileType::FT_TEXT, String, Bytes<>>>
+	template <FileMode F, class T = Meta::If<F == FileMode::FM_TEXT, String, Bytes<>>>
 	struct InputFileStream: IInputStream<T> {
-		constexpr static bool const BINARY = F == FileType::FT_BINARY;
+		constexpr static bool const BINARY = F == FileMode::FM_BINARY;
 
 		using IInputStream<T>::read;
 
@@ -69,11 +69,11 @@ namespace Impl {
 		CFile file;
 	};
 
-	template <FileType F, class T = Meta::If<F == FileType::FT_TEXT, ConstSpan<char>, ConstSpan<byte>>>
+	template <FileMode F, class T = Meta::If<F == FileMode::FM_TEXT, ConstSpan<char>, ConstSpan<byte>>>
 	struct OutputFileStream: IOutputStream<T> {
 		virtual ~OutputFileStream() {}
 
-		constexpr static bool const BINARY = F == FileType::FT_BINARY;
+		constexpr static bool const BINARY = F == FileMode::FM_BINARY;
 
 		OutputFileStream() {}
 
@@ -120,14 +120,14 @@ namespace Impl {
 	};
 }
 
-template <FileType F> using InputFileStream = Impl::InputFileStream<F>;
-template <FileType F> using OutputFileStream = Impl::OutputFileStream<F>;
+template <FileMode F> using InputFileStream = Impl::InputFileStream<F>;
+template <FileMode F> using OutputFileStream = Impl::OutputFileStream<F>;
 
-using InputByteFileStream = InputFileStream<FileType::FT_BINARY>;
-using InputTextFileStream = InputFileStream<FileType::FT_TEXT>;
+using InputByteFileStream = InputFileStream<FileMode::FM_BINARY>;
+using InputTextFileStream = InputFileStream<FileMode::FM_TEXT>;
 
-using OutputByteFileStream = OutputFileStream<FileType::FT_BINARY>;
-using OutputTextFileStream = OutputFileStream<FileType::FT_TEXT>;
+using OutputByteFileStream = OutputFileStream<FileMode::FM_BINARY>;
+using OutputTextFileStream = OutputFileStream<FileMode::FM_TEXT>;
 
 CTL_NAMESPACE_END
 
