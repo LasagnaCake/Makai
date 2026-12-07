@@ -61,10 +61,10 @@ namespace BinaryFormat {
 		Writer(Bytes<>& output): output(output) {}
 	};
 
-	struct Adaptor: IWritable {
+	struct Adapter: IWritable {
 		IWritable& writer;
 
-		Adaptor(IWritable& writer): writer(writer) {}
+		Adapter(IWritable& writer): writer(writer) {}
 
 		template <class T>
 		void put(T const& data) {

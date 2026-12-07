@@ -8,7 +8,7 @@ CTL_EX_NAMESPACE_BEGIN
 namespace BinaryFormat {
 	template <class TFile>
 	struct Encoder {
-		Adaptor	writer;
+		Adapter	writer;
 		TFile	file;
 
 		template <class T>

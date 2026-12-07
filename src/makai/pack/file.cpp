@@ -38,41 +38,41 @@ Nullable<Archive::LoadError> Archive::open(String const& passkey, Source&& inx, 
 	if (inx)	in = move(inx);
 	if (outx)	out = move(outx);
 	if (in) {
-		auto const pp = Header<PackInfo>::build(*in);
+		auto const pp = Header<PackInfo>::fetch(*in);
 		if (!pp) return LoadError::PLE_BROKEN_HEADER;
-		if ((pack = Header<PackInfo>(*pp).fromBytes(*in))) {
-			if (FILE_FORMAT_VERSION.major < pack.value().version.major)
-				return LoadError::PLE_FILE_IS_TOO_NEW;
-			if (auto const dir = pack.value().directory.fromBytes(*in)) {
-				auto const ddx = dir.value();
-				auto const files = unpack(ddx.files, *in);
-				auto const nblock = ddx.names.fromBytes(*in);
-				auto const bbx = ddx.block.fromBytes(*in);
-				UTF8StringList names;
-				if (!bbx) return LoadError::PLE_BROKEN_DIR_STRUCTURE;
-				if (nblock && files) {
-					auto const nx = *nblock;
-					if (nx.size() != ddx.packed)
-						return LoadError::PLE_BROKEN_FILE_NAMES;
-					auto const qe = Pack::unpack(nx, *bbx, key, ddx.mode.encryption, ddx.mode.compression, ddx.mode.level);
-					if (!qe) return LoadError::PLE_BROKEN_FILE_NAMES;
-					auto const fnb = *qe;
-					if (fnb.size() != ddx.unpacked)
-						return LoadError::PLE_BROKEN_FILE_NAMES;
-					if (ddx.hash != hashOf(Makai::rospan(fnb)))
-						 return LoadError::PLE_INVALID_FILE_NAMES;
-					auto const fnames = fnb.split(0);
-					names.resize(fnames.size());
-					for (auto const& name: fnames) {
-						MAKAILIB_DEBUGLN_FULL(UTF8String::fromBytes(name));
-						names.pushBack(UTF8String::fromBytes(name));
-					}
-				} else return LoadError::PLE_BROKEN_DIR_STRUCTURE;
-				auto const fx = *files;
-				for (usize i = 0; i < Makai::Math::lowest(fx.size(), names.size()); ++i)
-					inBuf[names[i]] = fx[i];
-			} else return LoadError::PLE_BROKEN_DIR_HEADER;
-		} else return LoadError::PLE_BROKEN_HEADER;
+		pack = *pp;
+		MAKAILIB_DEBUGLN_FULL(FILE_FORMAT_VERSION.major, " < ", pack.value().version.major, " ?: ", FILE_FORMAT_VERSION.major < pack.value().version.major);
+		if (FILE_FORMAT_VERSION.major < pack.value().version.major)
+			return LoadError::PLE_FILE_IS_TOO_NEW;
+		if (auto const dir = pack.value().directory.fromBytes(*in)) {
+			auto const ddx = dir.value();
+			auto const files = unpack(ddx.files, *in);
+			auto const nblock = ddx.names.fromBytes(*in);
+			auto const bbx = ddx.block.fromBytes(*in);
+			UTF8StringList names;
+			if (!bbx) return LoadError::PLE_BROKEN_DIR_STRUCTURE;
+			if (nblock && files) {
+				auto const nx = *nblock;
+				if (nx.size() != ddx.packed)
+					return LoadError::PLE_BROKEN_FILE_NAMES;
+				auto const qe = Pack::unpack(nx, *bbx, key, ddx.mode.encryption, ddx.mode.compression, ddx.mode.level);
+				if (!qe) return LoadError::PLE_BROKEN_FILE_NAMES;
+				auto const fnb = *qe;
+				if (fnb.size() != ddx.unpacked)
+					return LoadError::PLE_BROKEN_FILE_NAMES;
+				if (ddx.hash != hashOf(Makai::rospan(fnb)))
+					 return LoadError::PLE_INVALID_FILE_NAMES;
+				auto const fnames = fnb.split(0);
+				names.resize(fnames.size());
+				for (auto const& name: fnames) {
+					MAKAILIB_DEBUGLN_FULL(UTF8String::fromBytes(name));
+					names.pushBack(UTF8String::fromBytes(name));
+				}
+			} else return LoadError::PLE_BROKEN_DIR_STRUCTURE;
+			auto const fx = *files;
+			for (usize i = 0; i < Makai::Math::lowest(fx.size(), names.size()); ++i)
+				inBuf[names[i]] = fx[i];
+		} else return LoadError::PLE_BROKEN_DIR_HEADER;
 	} else pack = info.orElse({});
 	isOpen = true;
 	return null;
