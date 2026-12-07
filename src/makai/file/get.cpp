@@ -247,7 +247,7 @@ void Makai::File::saveBinary(String const& path, Bytes<> const& data) {
 	saveBinary(path, rospan(data));
 }
 
-void Makai::File::saveText(String const& path, String const& text) {
+void Makai::File::saveText(String const& path, ConstSpan<char> const& text) {
 	assertPathIsValid(path);
 	try {OS::FS::makeDirectory(OS::FS::directoryFromPath(path));} catch (...) {}
 	// Try and save data
@@ -255,6 +255,10 @@ void Makai::File::saveText(String const& path, String const& text) {
 	if (!file.isOpen())
 		fileSaveError(path, "Failed to open file!");
 	file.write(text);
+}
+
+void Makai::File::saveText(String const& path, String const& text) {
+	return saveText(path, rospan(text));
 }
 
 String Makai::File::loadTextFromArchive(String const& path) {

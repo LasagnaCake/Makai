@@ -43,6 +43,11 @@ namespace Makai::File {
 	/// @param text File contents.
 	/// @throw Makai::File::FileSaveError on file save errors.
 	void saveText(String const& path, String const& text);
+	/// @brief Writes a text file to disk.
+	/// @param path Path to file.
+	/// @param text File contents.
+	/// @throw Makai::File::FileSaveError on file save errors.
+	void saveText(String const& path, ConstSpan<char> const& text);
 
 	/// @brief Reads a binary file to disk.
 	/// @param path Path to file.
@@ -53,7 +58,7 @@ namespace Makai::File {
 	/// @param path Path to file.
 	/// @param data File contents.
 	/// @throw Makai::File::FileSaveError on file save errors.
-	void saveBinary(String const& path, ByteSpan<> const& data);
+	void saveBinary(String const& path, ConstByteSpan<> const& data);
 	/// @brief Writes a binary file to disk.
 	/// @param path Path to file.
 	/// @param data File contents.
