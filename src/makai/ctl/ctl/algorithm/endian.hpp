@@ -42,16 +42,16 @@ template <Type::Integer T, bool LE>
 struct [[CTL_PACKED_STRUCT]] Endian: Ordered {
 	constexpr Endian(): val(0) {}
 
-	constexpr Endian(T const val): val(convert(val))	{										}
-	constexpr Endian& operator=(T const newVal)			{val = convert(newVal); return *this;	}
+	constexpr Endian(T const val): val(convert(val))	{									}
+	constexpr Endian& operator=(T const newVal)			{val = from(newVal); return *this;	}
 
 	template <class T2, bool LE2>
-	constexpr Endian(Endian<T2, LE2> const val): Endian(val.value())	{												}
+	constexpr Endian(Endian<T2, LE2> const val): Endian(val.value())	{											}
 	template <class T2, bool LE2>
-	constexpr Endian& operator=(Endian<T2, LE2> const newVal)			{val = convert(newVal.value()); return *this;	}
+	constexpr Endian& operator=(Endian<T2, LE2> const newVal)			{val = from(newVal.value()); return *this;	}
 
-	constexpr T value() const	{return convert(val);	}
-	constexpr T id() const		{return val;			}
+	constexpr T value() const	{return from(val);	}
+	constexpr T id() const		{return val;		}
 
 	constexpr operator T() const {return value();}
 
@@ -73,11 +73,11 @@ struct [[CTL_PACKED_STRUCT]] Endian: Ordered {
 	constexpr Endian& operator&=(T const other) {val = operator&(other); return *this;}
 	constexpr Endian& operator|=(T const other) {val = operator|(other); return *this;}
 
-	constexpr Endian& operator++()		{val = convert(value() + 1); return *this;							}
-	constexpr Endian operator++(int)	{auto const prev = *this; val = convert(value() + 1); return prev;	}
+	constexpr Endian& operator++()		{val = from(value() + 1); return *this;							}
+	constexpr Endian operator++(int)	{auto const prev = *this; val = from(value() + 1); return prev;	}
 
-	constexpr Endian& operator--()		{val = convert(value() - 1); return *this;							}
-	constexpr Endian operator--(int)	{auto const prev = *this; val = convert(value() - 1); return prev;	}
+	constexpr Endian& operator--()		{val = from(value() - 1); return *this;							}
+	constexpr Endian operator--(int)	{auto const prev = *this; val = from(value() - 1); return prev;	}
 
 	constexpr Endian operator+() const	{return *this;				}
 	constexpr Endian operator-() const	{return convert(-value());	}
@@ -90,7 +90,7 @@ struct [[CTL_PACKED_STRUCT]] Endian: Ordered {
 	template <class T2, bool LE2>
 	constexpr OrderType operator<=>(Endian<T2, LE2> const other) const	{return value() <=> other.value();	}
 
-	constexpr static T convert(T const val) {
+	constexpr static T from(T const val) {
 		return toOSEndian<T, LE>(val);
 	}
 
