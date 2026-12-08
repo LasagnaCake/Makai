@@ -79,8 +79,8 @@ struct [[CTL_PACKED_STRUCT]] Endian: Ordered {
 	constexpr Endian& operator--()		{val = from(value() - 1); return *this;							}
 	constexpr Endian operator--(int)	{auto const prev = *this; val = from(value() - 1); return prev;	}
 
-	constexpr Endian operator+() const	{return *this;				}
-	constexpr Endian operator-() const	{return convert(-value());	}
+	constexpr Endian operator+() const	{return *this;			}
+	constexpr Endian operator-() const	{return from(-value());	}
 
 	constexpr bool operator==(T const other) const			{return value() == other;	}
 	constexpr OrderType operator<=>(T const other) const	{return value() <=> other;	}
@@ -101,41 +101,30 @@ private:
 template <Type::Integer T> using LittleEndian	= Endian<T, true>;
 template <Type::Integer T> using BigEndian		= Endian<T, false>;
 
-template <Type::Integer T> using OSEndian = Endian<T, CTL::OS::isLittleEndian()>;
+template <Type::Integer T> using OSEndian = Endian<T, OS::isLittleEndian()>;
 
-template <Type::Integer T> using AsBigEndian = CTL::Meta::If<CTL::OS::isBigEndian(), T, CTL::BigEndian<T>>;
-template <Type::Integer T> using AsLittleEndian = CTL::Meta::If<CTL::OS::isLittleEndian(), T, CTL::LittleEndian<T>>;
-
-namespace Literals::Endian {
-	#pragma GCC diagnostic push
-	#ifndef __clang__
-	#pragma GCC diagnostic ignored "-Wliteral-suffix"
-	#else
-	#pragma GCC diagnostic ignored "-Wuser-defined-literals"
-	#endif
-
-	constexpr AsBigEndian<litint>		operator "" be(litint v) {return v;	}
-	constexpr AsLittleEndian<litint>	operator "" le(litint v) {return v;	}
-}
+template <Type::Integer T> using AsBigEndian = Meta::If<OS::isBigEndian(), T, BigEndian<T>>;
+template <Type::Integer T> using AsLittleEndian = Meta::If<OS::isLittleEndian(), T, LittleEndian<T>>;
 
 CTL_NAMESPACE_END;
 
-using uint16be = CTL::AsBigEndian<u16>;
-using uint16le = CTL::AsLittleEndian<u16>;
-using uint32be = CTL::AsBigEndian<u32>;
-using uint32le = CTL::AsLittleEndian<u32>;
-using uint64be = CTL::AsBigEndian<u64>;
-using uint64le = CTL::AsLittleEndian<u64>;
+template <CTL::Type::Integer T> using be = CTL::AsBigEndian<T>;
+template <CTL::Type::Integer T> using le = CTL::AsLittleEndian<T>;
 
-using int16be = CTL::AsBigEndian<i16>;
-using int16le = CTL::AsLittleEndian<i16>;
-using int32be = CTL::AsBigEndian<i32>;
-using int32le = CTL::AsLittleEndian<i32>;
-using int64be = CTL::AsBigEndian<i64>;
-using int64le = CTL::AsLittleEndian<i64>;
+using uint16be = be<u16>;
+using uint16le = le<u16>;
+using uint32be = be<u32>;
+using uint32le = le<u32>;
+using uint64be = be<u64>;
+using uint64le = le<u64>;
 
-using u8be = uint8be;
-using u8le = uint8le;
+using int16be = be<i16>;
+using int16le = le<i16>;
+using int32be = be<i32>;
+using int32le = le<i32>;
+using int64be = be<i64>;
+using int64le = le<i64>;
+
 using u16be = uint16be;
 using u16le = uint16le;
 using u32be = uint32be;
@@ -143,8 +132,6 @@ using u32le = uint32le;
 using u64be = uint64be;
 using u64le = uint64le;
 
-using i8be = int8be;
-using i8le = int8le;
 using i16be = int16be;
 using i16le = int16le;
 using i32be = int32be;
