@@ -113,9 +113,9 @@ namespace Literals::Endian {
 	#else
 	#pragma GCC diagnostic ignored "-Wuser-defined-literals"
 	#endif
-	constexpr BigEndian<litint>		operator "" be(litint v) {return v;	}
-	constexpr LittleEndian<litint>	operator "" le(litint v) {return v;	}
-	#endif
+
+	constexpr AsBigEndian<litint>		operator "" be(litint v) {return v;	}
+	constexpr AsLittleEndian<litint>	operator "" le(litint v) {return v;	}
 }
 
 CTL_NAMESPACE_END;
