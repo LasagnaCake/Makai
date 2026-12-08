@@ -4,6 +4,7 @@
 #include "../namespace.hpp"
 #include "../order.hpp"
 #include "../typetraits/traits.hpp"
+#include "../meta/if.hpp"
 #include "../os/endian.hpp"
 #include "swap.hpp"
 
@@ -96,11 +97,11 @@ struct [[CTL_PACKED_STRUCT]] Endian: Ordered {
 	template <class T2, bool LE2>
 	constexpr OrderType operator<=>(Endian<T2, LE2> const other) const	{return value() <=> other.value();	}
 
-private:
 	constexpr static T convert(T const val) {
 		return toOSEndian<T, LE>(val);
 	}
 
+private:
 	T val;
 };
 
@@ -111,21 +112,21 @@ CTL_NAMESPACE_END;
 
 using uint8be = u8;
 using uint8le = u8;
-using uint16be = Meta::If<isBigEndian(), u16, CTL::BigEndian<u16>>;
-using uint16le = Meta::If<isLittleEndian(), u16, CTL::LittleEndian<u16>>;
-using uint32be = Meta::If<isBigEndian(), u32, CTL::BigEndian<u32>>;
-using uint32le = Meta::If<isLittleEndian(), u32, CTL::LittleEndian<u32>>;
-using uint64be = Meta::If<isBigEndian(), u64, CTL::BigEndian<u64>>;
-using uint64le = Meta::If<isLittleEndian(), u64, CTL::LittleEndian<u64>>;
+using uint16be = CTL::Meta::If<CTL::OS::isBigEndian(), u16, CTL::BigEndian<u16>>;
+using uint16le = CTL::Meta::If<CTL::OS::isLittleEndian(), u16, CTL::LittleEndian<u16>>;
+using uint32be = CTL::Meta::If<CTL::OS::isBigEndian(), u32, CTL::BigEndian<u32>>;
+using uint32le = CTL::Meta::If<CTL::OS::isLittleEndian(), u32, CTL::LittleEndian<u32>>;
+using uint64be = CTL::Meta::If<CTL::OS::isBigEndian(), u64, CTL::BigEndian<u64>>;
+using uint64le = CTL::Meta::If<CTL::OS::isLittleEndian(), u64, CTL::LittleEndian<u64>>;
 
 using int8be = i8;
 using int8le = i8;
-using int16be = Meta::If<isBigEndian(), i16, CTL::BigEndian<i16>>;
-using int16le = Meta::If<isLittleEndian(), i16, CTL::LittleEndian<i16>>;
-using int32be = Meta::If<isBigEndian(), i32, CTL::BigEndian<i32>>;
-using int32le = Meta::If<isLittleEndian(), i32, CTL::LittleEndian<i32>>;
-using int64be = Meta::If<isBigEndian(), i64, CTL::BigEndian<i64>>;
-using int64le = Meta::If<isLittleEndian(), i64, CTL::LittleEndian<i64>>;
+using int16be = CTL::Meta::If<CTL::OS::isBigEndian(), i16, CTL::BigEndian<i16>>;
+using int16le = CTL::Meta::If<CTL::OS::isLittleEndian(), i16, CTL::LittleEndian<i16>>;
+using int32be = CTL::Meta::If<CTL::OS::isBigEndian(), i32, CTL::BigEndian<i32>>;
+using int32le = CTL::Meta::If<CTL::OS::isLittleEndian(), i32, CTL::LittleEndian<i32>>;
+using int64be = CTL::Meta::If<CTL::OS::isBigEndian(), i64, CTL::BigEndian<i64>>;
+using int64le = CTL::Meta::If<CTL::OS::isLittleEndian(), i64, CTL::LittleEndian<i64>>;
 
 using u8be = uint8be;
 using u8le = uint8le;

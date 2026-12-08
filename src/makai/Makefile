@@ -8,6 +8,7 @@ override prefix := $(call concat, $(prefix), makai)
 .SHELLFLAGS = -ec
 
 define MAKE_SUB
+	$(call compile-all,buildinfo)
 	$(call submake-all,embed impl lexer lang pack mp regex file data net audio video image graph core)
 endef
 

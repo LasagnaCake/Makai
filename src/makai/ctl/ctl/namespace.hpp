@@ -9,17 +9,58 @@
 #error "This library expects at least GCC-13!"
 #endif
 
+#define CTL_MACRO_STRFY_(X) #X
+#define CTL_MACRO_STRFY(X) CTL_MACRO_STRFY_(X)
+
 #define CTL_DIAGBLOCK_BEGIN _Pragma("GCC diagnostic push")
 #define CTL_DIAGBLOCK_END _Pragma("GCC diagnostic pop")
 
-#define CTL_DIAGBLOCK_IGNORE_SWITCH _Pragma("GCC diagnostic ignored \"-Wswitch\"")
-#define CTL_DIAGBLOCK_IGNORE_SUBOBJECTS _Pragma("GCC diagnostic ignored \"-Wsubobject-linkage\"")
-#define CTL_DIAGBLOCK_IGNORE_MISALIGNMENT _Pragma("GCC diagnostic ignored \"-Wpacked-not-aligned\"")
+#define CTL_DIAGBLOCK_IGNORE(X) _Pragma(CTL_MACRO_STRFY(GCC diagnostic ignored X))
+
+#define CTL_DIAGBLOCK_IGNORE_SWITCH CTL_DIAGBLOCK_IGNORE("-Wswitch")
+#define CTL_DIAGBLOCK_IGNORE_SUBOBJECTS CTL_DIAGBLOCK_IGNORE("-Wsubobject-linkage")
+#define CTL_DIAGBLOCK_IGNORE_MISALIGNMENT CTL_DIAGBLOCK_IGNORE("-Wpacked-not-aligned")
+
+#ifdef CTL_PRINT_BUILD_INFO
+#define CTL_BUILD_INFO(X) CTL_WARNING(X)
+#else
+#define CTL_BUILD_INFO(X)
+#endif
 
 /// @brief CTL core namespace.
 #define CTL_NAMESPACE_BEGIN	namespace CTL {
 /// @brief CTL core namespace.
 #define CTL_NAMESPACE_END	}
+
+#define CTL_CXX_UNKNOWN (0)
+#define CTL_CXX_GCC (1)
+#define CTL_CXX_CLANG (2)
+#define CTL_CXX_MSVC (2)
+
+#ifdef __clang__
+#define CTL_WARNING(X) _Pragma(CTL_MACRO_STRFY(Clang warning X))
+#define CTL_TARGET_COMPILER (CTL_CXX_CLANG)
+#define CTL_ON_CLANG (1)
+CTL_BUILD_INFO("Compiling on [Clang]")
+#else
+#ifdef __GNUC__
+#define CTL_WARNING(X) _Pragma(CTL_MACRO_STRFY(GCC warning X))
+#define CTL_TARGET_COMPILER (CTL_CXX_GCC)
+#define CTL_ON_GCC (1)
+CTL_BUILD_INFO("Compiling on [GCC]")
+#else
+#define CTL_TARGET_COMPILER (CTL_CXX_MSVC)
+#define CTL_ON_MSVC (1)
+
+#define CTL_WARNING(X) _Pragma(CTL_MACRO_STRFY(warning C0000 X))
+CTL_BUILD_INFO("Compiling on [MSVC] (ew)")
+#error "MSVC is not supported! Please use GCC or Clang!"
+#endif
+#endif
+
+#ifndef CTL_TARGET_COMPILER
+#error "Unsupported compiler!"
+#endif
 
 #define CTL_OS_UNKNOWN (0)
 #define CTL_OS_WINDOWS (1)
@@ -28,27 +69,11 @@
 #if (_WIN32 || _WIN64 || __WIN32__ || __WIN64__) && !defined(CTL_NO_WINDOWS_PLEASE)
 #define CTL_TARGET_OS (CTL_OS_WINDOWS)
 #define CTL_ON_WINDOWS (1)
+CTL_BUILD_INFO("OS is [Windows]")
 #else
 #define CTL_TARGET_OS (CTL_OS_UNIX)
 #define CTL_ON_UNIX (1)
-#endif
-
-#define CTL_CXX_UNKNOWN (0)
-#define CTL_CXX_GCC (1)
-#define CTL_CXX_CLANG (2)
-#define CTL_CXX_MSVC (2)
-
-#ifdef __clang__
-#define CTL_TARGET_COMPILER (CTL_CXX_CLANG)
-#define CTL_ON_CLANG (1)
-#else
-#ifdef __GNUC__
-#define CTL_TARGET_COMPILER (CTL_CXX_GCC)
-#define CTL_ON_GCC (1)
-#else
-#define CTL_TARGET_COMPILER (CTL_CXX_MSVC)
-#define CTL_ON_MSVC (1)
-#endif
+CTL_BUILD_INFO("OS is [Linux]")
 #endif
 
 #define CTL_ARCH_UNKNOWN (0)
@@ -58,14 +83,21 @@
 #if defined(_M_X64) || defined(__amd64__) || defined(_M_X86) || defined(__i386__)
 #define CTL_TARGET_ARCH (CTL_ARCH_X86)
 #define CTL_ON_X86 (1)
+CTL_BUILD_INFO("OS is on [X86]")
 #endif
 #if (_WIN32 || _WIN64 || __WIN32__ || __WIN64__)
 #define CTL_TARGET_ARCH (CTL_ARCH_X86)
 #define CTL_ON_X86 (1)
+CTL_BUILD_INFO("OS is on [X86]")
 #endif
 #if defined(__aarch64__) || defined(_M_ARM64)
 #define CTL_TARGET_ARCH (CTL_ARCH_ARM)
 #define CTL_ON_ARM (1)
+CTL_BUILD_INFO("OS is on [ARM]")
+#endif
+
+#ifndef CTL_TARGET_ARCH
+#error "Unsupported architecture!"
 #endif
 
 #define CTL_ORDER_UNKNOWN (0)
@@ -75,11 +107,13 @@
 #if (__BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__)
 #define CTL_TARGET_ORDER (CTL_ORDER_LE)
 #define CTL_ON_LE (1)
+CTL_BUILD_INFO("OS is on [Little Endian]")
 #elif (__BYTE_ORDER__ == __ORDER_BIG_ENDIAN__)
 #define CTL_TARGET_ORDER (CTL_ORDER_BE)
 #define CTL_ON_BE (1)
-#elif (__BYTE_ORDER__ == __ORDER_PDP_ENDIAN__)
-#error "No."
+CTL_BUILD_INFO("OS is on [Big Endian]")
+#else
+#error "Unsupported byte order!"
 #endif
 
 #ifdef CTL_ON_WINDOWS
@@ -103,7 +137,7 @@
 #else
 #define CTL_DYNEXPORT
 #define CTL_DYNIMPORT
-#pragma warning "What system is this?"
+CTL_WARNING("What system is this?")
 #endif
 
 #define CTL_DO_NOT_INLINE asm("")

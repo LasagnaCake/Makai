@@ -21,8 +21,6 @@ Bytes<> Block::createFor(Encryption const mode) {
 	Bytes<> bk;
 	switch (mode) {
 		case Encryption::PE_NO_ENCRYPTION: break;
-		case Encryption::PE_CBC_AES256:
-		case Encryption::PE_CTR_AES256: bk.resize(16, 0); break;
 		case Encryption::PE_GCM_AES256: bk.resize(12, 0); break;
 	}
 	for (auto& c: bk) c = (rng().next() % 0x100) & 0xFF;

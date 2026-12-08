@@ -29,11 +29,11 @@ Result<Core::Module, BF::Error> BF::fromBytes(Bytes<> const& source) {
 		else return Error{"Failed to get code!"};
 		MAKAILIB_DEBUGLN_FULL("Getting jump table...");
 		if (auto const jumps = unpack(file.jumps, reader))
-			out.jumpTable = jumps.value();
+			out.jumpTable = jumps.value().toList<u64>();
 		else return Error{"Failed to get jump table!"};
 		MAKAILIB_DEBUGLN_FULL("Getting relocations...");
 		if (auto const relocations = unpack(file.relocations, reader))
-			out.relocations = relocations.value();
+			out.relocations = relocations.value().toList<u64>();
 		else return Error{"Failed to get relocation table!"};
 		MAKAILIB_DEBUGLN_FULL("Getting strings...");
 		if (auto const strings = unpack<String>(file.strings, reader))
@@ -67,7 +67,7 @@ Result<Core::Module, BF::Error> BF::fromBytes(Bytes<> const& source) {
 					if (type.basic != BasicType::AV2_BT_NOT_A_BASIC_TYPE)
 						target.basic = type.basic;
 					if (auto const fields = type.fields.fromBytes(reader))
-						target.fields = fields.value();
+						target.fields = fields.value().toList<u64>();
 					else return Error{"Failed to get type fields!"};
 					target.byteSize = type.byteSize;
 					target.alignment = type.alignment;
@@ -89,7 +89,7 @@ Result<Core::Module, BF::Error> BF::fromBytes(Bytes<> const& source) {
 					target.flags = method.flags;
 					target.retType = method.returnType;
 					if (auto const args = unpack(method.argTypes, reader))
-						target.argTypes = args.value();
+						target.argTypes = args.value().toList<u64>();
 					else return Error{"Failed to get method arguments!"};
 					target.entrypoint = method.entry;
 					target.size = method.size;

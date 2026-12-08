@@ -111,7 +111,7 @@ namespace BinaryFormat {
 	struct [[CTL_PACKED_STRUCT]] Header: Entry {
 		Nullable<T> fromBytes(IReadable& source) const {
 			source.go(start);
-			auto const sz = size < sizeof(T) ? size : sizeof(T);
+			u64 const sz = size < sizeof(T) ? (u64)size : sizeof(T);
 			T out;
 			auto const block = source.read(size);
 			if (block.size() < sz) return null;
