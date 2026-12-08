@@ -130,20 +130,20 @@ using int64le = CTL::Meta::If<CTL::OS::isLittleEndian(), i64, CTL::LittleEndian<
 
 using u8be = uint8be;
 using u8le = uint8le;
-using u16be = uint16le;
-using u16le = uint16be;
-using u32be = uint32le;
-using u32le = uint32be;
-using u64be = uint64le;
-using u64le = uint64be;
+using u16be = uint16be;
+using u16le = uint16le;
+using u32be = uint32be;
+using u32le = uint32le;
+using u64be = uint64be;
+using u64le = uint64le;
 
 using i8be = int8be;
 using i8le = int8le;
-using i16be = int16le;
-using i16le = int16be;
-using i32be = int32le;
-using i32le = int32be;
-using i64be = int64le;
-using i64le = int64be;
+using i16be = int16be;
+using i16le = int16le;
+using i32be = int32be;
+using i32le = int32le;
+using i64be = int64be;
+using i64le = int64le;
 
 #endif
