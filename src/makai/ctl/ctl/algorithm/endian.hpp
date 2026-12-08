@@ -77,16 +77,18 @@ struct [[CTL_PACKED_STRUCT]] Endian: Ordered {
 	constexpr Endian& operator<<=(T const other) {val = operator<<(other); return *this;}
 	constexpr Endian& operator>>=(T const other) {val = operator>>(other); return *this;}
 
-	constexpr friend Endian operator+(T const other, Endian const self) const {return other + self.value();}
-	constexpr friend Endian operator-(T const other, Endian const self) const {return other - self.value();}
-	constexpr friend Endian operator*(T const other, Endian const self) const {return other * self.value();}
-	constexpr friend Endian operator/(T const other, Endian const self) const {return other / self.value();}
-	constexpr friend Endian operator%(T const other, Endian const self) const {return other % self.value();}
-	constexpr friend Endian operator^(T const other, Endian const self) const {return other ^ self.value();}
-	constexpr friend Endian operator&(T const other, Endian const self) const {return other & self.value();}
-	constexpr friend Endian operator|(T const other, Endian const self) const {return other | self.value();}
-	constexpr friend Endian operator<<(T const other, Endian const self) const {return other << self.value();}
-	constexpr friend Endian operator>>(T const other, Endian const self) const {return other >> self.value();}
+	constexpr friend Endian operator+(T const other, Endian const self) {return other + self.value();}
+	constexpr friend Endian operator-(T const other, Endian const self) {return other - self.value();}
+	constexpr friend Endian operator*(T const other, Endian const self) {return other * self.value();}
+	constexpr friend Endian operator/(T const other, Endian const self) {return other / self.value();}
+	constexpr friend Endian operator%(T const other, Endian const self) {return other % self.value();}
+	constexpr friend Endian operator^(T const other, Endian const self) {return other ^ self.value();}
+	constexpr friend Endian operator&(T const other, Endian const self) {return other & self.value();}
+	constexpr friend Endian operator|(T const other, Endian const self) {return other | self.value();}
+	constexpr friend Endian operator<<(T const other, Endian const self) {return other << self.value();}
+	constexpr friend Endian operator>>(T const other, Endian const self) {return other >> self.value();}
+
+	constexpr operator bool() const {return value();}
 
 	constexpr Endian& operator++()		{val = from(value() + 1); return *this;							}
 	constexpr Endian operator++(int)	{auto const prev = *this; val = from(value() + 1); return prev;	}
