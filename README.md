@@ -15,24 +15,10 @@
 [![Linux CI](https://github.com/LasagnaCake/Makai/actions/workflows/linux.yml/badge.svg)](https://github.com/LasagnaCake/Makai/actions/workflows/linux.yml)
 
 </p>
-
-[<img src="https://badges.ws/handmade"/>](https://purplecheshire.net/)
-[<img src="https://badges.ws/badge?logo=cplusplus&color=00599C&label=C%2B%2B&value=20"/>](https://isocpp.org/)
-
-
+<img src="https://badges.ws/handmade"/>
+<img src="https://badges.ws/badge?logo=cplusplus&color=00599C&value=C%2B%2B%2020"/>
+<img src="https://badges.ws/badge?color=8800FF&value=purple"/>
 <p>
-
-Official implementor of:
-
-</p>
-
-<p>
-
-[<img src="https://badges.ws/badge?color=blue&value=Anima%20Runtime%20(ART)"/>](https://animart.dev/)
-[<img src="https://badges.ws/badge?color=blue&value=Breve"/>](https://animart.dev/)
-[<img src="https://badges.ws/badge?color=blue&value=Minima"/>](https://animart.dev/)
-
-</p>
 
 <p>
 
@@ -41,6 +27,18 @@ Official implementor of:
 [<img src="https://badges.ws/github/last-commit/LasagnaCake/Makai"/>](https://github.com/LasagnaCake/Makai/)
 [<img src="https://badges.ws/github/repo-size/LasagnaCake/Makai"/>](https://github.com/LasagnaCake/Makai/)
 [<img src="https://badges.ws/github/contributors/LasagnaCake/Makai"/>](https://github.com/LasagnaCake/Makai/)
+
+</p>
+
+**Official implementor of:**
+
+</p>
+
+<p>
+
+[<img src="https://badges.ws/badge?color=blue&value=Anima%20Runtime%20(ART)"/>](https://animart.dev/)
+[<img src="https://badges.ws/badge?color=blue&value=Breve"/>](https://animart.dev/)
+[<img src="https://badges.ws/badge?color=blue&value=Minima"/>](https://animart.dev/)
 
 </p>
 
