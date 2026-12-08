@@ -17,7 +17,7 @@ constexpr T endianSwap(T const val) {
 		return out;
 	} else {
 		T out = val;
-		ref<byte> bytes = (ref<bytes>)&out;
+		ref<byte> bytes = (ref<byte>)&out;
 		for (usize i = 0; i < sizeof(T) / 2; ++i)
 			swap(bytes[i], bytes[sizeof(T) - i - 1]);
 		return out;
