@@ -55,14 +55,16 @@ struct [[CTL_PACKED_STRUCT]] Endian: Ordered {
 
 	constexpr operator T() const {return value();}
 
-	constexpr T operator+(T const other) const {return value() + other;}
-	constexpr T operator-(T const other) const {return value() - other;}
-	constexpr T operator*(T const other) const {return value() * other;}
-	constexpr T operator/(T const other) const {return value() / other;}
-	constexpr T operator%(T const other) const {return value() % other;}
-	constexpr T operator^(T const other) const {return value() ^ other;}
-	constexpr T operator&(T const other) const {return value() & other;}
-	constexpr T operator|(T const other) const {return value() | other;}
+	constexpr Endian operator+(T const other) const {return value() + other;}
+	constexpr Endian operator-(T const other) const {return value() - other;}
+	constexpr Endian operator*(T const other) const {return value() * other;}
+	constexpr Endian operator/(T const other) const {return value() / other;}
+	constexpr Endian operator%(T const other) const {return value() % other;}
+	constexpr Endian operator^(T const other) const {return value() ^ other;}
+	constexpr Endian operator&(T const other) const {return value() & other;}
+	constexpr Endian operator|(T const other) const {return value() | other;}
+	constexpr Endian operator<<(T const other) const {return value() << other;}
+	constexpr Endian operator>>(T const other) const {return value() >> other;}
 
 	constexpr Endian& operator+=(T const other) {val = operator+(other); return *this;}
 	constexpr Endian& operator-=(T const other) {val = operator-(other); return *this;}
@@ -72,6 +74,19 @@ struct [[CTL_PACKED_STRUCT]] Endian: Ordered {
 	constexpr Endian& operator^=(T const other) {val = operator^(other); return *this;}
 	constexpr Endian& operator&=(T const other) {val = operator&(other); return *this;}
 	constexpr Endian& operator|=(T const other) {val = operator|(other); return *this;}
+	constexpr Endian& operator<<=(T const other) {val = operator<<(other); return *this;}
+	constexpr Endian& operator>>=(T const other) {val = operator>>(other); return *this;}
+
+	constexpr friend Endian operator+(T const other, Endian const self) const {return other + self.value();}
+	constexpr friend Endian operator-(T const other, Endian const self) const {return other - self.value();}
+	constexpr friend Endian operator*(T const other, Endian const self) const {return other * self.value();}
+	constexpr friend Endian operator/(T const other, Endian const self) const {return other / self.value();}
+	constexpr friend Endian operator%(T const other, Endian const self) const {return other % self.value();}
+	constexpr friend Endian operator^(T const other, Endian const self) const {return other ^ self.value();}
+	constexpr friend Endian operator&(T const other, Endian const self) const {return other & self.value();}
+	constexpr friend Endian operator|(T const other, Endian const self) const {return other | self.value();}
+	constexpr friend Endian operator<<(T const other, Endian const self) const {return other << self.value();}
+	constexpr friend Endian operator>>(T const other, Endian const self) const {return other >> self.value();}
 
 	constexpr Endian& operator++()		{val = from(value() + 1); return *this;							}
 	constexpr Endian operator++(int)	{auto const prev = *this; val = from(value() + 1); return prev;	}
@@ -102,9 +117,10 @@ template <Type::Integer T> using LittleEndian	= Endian<T, true>;
 template <Type::Integer T> using BigEndian		= Endian<T, false>;
 
 template <Type::Integer T> using OSEndian = Endian<T, OS::isLittleEndian()>;
+template <Type::Integer T> using NonOSEndian = Endian<T, OS::isBigEndian()>;
 
-template <Type::Integer T> using AsBigEndian = Meta::If<OS::isBigEndian(), T, BigEndian<T>>;
-template <Type::Integer T> using AsLittleEndian = Meta::If<OS::isLittleEndian(), T, LittleEndian<T>>;
+template <Type::Integer T> using AsBigEndian	= Meta::If<OS::isBigEndian(), T, BigEndian<T>>;
+template <Type::Integer T> using AsLittleEndian	= Meta::If<OS::isLittleEndian(), T, LittleEndian<T>>;
 
 CTL_NAMESPACE_END;
 
