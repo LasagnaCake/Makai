@@ -5,6 +5,19 @@
 [![Windows CI](https://github.com/LasagnaCake/Makai/actions/workflows/windows.yml/badge.svg)](https://github.com/LasagnaCake/Makai/actions/workflows/windows.yml)
 [![Linux CI](https://github.com/LasagnaCake/Makai/actions/workflows/linux.yml/badge.svg)](https://github.com/LasagnaCake/Makai/actions/workflows/linux.yml)
 
+[<img src="https://badges.ws/handmade"/>](https://purplecheshire.net/)
+[<img src="https://badges.ws/badge?logo=cplusplus&color=00599C&label=C%2B%2B&value=20"/>](https://isocpp.org/)
+
+[<img src="https://badges.ws/badge?color=blue&value=Anima%20Runtime%20(ART)"/>](https://animart.dev/)
+[<img src="https://badges.ws/badge?color=blue&value=Breve"/>](https://animart.dev/)
+[<img src="https://badges.ws/badge?color=blue&value=Minima"/>](https://animart.dev/)
+
+[<img src="https://badges.ws/github/l/LasagnaCake/Makai"/>](https://github.com/LasagnaCake/Makai/)
+[<img src="https://badges.ws/github/release/LasagnaCake/Makai"/>](https://github.com/LasagnaCake/Makai/)
+[<img src="https://badges.ws/github/last-commit/LasagnaCake/Makai"/>](https://github.com/LasagnaCake/Makai/)
+[<img src="https://badges.ws/github/repo-size/LasagnaCake/Makai"/>](https://github.com/LasagnaCake/Makai/)
+[<img src="https://badges.ws/github/contributors/LasagnaCake/Makai"/>](https://github.com/LasagnaCake/Makai/)
+
 ## Table of contents
 
 - [Overview](#Overview)
