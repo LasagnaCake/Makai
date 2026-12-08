@@ -39,7 +39,7 @@ Nullable<Archive::LoadError> Archive::open(String const& passkey, Source&& inx, 
 		auto const pp = Header<PackInfo>::fetch(*in);
 		if (!pp) return LoadError::PLE_BROKEN_HEADER;
 		pack = *pp;
-		MAKAILIB_DEBUGLN_FULL(FILE_FORMAT_VERSION.major, " < ", pack.value().version.major, " -> ", FILE_FORMAT_VERSION.major < pack.value().version.major);
+		MAKAILIB_DEBUGLN_FULL((u64)FILE_FORMAT_VERSION.major, " < ", (u64)pack.value().version.major, " -> ", FILE_FORMAT_VERSION.major < pack.value().version.major);
 		if (FILE_FORMAT_VERSION.major < pack.value().version.major)
 			return LoadError::PLE_FILE_IS_TOO_NEW;
 		if (auto const dir = pack.value().directory.fromBytes(*in)) {
