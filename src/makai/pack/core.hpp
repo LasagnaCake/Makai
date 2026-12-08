@@ -5,15 +5,13 @@
 
 namespace Makai::Pack {
 	/// @brief Encryption method.
-	enum class Encryption: u16 {
+	enum class Encryption: u8 {
 		PE_NO_ENCRYPTION,
-		PE_CBC_AES256,
-		PE_CTR_AES256,
 		PE_GCM_AES256
 	};
 
 	/// @brief Compression method.
-	enum class Compression: u16 {
+	enum class Compression: u8 {
 		PC_NO_COMPRESSION,
 		PC_ZIP
 	};

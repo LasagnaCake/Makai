@@ -26,34 +26,6 @@ u64 Makai::Pack::hashOf(ConstByteSpan<> const& data) {
 	return CTL::hash(data);
 }
 
-template<class T>
-static Nullable<Bytes<>> streamTransform(
-	ConstByteSpan<> const&	data,
-	String const&			password	= "",
-	Bytes<>					block		= {},
-	bool					pad			= false
-) try {
-	std::string result;
-	T tf;
-	String pass = password;
-	pass.resize(tf.MaxKeyLength(), ' ');
-	block.resize(16, ' ');
-	tf.SetKeyWithIV((ref<byte>)pass.data(), pass.size(), (ref<byte>)block.data(), block.size());
-	StringSource ss(
-		data.data(),
-		data.size(),
-		true,
-		new StreamTransformationFilter(
-			tf,
-			new StringSink(result),
-			pad ? StreamTransformationFilter::PKCS_PADDING : StreamTransformationFilter::NO_PADDING
-		)
-	);
-	return Bytes<>((ref<byte>)result.data(), result.size());
-} catch (std::exception const& e) {
-	HANDLE_CRYPTOPP_ERROR(e);
-}
-
 template<class T, class F>
 static Nullable<Bytes<>> afTransform(
 	ConstByteSpan<> const&	data,
@@ -165,8 +137,6 @@ Nullable<Bytes<>> Makai::Pack::encrypt(
 	switch (method) {
 		default: return null;
 		case Encryption::PE_NO_ENCRYPTION:	return Bytes<>(data);
-		case Encryption::PE_CBC_AES256:		return streamEncrypt<CBC_Mode<AES>>(data, password, block, true);
-		case Encryption::PE_CTR_AES256:		return streamEncrypt<CTR_Mode<AES>>(data, password, block, false);
 		case Encryption::PE_GCM_AES256:		return afEncrypt<GCM<AES>>(data, password, block);
 	}
 	return null;
@@ -181,8 +151,6 @@ Nullable<Bytes<>> Makai::Pack::decrypt(
 	switch (method) {
 		default: return null;
 		case Encryption::PE_NO_ENCRYPTION:	return Bytes<>(data);
-		case Encryption::PE_CBC_AES256:		return streamDecrypt<CBC_Mode<AES>>(data, password, block, true);
-		case Encryption::PE_CTR_AES256:		return streamDecrypt<CTR_Mode<AES>>(data, password, block, false);
 		case Encryption::PE_GCM_AES256:		return afDecrypt<GCM<AES>>(data, password, block);
 	}
 	return null;

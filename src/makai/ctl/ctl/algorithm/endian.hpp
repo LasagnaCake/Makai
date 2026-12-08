@@ -2,6 +2,7 @@
 #define CTL_ALGORITHM_ENDIAN_H
 
 #include "../namespace.hpp"
+#include "../order.hpp"
 #include "../typetraits/traits.hpp"
 #include "../os/endian.hpp"
 #include "swap.hpp"
@@ -44,7 +45,7 @@ constexpr T toOSEndian(T const val) {
 }
 
 template <Type::Integer T, bool LE>
-struct Endian {
+struct [[CTL_PACKED_STRUCT]] Endian: Ordered {
 	constexpr Endian(): val(0) {}
 
 	constexpr Endian(T const val): val(convert(val))	{										}
@@ -55,27 +56,28 @@ struct Endian {
 	template <class T2, bool LE2>
 	constexpr Endian& operator=(Endian<T2, LE2> const newVal)			{val = convert(newVal.value()); return *this;	}
 
-	constexpr T value() const {return convert(val);}
+	constexpr T value() const	{return convert(val);	}
+	constexpr T id() const		{return val;			}
 
 	constexpr operator T() const {return value();}
 
-	constexpr T operator+(T const other) const {return val + other;}
-	constexpr T operator-(T const other) const {return val - other;}
-	constexpr T operator*(T const other) const {return val * other;}
-	constexpr T operator/(T const other) const {return val / other;}
-	constexpr T operator%(T const other) const {return val % other;}
-	constexpr T operator^(T const other) const {return val ^ other;}
-	constexpr T operator&(T const other) const {return val & other;}
-	constexpr T operator|(T const other) const {return val | other;}
+	constexpr T operator+(T const other) const {return value() + other;}
+	constexpr T operator-(T const other) const {return value() - other;}
+	constexpr T operator*(T const other) const {return value() * other;}
+	constexpr T operator/(T const other) const {return value() / other;}
+	constexpr T operator%(T const other) const {return value() % other;}
+	constexpr T operator^(T const other) const {return value() ^ other;}
+	constexpr T operator&(T const other) const {return value() & other;}
+	constexpr T operator|(T const other) const {return value() | other;}
 
-	constexpr Endian& operator+=(T const other) {val += other; return *this;}
-	constexpr Endian& operator-=(T const other) {val -= other; return *this;}
-	constexpr Endian& operator*=(T const other) {val *= other; return *this;}
-	constexpr Endian& operator/=(T const other) {val /= other; return *this;}
-	constexpr Endian& operator%=(T const other) {val %= other; return *this;}
-	constexpr Endian& operator^=(T const other) {val ^= other; return *this;}
-	constexpr Endian& operator&=(T const other) {val &= other; return *this;}
-	constexpr Endian& operator|=(T const other) {val |= other; return *this;}
+	constexpr Endian& operator+=(T const other) {val = operator+(other); return *this;}
+	constexpr Endian& operator-=(T const other) {val = operator-(other); return *this;}
+	constexpr Endian& operator*=(T const other) {val = operator*(other); return *this;}
+	constexpr Endian& operator/=(T const other) {val = operator/(other); return *this;}
+	constexpr Endian& operator%=(T const other) {val = operator&(other); return *this;}
+	constexpr Endian& operator^=(T const other) {val = operator^(other); return *this;}
+	constexpr Endian& operator&=(T const other) {val = operator&(other); return *this;}
+	constexpr Endian& operator|=(T const other) {val = operator|(other); return *this;}
 
 	constexpr Endian& operator++()		{val = convert(value() + 1); return *this;							}
 	constexpr Endian operator++(int)	{auto const prev = *this; val = convert(value() + 1); return prev;	}
@@ -85,6 +87,14 @@ struct Endian {
 
 	constexpr Endian operator+() const	{return *this;				}
 	constexpr Endian operator-() const	{return convert(-value());	}
+
+	constexpr bool operator==(T const other) const			{return value() == other;	}
+	constexpr OrderType operator<=>(T const other) const	{return value() <=> other;	}
+
+	template <class T2, bool LE2>
+	constexpr bool operator==(Endian<T2, LE2> const other) const		{return value() == other.value();	}
+	template <class T2, bool LE2>
+	constexpr OrderType operator<=>(Endian<T2, LE2> const other) const	{return value() <=> other.value();	}
 
 private:
 	constexpr static T convert(T const val) {
@@ -99,23 +109,23 @@ template <Type::Integer T> using BigEndian		= Endian<T, false>;
 
 CTL_NAMESPACE_END;
 
-using uint8be = CTL::BigEndian<u8>;
-using uint8le = CTL::LittleEndian<u8>;
-using uint16be = CTL::BigEndian<u16>;
-using uint16le = CTL::LittleEndian<u16>;
-using uint32be = CTL::BigEndian<u32>;
-using uint32le = CTL::LittleEndian<u32>;
-using uint64be = CTL::BigEndian<u64>;
-using uint64le = CTL::LittleEndian<u64>;
+using uint8be = u8;
+using uint8le = u8;
+using uint16be = Meta::If<isBigEndian(), u16, CTL::BigEndian<u16>>;
+using uint16le = Meta::If<isLittleEndian(), u16, CTL::LittleEndian<u16>>;
+using uint32be = Meta::If<isBigEndian(), u32, CTL::BigEndian<u32>>;
+using uint32le = Meta::If<isLittleEndian(), u32, CTL::LittleEndian<u32>>;
+using uint64be = Meta::If<isBigEndian(), u64, CTL::BigEndian<u64>>;
+using uint64le = Meta::If<isLittleEndian(), u64, CTL::LittleEndian<u64>>;
 
-using int8be = CTL::BigEndian<i8>;
-using int8le = CTL::LittleEndian<i8>;
-using int16be = CTL::BigEndian<i16>;
-using int16le = CTL::LittleEndian<i16>;
-using int32be = CTL::BigEndian<i32>;
-using int32le = CTL::LittleEndian<i32>;
-using int64be = CTL::BigEndian<u64>;
-using int64le = CTL::LittleEndian<u64>;
+using int8be = i8;
+using int8le = i8;
+using int16be = Meta::If<isBigEndian(), i16, CTL::BigEndian<i16>>;
+using int16le = Meta::If<isLittleEndian(), i16, CTL::LittleEndian<i16>>;
+using int32be = Meta::If<isBigEndian(), i32, CTL::BigEndian<i32>>;
+using int32le = Meta::If<isLittleEndian(), i32, CTL::LittleEndian<i32>>;
+using int64be = Meta::If<isBigEndian(), i64, CTL::BigEndian<i64>>;
+using int64le = Meta::If<isLittleEndian(), i64, CTL::LittleEndian<i64>>;
 
 using u8be = uint8be;
 using u8le = uint8le;

@@ -21,10 +21,10 @@ namespace Makai::Pack {
 			u8				level		= 9;
 		};
 
-		u64				unpacked	= 0;
-		u64				packed		= 0;
+		u64le			unpacked	= 0;
+		u64le			packed		= 0;
 		Mode			mode;
-		u64				hash		= 0;
+		u64le			hash		= 0;
 		BF::RawBytes	block;
 	};
 

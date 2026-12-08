@@ -15,40 +15,40 @@ namespace Makai::Anima::V2::Core::BinaryFormat {
 	using VersionInfo = CTL::Ex::BinaryFormat::Version;
 
 	struct [[CTL_PACKED_STRUCT]] Label: Text {
-		uint64 id	= 0;
+		u64le id	= 0;
 	};
 
 	struct [[CTL_PACKED_STRUCT]] Record {
-		uint64	id		= 0;
+		u64le id	= 0;
 	};
 
 	template <class T>
 	requires (sizeof(T) == sizeof(uint64))
 	struct [[CTL_PACKED_STRUCT]] Symbol: Record {
 		Text	name;
-		uint64	hash	= 0;
+		u64le	hash	= 0;
 		T		flags	= T();
 		Text	meta;
 	};
 
 	struct [[CTL_PACKED_STRUCT]] Mapping {
-		uint64 src	= 0;
-		uint64 dst	= 0;
+		u64le src	= 0;
+		u64le dst	= 0;
 	};
 
 	struct [[CTL_PACKED_STRUCT]] Method: Symbol<Core::MethodFlags> {
-		uint64			returnType	= -1;
-		Data<uint64>	argTypes;
-		uint64			entry		= 0;
-		uint64			size		= 0;
+		u64le		returnType	= -1;
+		Data<u64le>	argTypes;
+		u64le		entry		= 0;
+		u64le		size		= 0;
 	};
 
 	struct [[CTL_PACKED_STRUCT]] Decl: Symbol<Core::TypeFlags> {
-		BasicType		basic		= BasicType::AV2_BT_NOT_A_BASIC_TYPE;
-		uint64			base		= -1;
-		uint64			byteSize	= 0;
-		uint64			alignment	= 0;
-		Data<uint64>	fields;
+		BasicType	basic		= BasicType::AV2_BT_NOT_A_BASIC_TYPE;
+		u64le		base		= -1;
+		u64le		byteSize	= 0;
+		u64le		alignment	= 0;
+		Data<u64le>	fields;
 	};
 
 	struct [[CTL_PACKED_STRUCT]] Module {
@@ -57,7 +57,7 @@ namespace Makai::Anima::V2::Core::BinaryFormat {
 	};
 
 	struct [[CTL_PACKED_STRUCT]] Include {
-		uint64				module	= 0;
+		u64le				module	= 0;
 		HeaderTable<Record>	types;
 		HeaderTable<Record>	methods;
 	};
@@ -79,25 +79,25 @@ namespace Makai::Anima::V2::Core::BinaryFormat {
 	};
 
 	struct [[CTL_PACKED_STRUCT]] FileStructure {
-		As<char const[10]>		magic = "AV2::ANPB";
-		Core::Module::Type		type;
-		VersionInfo				artVersion		= {1};
-		VersionInfo				binVersion		= {1};
-		VersionInfo				moduleVersion	= {1};
-		uint64					flags			= 0;
-		uint64					moduleFlags		= 0;
-		uint64					entry			= 0;
-		uint64					totalTypes		= 0;
-		uint64					totalMethods	= 0;
-		StringTable<String>		strings;
-		Data<uint64>			jumps;
-		Data<Instruction>		code;
-		Data<uint64>			relocations;
-		Header<ANI>				ani;
-		Header<Module>			module;
-		Header<External>		external;
+		As<char const[10]>	magic = "AV2::ANPB";
+		Core::Module::Type	type;
+		VersionInfo			artVersion		= {1};
+		VersionInfo			binVersion		= {1};
+		VersionInfo			moduleVersion	= {1};
+		u64le				flags			= 0;
+		u64le				moduleFlags		= 0;
+		u64le				entry			= 0;
+		u64le				totalTypes		= 0;
+		u64le				totalMethods	= 0;
+		StringTable<String>	strings;
+		Data<u64le>			jumps;
+		Data<Instruction>	code;
+		Data<u64le>			relocations;
+		Header<ANI>			ani;
+		Header<Module>		module;
+		Header<External>	external;
 
-		bool has(uint64 const bit) const {
+		bool has(u64 const bit) const {
 			return flags & bit;
 		}
 	};

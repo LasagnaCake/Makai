@@ -89,16 +89,16 @@ namespace BinaryFormat {
 	};
 
 	struct [[CTL_PACKED_STRUCT]] Version {
-		uint64 major			= 0;
-		uint64 minor			= 0;
-		uint64 patch			= 0;
-		uint64 hotfix			= 0;
-		uint64 lateNightPush	= 0;
+		u64le major			= 0;
+		u64le minor			= 0;
+		u64le patch			= 0;
+		u64le hotfix		= 0;
+		u64le lateNightPush	= 0;
 	};
 
 	struct [[CTL_PACKED_STRUCT]] Entry {
-		uint64 start	= 0;
-		uint64 size		= 0;
+		u64le start	= 0;
+		u64le size	= 0;
 
 		static Nullable<Entry> build(IReadable& source) {
 			auto block = source.read(sizeof(Entry));
