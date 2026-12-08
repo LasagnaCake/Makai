@@ -14,8 +14,8 @@ template <Type::Integer T>
 constexpr T endianSwap(T const val) {
 	T out = 0;
 	if (sizeof(T) == 1) return val;
-	for (usize i = 0; i < sizeof(T)*8; i += 8)
-		out |= ((val >> (sizeof(T) - i - 1)) & 0xFF) << i;
+	for (usize i = 0; i < sizeof(T) * 8; i += 8)
+		out |= ((val >> (sizeof(T) * 8 - i - 8)) & 0xFF) << i;
 	return out;
 }
 
