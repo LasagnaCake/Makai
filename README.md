@@ -1,6 +1,7 @@
 # Makai: A C++20 3D (+"2D") application & game framework library
 
 ![Logo](etc/branding/logo-v1b-small.png)
+<div align="center">
 
 [![Windows CI](https://github.com/LasagnaCake/Makai/actions/workflows/windows.yml/badge.svg)](https://github.com/LasagnaCake/Makai/actions/workflows/windows.yml)
 [![Linux CI](https://github.com/LasagnaCake/Makai/actions/workflows/linux.yml/badge.svg)](https://github.com/LasagnaCake/Makai/actions/workflows/linux.yml)
@@ -18,6 +19,7 @@
 [<img src="https://badges.ws/github/repo-size/LasagnaCake/Makai"/>](https://github.com/LasagnaCake/Makai/)
 [<img src="https://badges.ws/github/contributors/LasagnaCake/Makai"/>](https://github.com/LasagnaCake/Makai/)
 
+</div>
 ## Table of contents
 
 - [Overview](#Overview)
