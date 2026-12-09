@@ -81,9 +81,9 @@ namespace Makai::Anima::V2::Core::BinaryFormat {
 	struct [[CTL_PACKED_STRUCT]] FileStructure {
 		As<char const[10]>	magic = "AV2::ANPB";
 		Core::Module::Type	type;
-		VersionInfo			artVersion		= {1};
-		VersionInfo			binVersion		= {1};
-		VersionInfo			moduleVersion	= {1};
+		VersionInfo			artVersion		= {1, 0, 0, 0, 0};
+		VersionInfo			binVersion		= {1, 0, 0, 0, 0};
+		VersionInfo			moduleVersion	= {1, 0, 0, 0, 0};
 		u64le				flags			= 0;
 		u64le				moduleFlags		= 0;
 		u64le				entry			= 0;

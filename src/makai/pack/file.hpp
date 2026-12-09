@@ -45,14 +45,14 @@ namespace Makai::Pack {
 		/// @brief Size of file token identifier.
 
 		struct FileToken {
-			u64 value;
+			u64le value;
 
 			constexpr static FileToken create() {
 				dcstring tok = "Mk::Pack";
 				u64 val = 0;
 				for (usize i = 0; i < sizeof(tok)-1; ++i)
 					val |= Cast::as<u64>(tok[i]) << (i*8);
-				return FileToken{.value = endianSwap(val)};
+				return FileToken{.value = toLittleEndian(val)};
 			}
 		};
 
