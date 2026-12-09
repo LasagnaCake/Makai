@@ -43,7 +43,7 @@ namespace Makai::Pack {
 
 	struct [[CTL_PACKED_STRUCT]] PackInfo {
 		/// @brief Size of file token identifier.
-		constexpr static usize const FILE_TOKEN_SIZE = 32;
+		constexpr static usize const FILE_TOKEN_SIZE = 16;
 		/// @brief File token type.
 		using FileToken = As<char[FILE_TOKEN_SIZE]>;
 
@@ -53,10 +53,17 @@ namespace Makai::Pack {
 			uint64: 0;
 		};
 
-		FileToken			token		= "Makai::NewFileArchive::Pack";
+		FileToken			token		= "Makai::V2::Pack";
 		BF::Version			version		= FILE_FORMAT_VERSION;
 		Flags				flags;
 		Header<Directory>	directory;
+
+		constexpr bool valid() const {
+			FileToken validToken = "Makai::V2::Pack";
+			for (usize i = 0; i < FILE_TOKEN_SIZE; ++i)
+				if (validToken[i] != token[i]) return false;
+			return true;
+		}
 	};
 
 	struct Archive {
@@ -67,6 +74,7 @@ namespace Makai::Pack {
 
 		enum class LoadError: u16 {
 			PLE_ALREADY_OPEN,
+			PLE_FILE_IS_NOT_A_PACK,
 			PLE_FILE_IS_TOO_NEW,
 			PLE_BROKEN_HEADER,
 			PLE_BROKEN_DIR_HEADER,

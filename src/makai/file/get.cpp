@@ -141,6 +141,7 @@ void Makai::File::attachArchive(Pack::Archive::Source&& buffer, String const& pa
 		switch (*err) {
 			using enum Pack::Archive::LoadError;
 			case PLE_ALREADY_OPEN:			break;
+			case PLE_FILE_IS_NOT_A_PACK:	throw Error::FailedAction("Not a pack file!", CTL_CPP_PRETTY_SOURCE);
 			case PLE_FILE_IS_TOO_NEW:		throw Error::FailedAction("File format is newer than supported format!", CTL_CPP_PRETTY_SOURCE);
 			case PLE_BROKEN_HEADER:			throw Error::FailedAction("Broken pack header!", CTL_CPP_PRETTY_SOURCE);
 			case PLE_BROKEN_DIR_HEADER:		throw Error::FailedAction("Broken directory header!", CTL_CPP_PRETTY_SOURCE);

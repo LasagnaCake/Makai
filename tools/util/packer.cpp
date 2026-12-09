@@ -110,6 +110,7 @@ namespace Command {
 			if (e) switch (*e) {
 				using enum Makai::Pack::Archive::LoadError;
 				case PLE_ALREADY_OPEN:			break;
+				case PLE_FILE_IS_NOT_A_PACK:	throw Makai::Error::FailedAction("Not a pack file!", CTL_CPP_PRETTY_SOURCE);
 				case PLE_FILE_IS_TOO_NEW:		throw Makai::Error::FailedAction("File format is newer than supported format!", CTL_CPP_PRETTY_SOURCE);
 				case PLE_BROKEN_HEADER:			throw Makai::Error::FailedAction("Broken pack header!", CTL_CPP_PRETTY_SOURCE);
 				case PLE_BROKEN_DIR_HEADER:		throw Makai::Error::FailedAction("Broken directory header!", CTL_CPP_PRETTY_SOURCE);
@@ -140,6 +141,7 @@ namespace Command {
 			if (e) switch (*e) {
 				using enum Makai::Pack::Archive::LoadError;
 				case PLE_ALREADY_OPEN:			break;
+				case PLE_FILE_IS_NOT_A_PACK:	throw Makai::Error::FailedAction("Not a pack file!", CTL_CPP_PRETTY_SOURCE);
 				case PLE_FILE_IS_TOO_NEW:		throw Makai::Error::FailedAction("File format is newer than supported format!", CTL_CPP_PRETTY_SOURCE);
 				case PLE_BROKEN_HEADER:			throw Makai::Error::FailedAction("Broken pack header!", CTL_CPP_PRETTY_SOURCE);
 				case PLE_BROKEN_DIR_HEADER:		throw Makai::Error::FailedAction("Broken directory header!", CTL_CPP_PRETTY_SOURCE);
