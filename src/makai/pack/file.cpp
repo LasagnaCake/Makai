@@ -39,7 +39,7 @@ Nullable<Archive::LoadError> Archive::open(String const& passkey, Source&& inx, 
 		auto const pp = Header<PackInfo>::fetch(*in);
 		if (!pp) return LoadError::PLE_BROKEN_HEADER;
 		pack = *pp;
-		MAKAILIB_DEBUGLN_FULL("Magic Words: [", String(pack.value().token), "]");
+		MAKAILIB_DEBUGLN_FULL("Magic Words: [", String(pack.value().token.bytes, sizeof(pack.value().token)).replace('\0', '.'), "]");
 		if (!pack.value().valid())
 			return LoadError::PLE_FILE_IS_NOT_A_PACK;
 		MAKAILIB_DEBUGLN_FULL((u64)FILE_FORMAT_VERSION.major, " < ", (u64)pack.value().version.major, " -> ", FILE_FORMAT_VERSION.major < pack.value().version.major);
