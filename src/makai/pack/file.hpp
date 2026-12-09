@@ -43,9 +43,18 @@ namespace Makai::Pack {
 
 	struct [[CTL_PACKED_STRUCT]] PackInfo {
 		/// @brief Size of file token identifier.
-		constexpr static usize const FILE_TOKEN_SIZE = 16;
-		/// @brief File token type.
-		using FileToken = As<char[FILE_TOKEN_SIZE]>;
+
+		struct FileToken {
+			u64 value;
+
+			constexpr static FileToken create() {
+				auto const tok[] = "Mk::Pack";
+				u64 val = 0;
+				for (usize i = 0; i < sizeof(tok)-1; ++i)
+					val |= Cast::as<u64>(tok[i]) << (i*8);
+				return FileToken{.value = endianSwap(val)};
+			}
+		};
 
 
 		/// @brief File archive header flags.
@@ -53,16 +62,14 @@ namespace Makai::Pack {
 			uint64: 0;
 		};
 
-		FileToken			token		= "Makai::V2::Pack";
+		FileToken			token		= FileToken::create();
 		BF::Version			version		= FILE_FORMAT_VERSION;
 		Flags				flags;
 		Header<Directory>	directory;
 
 		constexpr bool valid() const {
-			FileToken validToken = "Makai::V2::Pack";
-			for (usize i = 0; i < FILE_TOKEN_SIZE; ++i)
-				if (validToken[i] != token[i]) return false;
-			return true;
+			FileToken const vt = FileToken::create();
+			return (token.value == vt.value);
 		}
 	};
 
