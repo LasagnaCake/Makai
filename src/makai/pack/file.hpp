@@ -48,7 +48,7 @@ namespace Makai::Pack {
 			u64 value;
 
 			constexpr static FileToken create() {
-				auto const tok[] = "Mk::Pack";
+				dcstring tok = "Mk::Pack";
 				u64 val = 0;
 				for (usize i = 0; i < sizeof(tok)-1; ++i)
 					val |= Cast::as<u64>(tok[i]) << (i*8);

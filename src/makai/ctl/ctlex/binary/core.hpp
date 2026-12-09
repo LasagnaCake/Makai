@@ -26,12 +26,13 @@ namespace BinaryFormat {
 		}
 
 		void go(usize const pos) override {
+			if (input.empty()) return;
 			pointer = pos < (input.size() - 1) ? pos : input.size() - 1;
 		}
 
 		usize position() const override {return pointer;}
 
-		bool atEnd() const override {return pointer >= input.size();}
+		bool atEnd() const override {return pointer < input.size() - 1;}
 
 		Reader(Bytes<> const& input): input(input) {}
 	};
@@ -113,7 +114,7 @@ namespace BinaryFormat {
 			source.go(start);
 			u64 const sz = size < sizeof(T) ? (u64)size : sizeof(T);
 			T out;
-			auto const block = source.read(size);
+			auto const block = source.read(sz);
 			if (block.size() < sz) return null;
 			MX::memmove(&out, block.data(), sz);
 			return out;
