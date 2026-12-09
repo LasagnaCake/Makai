@@ -39,13 +39,14 @@ Nullable<Archive::LoadError> Archive::open(String const& passkey, Source&& inx, 
 		auto const pp = Header<PackInfo>::fetch(*in);
 		if (!pp) return LoadError::PLE_BROKEN_HEADER;
 		pack = *pp;
-		MAKAILIB_DEBUGLN_FULL("Magic Words: [", String(pack.value().token.bytes, sizeof(pack.value().token)).replace('\0', '.'), "]");
-		if (!pack.value().valid())
+		auto const gpack = pack.value();
+		MAKAILIB_DEBUGLN_FULL("Magic Words: [", String((cstring)&gpack.token, sizeof(gpack.token)).replace('\0', '.'), "]");
+		if (!gpack.valid())
 			return LoadError::PLE_FILE_IS_NOT_A_PACK;
-		MAKAILIB_DEBUGLN_FULL((u64)FILE_FORMAT_VERSION.major, " < ", (u64)pack.value().version.major, " -> ", FILE_FORMAT_VERSION.major < pack.value().version.major);
-		if (FILE_FORMAT_VERSION.major < pack.value().version.major)
+		MAKAILIB_DEBUGLN_FULL((u64)FILE_FORMAT_VERSION.major, " < ", (u64)gpack.version.major, " -> ", FILE_FORMAT_VERSION.major < gpack.version.major);
+		if (FILE_FORMAT_VERSION.major < gpack.version.major)
 			return LoadError::PLE_FILE_IS_TOO_NEW;
-		if (auto const dir = pack.value().directory.fromBytes(*in)) {
+		if (auto const dir = gpack.directory.fromBytes(*in)) {
 			auto const ddx = dir.value();
 			auto const files = unpack(ddx.files, *in);
 			auto const nblock = ddx.names.fromBytes(*in);
