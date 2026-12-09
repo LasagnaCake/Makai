@@ -107,7 +107,9 @@ namespace BinaryFormat {
 		static Nullable<Entry> build(IReadable& source) {
 			auto block = source.read(sizeof(Entry));
 			if (block.size() < sizeof(Entry)) return null;
-			return {*(Entry*)block.data()};
+			Entry out;
+			MX::memmove(&out, block.data(), sizeof(Entry));
+			return out;
 		}
 	};
 
