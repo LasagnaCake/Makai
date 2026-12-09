@@ -32,7 +32,7 @@ namespace BinaryFormat {
 
 		usize position() const override {return pointer;}
 
-		bool atEnd() const override {return pointer < input.size() - 1;}
+		bool atEnd() const override {return pointer >= (input.size() - 1);}
 
 		Reader(Bytes<> const& input): input(input) {}
 	};
@@ -42,8 +42,6 @@ namespace BinaryFormat {
 		usize		pointer = 0;
 
 		bool isOpen() const override {return true;}
-
-		usize position() const override {return pointer;}
 
 		void write(ConstByteSpan<> const& bytes) override {
 			if (pointer < output.size()) {
@@ -56,8 +54,13 @@ namespace BinaryFormat {
 		}
 
 		void go(usize const pos) override {
+			if (output.empty()) return;
 			pointer = pos < (output.size() - 1) ? pos : output.size() - 1;
 		}
+
+		usize position() const override {return pointer;}
+
+		bool atEnd() const override {return pointer >= (output.size() - 1);}
 
 		Writer(Bytes<>& output): output(output) {}
 	};
