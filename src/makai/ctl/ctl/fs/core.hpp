@@ -87,14 +87,6 @@ namespace FS {
 	}
 
 	/// @brief Creates a series of directories, while also creating their parents, if they don't exist.
-	/// @param dirs Directories to make.
-	inline bool makeDirectory(StringList const& dirs) {
-		bool result = true;
-		for (auto& d: dirs)
-			result = result && makeDirectory(d);
-	}
-
-	/// @brief Creates a series of directories, while also creating their parents, if they don't exist.
 	/// @tparam ...Args Argument types.
 	/// @param ...args Directories to make.
 	template <typename... Args>
