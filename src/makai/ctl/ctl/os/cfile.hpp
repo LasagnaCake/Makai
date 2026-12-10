@@ -63,7 +63,7 @@ struct CFile {
 	constexpr Nullable<usize> tryRead(ref<T> const out, usize const count = 1) {
 		if (!isOpen()) return null;
 		if (!out) return null;
-		auto const total = fread(out, 1, count * sizeof(T), file);
+		auto const total = fread(out, sizeof(T), count, file);
 		if (ferror(file))
 			return null;
 		return total / sizeof(T);
@@ -75,7 +75,7 @@ struct CFile {
 		if (!out) return null;
 		usize total = 0;
 		while (count) {
-			total += fread(out++, 1, sizeof(T), file);
+			total += fread(out++, sizeof(T), 1, file);
 			if (ferror(file))
 				return null;
 			if (*(out-1) == end) break;
@@ -88,7 +88,7 @@ struct CFile {
 	constexpr bool tryWrite(ref<T const> const data, usize const count = 1) {
 		if (!isOpen()) return false;
 		if (!data) return false;
-		fwrite(data, 1, count * sizeof(T), file);
+		fwrite(data, sizeof(T), count, file);
 		return !ferror(file);
 	}
 
