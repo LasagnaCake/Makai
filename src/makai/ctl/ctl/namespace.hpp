@@ -125,7 +125,7 @@ CTL_BUILD_INFO("OS is on [Big Endian]")
 #if CTL_ON_WINDOWS
 #define CTL_DYNEXPORT __declspec(dllexport)
 #define CTL_DYNIMPORT __declspec(dllimport)
-#define CTL_PACKED_STRUCT gnu::packed
+#define CTL_PACKED_STRUCT gnu::packed//, gnu::gcc_struct
 #define CTL_FLAG_STRUCT(T) CTL_PACKED_STRUCT, gnu::aligned(1)
 #define CTL_FLAG_STRUCT_END(T)
 #elif CTL_ON_UNIX
