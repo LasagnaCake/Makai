@@ -66,7 +66,7 @@ struct CFile {
 		auto const total = fread(out, sizeof(T), count, file);
 		if (ferror(file))
 			return null;
-		return total / sizeof(T);
+		return total;
 	}
 
 	template <class T>
