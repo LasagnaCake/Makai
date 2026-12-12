@@ -64,8 +64,8 @@ struct CFile {
 		if (!isOpen()) return null;
 		if (!out) return null;
 		auto const total = fread(out, sizeof(T), count, file);
-		if (ferror(file))
-			return null;
+		if (ferror(file)) return null;
+		if (count && !total) return null;
 		return total;
 	}
 
@@ -88,7 +88,8 @@ struct CFile {
 	constexpr bool tryWrite(ref<T const> const data, usize const count = 1) {
 		if (!isOpen()) return false;
 		if (!data) return false;
-		fwrite(data, sizeof(T), count, file);
+		auto const total = fwrite(data, sizeof(T), count, file);
+		if (count && !total) return false;
 		return !ferror(file);
 	}
 

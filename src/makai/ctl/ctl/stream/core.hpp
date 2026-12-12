@@ -77,6 +77,11 @@ struct IInputStream: IStream, IInput<T> {
 		return f(readAll());
 	}
 
+	template <Type::Functional<void(T const&)> TFunc>
+	constexpr void operator|(TFunc const& f) {
+		return f(readAll());
+	}
+
 	constexpr virtual void readInto(ref<TData> const where, usize const count) {
 		tryReadInto(where, count);
 	}
