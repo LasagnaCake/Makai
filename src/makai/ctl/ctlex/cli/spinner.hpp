@@ -22,7 +22,6 @@ namespace CLI {
 		Nullable<String> current(bool sameLine = false) {
 			if (done) return null;
 			if (anim.empty()) return null;
-			if (li < 0) li = 0;
 			if (pos < 0) {
 				static String str = String(256);
 				auto const cl = cout().tryReadUntil('\n', str.data(), str.size(), 256);
