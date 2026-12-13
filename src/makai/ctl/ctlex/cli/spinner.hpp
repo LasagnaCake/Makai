@@ -24,7 +24,7 @@ namespace CLI {
 			if (anim.empty()) return null;
 			if (pos < 0) {
 				static String str = String(256);
-				auto const cl = cout().tryReadUntil('\n', str.data(), str.size(), 256);
+				auto const cl = cout().tryReadUntil('\n', str.data(), str.size());
 				return "\b\b" + anim[now];
 			}
 			else if (pos == 0)	return ANSI::move(0, 0) + anim[now];
