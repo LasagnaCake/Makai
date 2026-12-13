@@ -104,6 +104,18 @@ namespace ANSI {
 	constexpr String format(String const& str) {
 		return format(str, C);
 	}
+
+	constexpr String go(usize const x, usize const y) {
+		return toString("\033", y, ";", x, "H");
+	}
+
+	constexpr String move(ssize const x, ssize const y) {
+		return toString("\033[", abs(y), y < 0 ? "A" : "B", "\033[", abs(x), x < 0 ? "D" : "C");
+	}
+
+	constexpr String clear() {
+		return "\033[H\033[J";
+	}
 }
 
 CTL_NAMESPACE_END
