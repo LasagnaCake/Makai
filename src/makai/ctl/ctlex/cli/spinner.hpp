@@ -9,16 +9,18 @@ namespace CLI {
 	struct Spinner {
 		StringList	anim;
 		String		end;
-		ssize		pos			= 0;
-		usize		now			= 0;
+		ssize		pos		= 0;
+		usize		now		= 0;
+		bool		done	= false;
 
 		constexpr bool next() {
-			if (anim.empty()) return false;
+			if (done || anim.empty()) return false;
 			now = ((now + 1) % anim.size());
 			return true;
 		}
 
 		Nullable<String> current(bool sameLine = false) {
+			if (done) return null;
 			if (anim.empty()) return null;
 			if (li < 0) li = 0;
 			if (pos < 0) {
@@ -30,11 +32,10 @@ namespace CLI {
 			else				return ANSI::move(0, pos) + anim[now];
 		}
 
-		String operator() {
-			return (next(), current().orElse(end));
+		String operator()() {
+			if (!next()) return end;
+			return current().orElse(end);
 		}
-
-		constexpr String
 	};
 
 	struct MultiSpinner {
@@ -48,7 +49,7 @@ namespace CLI {
 			return out;
 		}
 
-		String operator() {
+		String operator()() {
 			return display();
 		}
 	};

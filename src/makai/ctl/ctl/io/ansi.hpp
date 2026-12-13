@@ -110,7 +110,7 @@ namespace ANSI {
 	}
 
 	constexpr String move(ssize const x, ssize const y) {
-		return toString("\033[", abs(y), y < 0 ? "A" : "B", "\033[", abs(x), x < 0 ? "D" : "C");
+		return toString("\033[", (y < 0 ? -y : y), y < 0 ? "A" : "B", "\033[", (x < 0 ? -x : x), x < 0 ? "D" : "C");
 	}
 
 	constexpr String clear() {
