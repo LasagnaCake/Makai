@@ -81,7 +81,7 @@ struct CFile {
 			if (*(out-1) == end) break;
 			--count;
 		}
-		return total - sizeof(T);
+		return total - 1;
 	}
 
 	template <class T>
