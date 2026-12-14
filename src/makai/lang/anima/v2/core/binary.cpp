@@ -10,11 +10,11 @@ namespace BF = Makai::Anima::V2::Core::BinaryFormat;
 Result<Core::Module, BF::Error> BF::fromBytes(Bytes<> const& source) {
 	ByteReader reader(source);
 	Core::Module out;
-	auto const base = FileHeader::build(reader);
-	if (!base)
+	auto const header = BF::init<FileStructure>(reader);
+	if (!header)
 		return Error{"Failed to get file header!"};
-	if (auto const header = FileHeader(base.value()).fromBytes(reader)) {
-		auto const file = header.value();
+	else {
+		auto const file = *header;
 		MAKAILIB_DEBUGLN_FULL("Magic bytes [", String(file.magic), "]");
 		if (String(file.magic) != "AV2::ANPB")
 			return Error{"File is not an ART-compatible binary!"};
@@ -159,7 +159,7 @@ Result<Core::Module, BF::Error> BF::fromBytes(Bytes<> const& source) {
 				} else return Error{"Failed to get shared libraries!"};
 			} else return Error{"Failed to get shared declarations!"};
 		} else return Error{"Failed to get ANI information!"};
-	} else return Error{"Failed to get file header!"};
+	}
 	return out;
 }
 

@@ -36,11 +36,13 @@ Nullable<Archive::LoadError> Archive::open(String const& passkey, Source&& inx, 
 	if (inx)	in = move(inx);
 	if (outx)	out = move(outx);
 	if (in) {
-		in->go(0);
-		auto const e = *Entry::build(*in);
-		MAKAILIB_DEBUGLN_FULL("Fetching header @ location [", e.start, "], size [", e.size, "]...");
-		in->go(0);
-		auto const pp = Header<PackInfo>::fetch(*in);
+		in->go(1);
+		MAKAILIB_DEBUG_BLOCK_FULL {
+			auto const e = *Entry::build(*in);
+			MAKAILIB_DEBUGLN_FULL("Fetching header @ location [", e.start, "], size [", e.size, "]...");
+			in->go(1);
+		}
+		auto const pp = BF::init<PackInfo>(*in);
 		if (!pp) return LoadError::PLE_BROKEN_HEADER;
 		pack = *pp;
 		auto const gpack = pack.value();

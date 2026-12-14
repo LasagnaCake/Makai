@@ -131,6 +131,7 @@ namespace BinaryFormat {
 			return Header<T>(head.value()).fromBytes(source);
 		}
 	};
+
 	template <class T, auto CONVERT = [] (Bytes<> const&) -> Nullable<T> {return null;}>
 	struct [[CTL_PACKED_STRUCT]] Table: Entry {
 		using EntryType = T;
@@ -255,6 +256,12 @@ namespace BinaryFormat {
 	template <class T>
 	constexpr Nullable<T> unpack(Text const& data, IReadable& source) {
 		return data.fromBytes<T>(source);
+	}
+
+	template <class T>
+	constexpr Nullable<T> init(IReadable& source) {
+		source.go(1);
+		return Header<T>::fetch(source);
 	}
 }
 

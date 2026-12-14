@@ -90,6 +90,7 @@ namespace BinaryFormat {
 		}
 
 		Encoder& begin() {
+			put<u8>(0xFF);
 			put(Entry(0, sizeof(TFile)));
 			return *this;
 		}
@@ -114,7 +115,7 @@ namespace BinaryFormat {
 
 		Encoder& end() {
 			Entry fin = put(file);
-			writer.go(0);
+			writer.go(1);
 			writer.put(fin);
 			return *this;
 		}
