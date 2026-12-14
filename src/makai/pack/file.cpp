@@ -40,7 +40,7 @@ Nullable<Archive::LoadError> Archive::open(String const& passkey, Source&& inx, 
 			in->go(1);
 			auto const e = *Entry::build(*in);
 			MAKAILIB_DEBUGLN_FULL("Fetching header @ location [", e.start, "], size [", e.size, "]...");
-			in->go(1);
+			in->go(0);
 		}
 		auto const pp = BF::init<PackInfo>(*in);
 		if (!pp) return LoadError::PLE_BROKEN_HEADER;
