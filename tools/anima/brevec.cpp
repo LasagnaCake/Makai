@@ -41,7 +41,7 @@ static void doHelpMessage() {
 	DEBUGLN(R"#([-l <level>]:      Compilation level (bpt|bir|min) (Only use last level, for assembly output))#");
 	DEBUGLN(R"#([-*s <dirs> ...]:  Additional directories to look for source files in)#");
 	DEBUGLN(R"#([-W]:              Output web-compatible .anp files)#");
-	DEBUGLN(R"#([-S]:              Strip file of superfluous content (symbol names, etc.))#");
+	DEBUGLN(R"#([-S]:              Strip file of superfluous content (symbol names, local functions, etc.))#");
 	DEBUGLN(R"#([-!]:              File is piped from standard input)#");
 }
 
