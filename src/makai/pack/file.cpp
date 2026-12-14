@@ -37,9 +37,12 @@ Nullable<Archive::LoadError> Archive::open(String const& passkey, Source&& inx, 
 	if (outx)	out = move(outx);
 	if (in) {
 		MAKAILIB_DEBUG_BLOCK_FULL {
+			in->go(0);
+			auto const e1 = *Entry::build(*in);
+			MAKAILIB_DEBUGLN_FULL("Fetching header @ location [", e1.start, "], size [", e1.size, "]...");
 			in->go(1);
-			auto const e = *Entry::build(*in);
-			MAKAILIB_DEBUGLN_FULL("Fetching header @ location [", e.start, "], size [", e.size, "]...");
+			auto const e2 = *Entry::build(*in);
+			MAKAILIB_DEBUGLN_FULL("Fetching header @ location [", e2.start, "], size [", e2.size, "]...");
 			in->go(0);
 		}
 		auto const pp = BF::init<PackInfo>(*in);
