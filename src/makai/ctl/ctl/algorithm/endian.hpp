@@ -42,8 +42,8 @@ template <Type::Integer T, bool LE>
 struct [[CTL_PACKED_STRUCT]] Endian: Ordered {
 	constexpr Endian(): val(0) {}
 
-	constexpr Endian(T const val): val(convert(val))	{									}
-	constexpr Endian& operator=(T const newVal)			{val = from(newVal); return *this;	}
+	constexpr Endian(T const val): val(from(val))	{									}
+	constexpr Endian& operator=(T const newVal)		{val = from(newVal); return *this;	}
 
 	template <class T2, bool LE2>
 	constexpr Endian(Endian<T2, LE2> const val): Endian(val.value())	{											}

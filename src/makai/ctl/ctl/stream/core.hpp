@@ -97,24 +97,23 @@ struct IOutputStream: IStream, IOutput<T> {
 
 	constexpr friend IOutputStream& operator|(T const& val, IOutputStream& self) {
 		self.write(val);
+		return self;
 	}
 
-	constexpr friend IOutputStream& operator|(IInputStream<T>& val, IOutputStream& self) {
-		self.write(val.readAll());
+	template <class T2>
+	constexpr friend IOutputStream& operator|(IInputStream<T2>& val, IOutputStream& self) {
+		while (auto const read = val.tryRead(1024))
+			self.write(*read);
+		return self;
 	}
 
 	bool atEnd() const override {return false;}
 };
 
-template <class TInputStream, class TOutputStream>
-struct Pipe {
-	TInputStream	input;
-	TOutputStream	output;
-
-	constexpr bool isOpen() const {
-		return input.isOpen() && output.isOpen();
-	}
-};
+template <class T1, class T2>
+constexpr void pipe(IInputStream<T1>& in, IOutputStream<T2>& out) {
+	in | out;
+}
 
 CTL_NAMESPACE_END
 
