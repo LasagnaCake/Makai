@@ -101,14 +101,14 @@ namespace BinaryFormat {
 	};
 
 	struct [[CTL_PACKED_STRUCT]] Entry {
-		u64le start	= 0;
+		u64be start	= 0;
 		u64le size	= 0;
 
 		static Nullable<Entry> build(IReadable& source) {
 			auto block = source.read(sizeof(Entry));
 			if (block.size() < sizeof(Entry)) return null;
 			Entry out;
-			MX::memmove(&out, (ref<Entry>)block.data());
+			MX::memmove(&out, block.data(), sizeof(Entry));
 			return out;
 		}
 	};
