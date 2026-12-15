@@ -20,13 +20,13 @@ struct IInputStream: IStream, IInput<T> {
 
 	constexpr virtual Nullable<T> tryRead(usize const count) = 0;
 
-	constexpr virtual usize tryReadInto(ref<TData> const where, usize const count) {
+	constexpr virtual Nullable<usize> tryReadInto(ref<TData> const where, usize const count) {
 		if (auto const v = tryRead(count)) {
 			auto const vv = v.value();
 			MX::memcpy(where, vv.data(), vv.size());
 			return vv.size();
 		}
-		return 0;
+		return null;
 	}
 
 	constexpr virtual Nullable<T> tryReadAll(usize const chunk = 1024) {
@@ -52,6 +52,7 @@ struct IInputStream: IStream, IInput<T> {
 
 	constexpr virtual Nullable<T> tryReadUntil(TData const match, usize const chunk = 1024, usize const max = -1) {
 		if (!isOpen()) return null;
+		auto const last = position();
 		T out, buf;
 		ssize pos = -1;
 		while (true) {
@@ -69,6 +70,8 @@ struct IInputStream: IStream, IInput<T> {
 				break;
 			}
 		}
+		if (pos != -1)
+			go(last + out.size() - (1024 - pos));
 		return out;
 	}
 
