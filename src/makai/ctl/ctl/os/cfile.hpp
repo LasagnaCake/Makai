@@ -61,7 +61,7 @@ struct CFile {
 
 	template <class T>
 	constexpr Nullable<usize> tryRead(ref<T> const out, usize const count = 1) {
-		if (!count) return 0;
+		if (!count) return usize{0};
 		if (!isOpen()) return null;
 		if (!out) return null;
 		auto const total = fread(out, sizeof(T), count, file);
