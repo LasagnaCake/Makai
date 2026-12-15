@@ -18,6 +18,8 @@ template <class T, class TData = typename T::DataType>
 struct IInputStream: IStream, IInput<T> {
 	virtual ~IInputStream() {}
 
+	using IInput<T>::go;
+
 	constexpr virtual Nullable<T> tryRead(usize const count) = 0;
 
 	constexpr virtual Nullable<usize> tryReadInto(ref<TData> const where, usize const count) {
@@ -70,8 +72,7 @@ struct IInputStream: IStream, IInput<T> {
 				break;
 			}
 		}
-		if (pos != -1)
-			go(last + out.size() - (1024 - pos));
+		if (pos != -1) go(last + out.size() - (1024 - pos));
 		return out;
 	}
 
