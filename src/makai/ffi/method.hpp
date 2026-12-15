@@ -34,7 +34,7 @@ namespace Makai::FFI {
 		template <class T>
 		static Method describe(T& fn) {
 			Descriptor<T> desc = desc.selfDescribe();
-			return {&fn, desc.result, desc.arguments};
+			return {(pointer)&fn, desc.result, desc.arguments};
 		}
 
 	private:

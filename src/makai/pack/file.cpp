@@ -33,8 +33,8 @@ Nullable<Archive::LoadError> Archive::open(String const& passkey, Source&& inx, 
 	inBuf.clear();
 	outBuf.clear();
 	key = passkey;
-	if (inx)	in = move(inx);
-	if (outx)	out = move(outx);
+	if (inx)	in = inx.transfer();
+	if (outx)	out = outx.transfer();
 	if (in) {
 		MAKAILIB_DEBUG_BLOCK_FULL {
 			in->go(0);
