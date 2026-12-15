@@ -10,7 +10,7 @@ INCLUDES := $(INC_FFI)
 .SHELLFLAGS = -ec
 
 define MAKE_SUB
-	$(call compile-all, )
+	$(call compile-all, type method)
 endef
 
 all: debug release
