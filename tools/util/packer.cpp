@@ -51,7 +51,7 @@ namespace Command {
 		DEBUGLN("pack <folder> [--pass <password>] [--output <archive>]");
 		DEBUGLN("unpack <archive> [--pass <password>] [--output <folder>]");
 		DEBUGLN("keygen <file> [--pass <password>] [--type <type>]");
-		DEBUGLN("salt [--pass <nonce>] [--gen <iterations>] ");
+		DEBUGLN("salt [--pass <nonce>] [--gen <iterations>]");
 	}
 
 	static void packFolder(Makai::Pack::Archive& pa, Makai::String const& folder, Makai::String const& source, Makai::String const& root) {
