@@ -20,7 +20,7 @@ namespace Convert {
 				String s;
 				do s += toBase32Char(b % base);
 				while (b /= base);
-				return String(strideof(B) - s.size(), '0') + s;
+				return String(strideof(B) - s.size(), '0') + s.reverse();
 			}
 
 			/// @brief Converts binary data to a string.

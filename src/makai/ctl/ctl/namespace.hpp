@@ -85,11 +85,6 @@ CTL_BUILD_INFO("OS is [Linux]")
 #define CTL_ON_X86 (1)
 CTL_BUILD_INFO("OS is on [X86]")
 #endif
-#if (_WIN32 || _WIN64 || __WIN32__ || __WIN64__)
-#define CTL_TARGET_ARCH (CTL_ARCH_X86)
-#define CTL_ON_X86 (1)
-CTL_BUILD_INFO("OS is on [X86]")
-#endif
 #if defined(__aarch64__) || defined(_M_ARM64)
 #define CTL_TARGET_ARCH (CTL_ARCH_ARM)
 #define CTL_ON_ARM (1)

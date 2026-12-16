@@ -7,15 +7,19 @@
 #if		__INTPTR_MAX__ == __INT64_MAX__
 /// @brief CPU architecture.
 #define CPU_ARCH (64)
+CTL_BUILD_INFO("OS is on [64-Bit Architecture]")
 #elif	__INTPTR_MAX__ == __INT32_MAX__
 /// @brief CPU architecture.
 #define CPU_ARCH (32)
+CTL_BUILD_INFO("OS is on [32-Bit Architecture]")
 #elif	__INTPTR_MAX__ == __INT16_MAX__
 /// @brief CPU architecture.
 #define CPU_ARCH (16)
+CTL_BUILD_INFO("OS is on [16-Bit Architecture]")
 #else
 /// @brief CPU architecture.
 #define CPU_ARCH (8)
+CTL_BUILD_INFO("OS is on [8-Bit Architecture]")
 #endif
 
 #if defined(_M_X64) || defined(__amd64__) || defined(_M_X86) || defined(__i386__)

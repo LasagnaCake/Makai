@@ -37,6 +37,7 @@ Nullable<Archive::LoadError> Archive::open(String const& passkey, Source&& inx, 
 	if (outx)	out = outx.transfer();
 	if (in) {
 		MAKAILIB_DEBUG_BLOCK_FULL {
+			MAKAILIB_DEBUGLN_FULL(Makai::Convert::toBase<Makai::Convert::Base::CB_BASE16>(in->read(32)));
 			in->go(0);
 			auto const e1 = *Entry::build(*in);
 			MAKAILIB_DEBUGLN_FULL("Fetching header @ location [", (u64)e1.start, "], size [", (u64)e1.size, "]...");
