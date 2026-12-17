@@ -842,10 +842,20 @@ public:
 	/// @note If index is negative, it will be interpreted as starting from the end of the `List`.
 	constexpr List<SelfType, SizeType> divide(IndexType index) const {
 		List<SelfType, SizeType> res;
-		assertIsInBounds(res);
+		assertIsInBounds(index);
 		wrapBounds(index, count);
 		res.pushBack(sliced(0, index));
 		res.pushBack(sliced(index+1));
+		return res;
+	}
+
+	/// @brief Returns the current `List`, divided into equal parts of `count`.
+	/// @param count Count of elements per list.
+	/// @return The current `List`, divided into equal parts.
+	constexpr List<SelfType, SizeType> portion(SizeType const count) const {
+		List<SelfType, SizeType> res;
+		for (usize i = 0; i < size(); i += count)
+			res.pushBack(sliced(i, i + count - 1));
 		return res;
 	}
 

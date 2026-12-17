@@ -623,6 +623,19 @@ public:
 		return SelfType(begin() + start, begin() + stop + 1);
 	}
 
+	/// @brief Returns a list of `BaseString`s, divided into equal parts of `count`.
+	/// @param count Count of elements per string.
+	/// @return The current `BaseString`, divided into equal parts.
+	constexpr List<SelfType, SizeType> portion(SizeType const count) const {
+		List<SelfType, SizeType> res;
+		usize i = 0;
+		for (; i < size(); i += count)
+			res.pushBack(sliced(i, i + (count - 1)));
+		if (i % count)
+			res.pushBack(sliced(i - (count - 1), -1));
+		return res;
+	}
+
 	/// @brief Appends another `BaseString` to the end of the `BaseString`.
 	/// @param other `BaseString` to copy contents from.
 	/// @return Reference to self.

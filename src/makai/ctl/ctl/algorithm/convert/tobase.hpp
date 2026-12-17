@@ -16,11 +16,14 @@ namespace Convert {
 		struct BinaryToStringConverter {
 			constexpr static String convert(byte b)
 			requires (B < Base::CB_BASE32) {
+				if (!b) return String(strideof(B), '0');
 				constexpr auto base = (1 << (enumcast(B) + 1));
 				String s;
-				do s += toBase32Char(b % base);
-				while (b /= base);
-				return String(strideof(B) - s.size(), '0') + s.reverse();
+				s.resize(strideof(B), '0');
+				usize i = 0;
+				do s[i] = toBase32Char(b % base);
+				while (++i, b /= base);
+				return s.reverse();
 			}
 
 			/// @brief Converts binary data to a string.
