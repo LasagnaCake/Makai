@@ -363,6 +363,14 @@ namespace OS::FS {
 		return name;
 		#endif
 	}
+
+	inline String root() {
+		#if (CTL_TARGET_OS == CTL_OS_WINDOWS)
+		return "C:/";
+		#else
+		return "/";
+		#endif
+	}
 }
 
 CTL_NAMESPACE_END

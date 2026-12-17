@@ -21,7 +21,7 @@ struct MashMain: AMain {
 		Makai::IO::write(str);
 	}
 
-	MakePageMain(Makai::CLI::Parser& cli): AMain(cli) {
+	MashMain(Makai::CLI::Parser& cli): AMain(cli) {
 		translationBase(cli.tl);
 		baseArgs = configBase();
 		showDialogOnError = false;

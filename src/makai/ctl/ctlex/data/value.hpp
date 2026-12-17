@@ -674,6 +674,36 @@ namespace Data {
 		constexpr IdentifierType	getIdentifier(IdentifierType const& fallback) const	{return get<IdentifierType>(fallback);			}
 		constexpr VectorType		getVector(VectorType const& fallback) const			{return get<VectorType>(fallback);				}
 
+
+		template <class T> constexpr bool hasBoolean(T const& at) const		{return (contains(at) && operator[](at).isBoolean());		}
+		template <class T> constexpr bool hasUnsigned(T const& at) const	{return (contains(at) && operator[](at).isUnsigned());		}
+		template <class T> constexpr bool hasSigned(T const& at) const		{return (contains(at) && operator[](at).isSigned());		}
+		template <class T> constexpr bool hasReal(T const& at) const		{return (contains(at) && operator[](at).isReal());			}
+		template <class T> constexpr bool hasString(T const& at) const		{return (contains(at) && operator[](at).isString());		}
+		template <class T> constexpr bool hasBytes(T const& at) const		{return (contains(at) && operator[](at).isBytes());			}
+		template <class T> constexpr bool hasIdentifier(T const& at) const	{return (contains(at) && operator[](at).isIdentifier());	}
+		template <class T> constexpr bool hasVector(T const& at) const		{return (contains(at) && operator[](at).isVector());		}
+
+		template <class T>  constexpr bool				fetchBoolean(T const& at) const		{return fetch(at).getBoolean();		}
+		template <class T>  constexpr UnsignedType		fetchUnsigned(T const& at) const	{return fetch(at).getUnsigned();	}
+		template <class T>  constexpr SignedType		fetchSigned(T const& at) const		{return fetch(at).getSigned();		}
+		template <class T>  constexpr RealType			fetchReal(T const& at) const		{return fetch(at).getReal();		}
+		template <class T>  constexpr StringType		fetchString(T const& at) const		{return fetch(at).getString();		}
+		template <class T>  constexpr ArrayType			fetchArray(T const& at) const		{return fetch(at).getArray();		}
+		template <class T>  constexpr ByteListType		fetchBytes(T const& at) const		{return fetch(at).getByteList();	}
+		template <class T>  constexpr IdentifierType	fetchIdentifier(T const& at) const	{return fetch(at).getIdentifier();	}
+		template <class T>  constexpr VectorType		fetchVector(T const& at) const		{return fetch(at).getVector();		}
+
+		template <class T>  constexpr bool				fetchBoolean(T const& at, bool const fallback) const				{return fetch(at, fallback);		}
+		template <class T>  constexpr UnsignedType		fetchUnsigned(T const& at, UnsignedType const fallback) const		{return fetch(at, fallback);		}
+		template <class T>  constexpr SignedType		fetchSigned(T const& at, SignedType const fallback) const			{return fetch(at, fallback);		}
+		template <class T>  constexpr RealType			fetchReal(T const& at, RealType const fallback) const				{return fetch(at, fallback);		}
+		template <class T>  constexpr StringType		fetchString(T const& at, StringType const& fallback) const			{return fetch(at, fallback);		}
+		template <class T>  constexpr ArrayType			fetchArray(T const& at, ArrayType const& fallback) const			{return fetch(at, fallback);		}
+		template <class T>  constexpr ByteListType		fetchBytes(T const& at, ByteListType const& fallback) const			{return fetch(at, fallback);		}
+		template <class T>  constexpr IdentifierType	fetchIdentifier(T const& at, IdentifierType const& fallback) const	{return fetch(at, fallback);		}
+		template <class T>  constexpr VectorType		fetchVector(T const& at, VectorType const& fallback) const			{return fetch(at, fallback);		}
+
 		/// @brief Returns the value as a given type (Implicit conversion).
 		template <class T>
 		constexpr operator T() const {return get<T>();}
@@ -923,6 +953,34 @@ namespace Data {
 				case Format::DVF_FLOW: return toFLOWString(pad);
 			}
 			return "";
+		}
+
+		/// @brief Converts the value to a JSON (JavaScript Object Notation) string. If already a string, returns it.
+		/// @param pad Padding to use. By default, it is `nullptr`.
+		/// @return Value as JSON string.
+		/// @note If padding is set to a string, newlines are added for each element.
+		constexpr StringType asJSONString(Padding const& pad = nullptr) const {
+			if (isString()) return getString();
+			else return toJSONString(pad);
+		}
+
+		/// @brief Converts the value to a FLOW (Fast Lazy Object Writing) string. If already a string, returns it.
+		/// @param pad Padding to use. By default, it is `nullptr`.
+		/// @return Value as FLOW string.
+		/// @note If padding is set to a string, newlines are added for each element.
+		constexpr StringType asFLOWString(Padding const& pad = nullptr) const {
+			if (isString()) return getString();
+			else return toFLOWString(pad);
+		}
+
+		/// @brief Converts the value to a data string. If already a string, returns it.
+		/// @param pad Padding to use. By default, it is `nullptr`.
+		/// @param format String format to use. By default, it is `Format::DVF_JSON`.
+		/// @return Value as string.
+		/// @note If padding is set to a string, newlines are added for each element.
+		constexpr StringType asString(Padding const& pad = nullptr, Format const format = Format::DVF_JSON) const {
+			if (isString()) return getString();
+			else return toString(pad, format);
 		}
 
 		/// @brief Creates an undefined value.

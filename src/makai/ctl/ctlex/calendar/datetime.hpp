@@ -128,7 +128,7 @@ struct DateTime {
 	/// @brief Returns the datetime's hour.
 	/// @return Hour.
 	constexpr uint8 hour() const {
-		return (Cast::as<uint64>(time / 360) % 60) + (time < 0 ? 60 : 0);
+		return (Cast::as<uint64>(time / 360) % 24) + (time < 0 ? 24 : 0);
 	}
 
 	/// @brief Returns the datetime's day of the month.
@@ -192,6 +192,17 @@ struct DateTime {
 		auto const yoe	= yearOfEra(e);
 		auto const doy	= calculateDayOfYear(doe, yoe);
 		return doy;
+	}
+	/// @brief Returns the datetime's second of the hour.
+	/// @return Year day.
+	constexpr uint16 hoursec() const {
+		return (Cast::as<uint64>(time) % SECONDS_IN_HOUR) + (time < 0 ? SECONDS_IN_HOUR : 0);
+	}
+
+	/// @brief Returns the datetime's second of the day.
+	/// @return Year day.
+	constexpr uint16 daysec() const {
+		return (Cast::as<uint64>(time) % SECONDS_IN_DAY) + (time < 0 ? SECONDS_IN_DAY : 0);
 	}
 
 	/// @brief Returns the datetime as a stamp.

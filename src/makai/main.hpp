@@ -6,6 +6,17 @@
 namespace Makai {
 	/// @brief Supplied main() structure.
 	struct AMain {
+		enum class LogLevel {
+			LL_ALL,
+			LL_INFO,
+			LL_WARNING,
+			LL_ERROR,
+			LL_CATASTROPHIC,
+			LL_NONE,
+		};
+
+		LogLevel logLevel = LogLevel::LL_CATASTROPHIC;
+
 		/// @brief Whether to show a dialog box on error.
 		bool showDialogOnError	= true;
 		/// @brief Base arguments to add to main function.
@@ -41,6 +52,25 @@ namespace Makai {
 		template <class... TArgs>
 		constexpr void writeLine(TArgs const&... args) const {
 			write(args..., "\n");
+		}
+
+		/// @brief Prints a series of values to the command line.
+		/// @tparam LEVEL Log level.
+		/// @tparam TArgs... argument types.
+		/// @param args... what to print.
+		template <LogLevel const LEVEL, class... TArgs>
+		constexpr void log(TArgs const&... args) const
+		requires ((sizeof...(TArgs) > 1) || (Type::Different<Meta::First<TArgs...>, String>)) {
+			if (LEVEL > logLevel) write(asLogName(LEVEL), " :: ", args...);
+		}
+
+		/// @brief Prints a series of values to the command line, followed by a new line.
+		/// @tparam LEVEL Log level.
+		/// @tparam TArgs... argument types.
+		/// @param args... what to print.
+		template <LogLevel const LEVEL, class... TArgs>
+		constexpr void logLine(TArgs const&... args) const {
+			log<LEVEL>(args..., "\n");
 		}
 
 		/// @brief Called when program runs.
@@ -85,6 +115,19 @@ namespace Makai {
 			Makai::CLI::Parser parser{static_cast<usize>(argc), argv};
 			TApp app{parser};
 			return app.main();
+		}
+
+	private:
+		constexpr static String asLogName(LogLevel const log) {
+			switch (log) {
+				using enum LogLevel;
+				case LL_INFO:			return "!> [ LOG::<INFO> ]";
+				case LL_WARNING:		return "!> [ LOG::<WARN> ]";
+				case LL_ERROR:			return "!> [ LOG::<ERROR> ]";
+				case LL_CATASTROPHIC:	return "!> [ LOG::<CRASH> ]";
+				default:
+				case LL_NONE:			return "!> [ LOG::<> ]";
+			}
 		}
 	};
 }
