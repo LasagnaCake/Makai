@@ -159,13 +159,17 @@ struct MashMain: AMain {
 	}
 
 	void run(FLOW::Value const& args) override {
+		auto dconf = args["ratd"].getArray().toList<String>(asMemberCall(FLOW::Value::asFLOWString));
+		auto const initConf = Makai::OS::FS::myPlace() + "/config/ratd.init";
+		if (Makai::OS::FS::exists(initConf) && !Makai::OS::FS::isDirectory(initConf))
+			dconf.appendBack(Makai::File::getCSV(initConf, '\n').eraseIf([] (auto const& e) {return e.isNullOrSpaces();}));
 		if (!args.fetch("run", false)) {
 			daemonize(
-				[dconf = args["ratd"].getArray().toList<String>(asMemberCall(FLOW::Value::asFLOWString))] {
-					while (true) [
+				[dconf = copy(dconf)] {
+					while (true) {
 						checkForPeriodicServices(dconf);
 						Thread::wait(1000);
-					]
+					}
 				}
 			);
 			while (true) {Thread::wait(0xFFFF);}
