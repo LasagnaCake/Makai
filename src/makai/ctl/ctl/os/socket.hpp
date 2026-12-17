@@ -97,7 +97,7 @@ struct Connection {
 		#ifdef CTL_ON_WINDOWS
 		closesocket(id);
 		#else
-		close(id);
+		::close(id);
 		#endif
 		id = NONE;
 	}
@@ -204,7 +204,7 @@ struct Server: Socket {
 
 	Nullable<Listener> accept() {
 		sockaddr clientAddr;
-		int clientLen;
+		socklen_t clientLen;
 		Handle client = ::accept(handle(), (ref<sockaddr>)&clientAddr, &clientLen);
 		if (client == CNet::Connection::NONE) return null;
 		return Listener(client);
