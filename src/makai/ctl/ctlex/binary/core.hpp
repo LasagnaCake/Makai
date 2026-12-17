@@ -260,8 +260,6 @@ namespace BinaryFormat {
 
 	template <class T>
 	constexpr Nullable<T> init(IReadable& source) {
-		// BUG: Header.start is somehow zero, despite file being correct
-		// Something's wrong (maybe me?)
 		source.go(1);
 		return Header<T>::fetch(source);
 	}
