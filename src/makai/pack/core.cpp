@@ -90,27 +90,6 @@ static Nullable<Bytes<>> flate(
 }
 
 template<typename T>
-static Nullable<Bytes<>> streamEncrypt(
-	ConstByteSpan<> const&	data,
-	String const&			password	= "",
-	Bytes<> const&			block		= {},
-	bool					pad			= false
-) {
-	return streamTransform<typename T::Encryption>(data, password, block, pad);
-}
-
-template<typename T>
-static Nullable<Bytes<>> streamDecrypt(
-	ConstByteSpan<> const&	data,
-	String const&			password	= "",
-	Bytes<> const&			block		= {},
-	bool					pad			= false
-) {
-	return streamTransform<typename T::Decryption>(data, password, block, pad);
-}
-
-
-template<typename T>
 static Nullable<Bytes<>> afEncrypt(
 	ConstByteSpan<> const&	data,
 	String const&			password	= "",
