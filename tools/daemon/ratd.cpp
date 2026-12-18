@@ -7,8 +7,6 @@ using namespace Makai;
 constexpr auto const VER = FLOW::Version{1};
 
 struct MashMain: AMain {
-	inline static List<Thread> constantThreads;
-
 	static FLOW::Value configBase() {
 		FLOW::Value cfg;
 		cfg["help"]	= false;
@@ -29,13 +27,6 @@ struct MashMain: AMain {
 		translationBase(cli.tl);
 		baseArgs = configBase();
 		showDialogOnError = false;
-	}
-
-	static Thread daemonize(Function<void()> const& fn) {
-		Thread daemon;
-		daemon.run(fn);
-		constantThreads.pushBack(daemon);
-		return daemon;
 	}
 
 	static void doRun(String const& path) {
@@ -166,17 +157,12 @@ struct MashMain: AMain {
 	void run(FLOW::Value const& args) override {
 		auto const step = args.fetch("step", "");
 		if (step == "init") {
-			auto dconf = args["ratd"].getArray().toList<String>(asMemberCall(FLOW::Value::asFLOWString));
-			daemonize(
-				[dconf = copy(dconf)] {
-					while (true) {
-						auto const past = OS::Time::now();
-						doServe(dconf);
-						if (delta < 1000) Thread::wait(1000 - delta);
-					}
-				}
-			);
-			while (true) {Thread::wait(0xFFFF);}
+			auto dconf = args.fetchArray("ratd", {}).toList<String>(asMemberCall(FLOW::Value::asFLOWString));
+			while (true) {
+				auto const past = OS::Time::now();
+				doServe(dconf);
+				if (delta < 1000) Thread::wait(1000 - delta);
+			}
 		} else if (step == "serve") {
 			auto service = args.fetchString("path");
 			doRun(service);
