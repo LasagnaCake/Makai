@@ -161,6 +161,7 @@ struct MashMain: AMain {
 			while (true) {
 				auto const past = OS::Time::now();
 				doServe(dconf);
+				auto const delta = OS::Time::now() - past;
 				if (delta < 1000) Thread::wait(1000 - delta);
 			}
 		} else if (step == "serve") {
