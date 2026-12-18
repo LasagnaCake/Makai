@@ -7,18 +7,18 @@ using namespace Makai;
 constexpr auto const VER = FLOW::Version{1};
 
 struct MashMain: AMain {
-	List<Thread> threads;
+	inline static List<Thread> constantThreads;
 
 	static FLOW::Value configBase() {
 		FLOW::Value cfg;
 		cfg["help"]	= false;
-		cfg["run"]	= false;
+		cfg["step"]	= "init";
 		return cfg;
 	}
 
 	static void translationBase(Makai::CLI::Parser::Translation& tl) {
 		tl["H"]	= "help";
-		tl["R"]	= "run";
+		tl["s"]	= "step";
 	}
 
 	void write(Makai::String const& str) const override {
@@ -31,7 +31,14 @@ struct MashMain: AMain {
 		showDialogOnError = false;
 	}
 
-	static void handlePath(String const& path) {
+	static Thread daemonize(Function<void()> const& fn) {
+		Thread daemon;
+		daemon.run(fn);
+		constantThreads.pushBack(daemon);
+		return daemon;
+	}
+
+	static void doRun(String const& path) {
 		auto const fileName = path + "/ratd.config.flow";
 		FLOW::Value runInfo;
 		if (OS::FS::exists(fileName) && !OS::FS::isDirectory(fileName)) try {
@@ -62,7 +69,7 @@ struct MashMain: AMain {
 						else if (wd.firstOf("sa") == 0)	at["weekday"] = 5;
 						else if (wd.firstOf("su") == 0)	at["weekday"] = 6;
 						else {
-							logLine<LogLevel::LL_ERROR>("Invalid weekday '" + at["weekday"].getString() + "'!");
+							logLine<LogLevel::LL_ERROR>(path + " -> Invalid weekday '" + at["weekday"].getString() + "'!");
 							continue;
 						}
 					}
@@ -81,7 +88,7 @@ struct MashMain: AMain {
 						else if (wd.firstOf("nov") == 0)	at["M"] = 10;
 						else if (wd.firstOf("dec") == 0)	at["M"] = 11;
 						else {
-							logLine<LogLevel::LL_ERROR>("Invalid month '" + at["M"].getString() + "'!");
+							logLine<LogLevel::LL_ERROR>(path + " -> Invalid month '" + at["M"].getString() + "'!");
 							continue;
 						}
 					}
@@ -109,78 +116,85 @@ struct MashMain: AMain {
 					} else if (special == "year") {
 						if (now.daysec() != 0 && now.yearday() != 0) continue;
 					} else if (!(special == "second" || special == "always" || special == "*")) {
-						logLine<LogLevel::LL_ERROR>("Parameter [at] has invalid setting '" + special + "'!");
+						logLine<LogLevel::LL_ERROR>(path + " -> Parameter [at] has invalid setting '" + special + "'!");
 						continue;
 					}
 				} else {
-					logLine<LogLevel::LL_ERROR>("Parameter [at] is invalid!");
+					logLine<LogLevel::LL_ERROR>(path + " -> Parameter [at] is invalid!");
 					continue;
 				}
 			} else if (!(now.hour() == 3 && now.minute() == 33 && now.second() == 33))
 				continue;
 			if (!entry.hasString("cmd"))
-				logLine<LogLevel::LL_ERROR>("Entry '" + name + "' is missing a command!");
+				logLine<LogLevel::LL_ERROR>(path + " -> Entry '" + name + "' is missing a command!");
 			auto const cmd = entry["cmd"].getString();
 			StringList args;
 			if (entry.hasArray("args"))
-				args = StringList::from("-R", "--").appendBack(
-					entry["args"].getArray().toList<String>(
-						[] (auto const& e) {
-							return e.isString() ? e.getString() : e.toString();
-						}
-					)
+				args = StringList::from("--step", "run", "--").appendBack(
+					entry["args"].getArray().toList<String>(asMemberCall(FLOW::Value::asFLOWString))
 				);
 			args.reverse();
 			args.appendBack(StringList::from(cmd, "--cmd"));
 			if (entry.hasString("dir"))
-				args.appendBack(StringList::from(entry.fetch<String>("dir", path), "--dir"));
+				args.appendBack(StringList::from(entry.fetchString("dir", path), "--dir"));
 			args.reverse();
 			try {
-				launchAsync(OS::FS::myPlace() + "/dam/ratd.dam", path, StringList::from().appendBack(args));
+				launchAsync(OS::FS::myPlace() + "/dam/ratd.dam", path, args);
 			} catch (...) {
-				logLine<LogLevel::LL_ERROR>("Entry '" + name + "' could not be invoked!");
+				logLine<LogLevel::LL_ERROR>(path + " -> Entry '" + name + "' could not be invoked!");
 				continue;
 			}
 		}
 	}
 
-	static void checkForPeriodicServices(StringList const& paths) {
-		for (auto const& path: paths)
-			daemonize([path = copy(path)] {handlePath(path);});
-	}
-
-	static void daemonize(Function<void()> const& fn) {
-		Thread back;
-		back.run(fn);
-		back.detach();
+	static void doServe(StringList services) {
+		List<AtomicCell<Thread>> tempStore;
+		auto const servc = Makai::OS::FS::myPlace() + "/config/ratd.flow";
+		if (Makai::OS::FS::exists(servc) && !Makai::OS::FS::isDirectory(servc)) {
+			auto const ifile = Makai::File::getFLOW(servc);
+			if (ifile.hasArray("services"))
+				services = ifile
+					.fetchArray("services")
+					.toList<String>(asMemberCall(FLOW::Value::asFLOWString))
+					.appendBack(services)
+				;
+		}
+		for (auto const& service: services)
+			OS::runAsync(OS::FS::myPlace() + "/dam/ratd.dam", OS::FS::myPlace(), StringList::from("--step", "serve", "--path", service));
 	}
 
 	void run(FLOW::Value const& args) override {
-		if (!args.fetch("run", false)) {
+		auto const step = args.fetch("step", "");
+		if (step == "init") {
 			auto dconf = args["ratd"].getArray().toList<String>(asMemberCall(FLOW::Value::asFLOWString));
-			auto const initConf = Makai::OS::FS::myPlace() + "/config/ratd.init";
-			if (Makai::OS::FS::exists(initConf) && !Makai::OS::FS::isDirectory(initConf))
-				dconf.appendBack(Makai::File::getCSV(initConf, '\n').eraseIf([] (auto const& e) {return e.isNullOrSpaces();}));
 			daemonize(
 				[dconf = copy(dconf)] {
 					while (true) {
-						checkForPeriodicServices(dconf);
-						Thread::wait(999);
+						auto const past = OS::Time::now();
+						doServe(dconf);
+						if (delta < 1000) Thread::wait(1000 - delta);
 					}
 				}
 			);
 			while (true) {Thread::wait(0xFFFF);}
-		} else {
-			launchAsync(
-				args.fetch<String>("cmd", ""),
-				path.fetch<String>("dir", OS::FS::yourPlace()),
-				args["--"]
-					.getArray()
-					.toList<String>([] (auto const& e) {
-						return e.isString() ? e.getString() : e.toString();
-					})
-			);
-		}
+		} else if (step == "serve") {
+			auto service = args.fetchString("path");
+			doRun(service);
+		} else if (step == "run") {
+			try {
+				launchAsync(
+					args.fetch<String>("cmd", ""),
+					path.fetch<String>("dir", OS::FS::yourPlace()),
+					args["--"]
+						.getArray()
+						.toList<String>([] (auto const& e) {
+							return e.isString() ? e.getString() : e.toString();
+						})
+				);
+			} catch (...) {
+				logLine<LogLevel::LL_ERROR>("Service '" + service + "' could not be invoked!");
+			}
+		} else logLine<LogLevel::LL_CATASTROPHIC>("Invalid step '" + step + "'!");
 	}
 };
 
