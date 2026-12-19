@@ -93,6 +93,8 @@ Makai::String Node::asString(Content const content) {
 		case Content::AV2_TANC_FILE_MODULE_DECL:		return "file_module";
 		case Content::AV2_TANC_PROMOTION:				return "promo";
 		case Content::AV2_TANC_STRING_INTERPOLATION:	return "str_interpol";
+		case Content::AV2_TANC_EXPAND_AFTER:			return "expand_after";
+		case Content::AV2_TANC_DEFER:					return "defer";
 	}
 	return "???";
 }

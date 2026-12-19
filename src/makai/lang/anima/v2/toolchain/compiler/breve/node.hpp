@@ -70,6 +70,7 @@ namespace Makai::Anima::V2::Toolchain::Compiler::Breve {
 			AV2_TANC_DEMOTION,
 			AV2_TANC_STRING_INTERPOLATION,
 			AV2_TANC_EXPAND_AFTER,
+			AV2_TANC_DEFER,
 		};
 
 		Content							content = Content::AV2_TANC_EMPTY;

@@ -1640,6 +1640,7 @@ ATransformer::Result Expression::transform(Context& context, Node::Instance cons
 		case Node::Content::AV2_TANC_FILE_MODULE_DECL:		return context.transform<FileModule>(node);
 		case Node::Content::AV2_TANC_EXIT:					return context.transform<Exit>(node);
 		case Node::Content::AV2_TANC_STRING_INTERPOLATION:	return context.transform<StringInterpolation>(node);
+		case Node::Content::AV2_TANC_DEFER:					return context.transform<Defer>(node);
 		default: context.error("Unsupported expression!", node);
 	}
 }
@@ -2556,6 +2557,11 @@ ATransformer::Result InlineIfElse::transform(Context& context, Node::Instance co
 	return iif;
 }
 
+ATransformer::Result Defer::transform(Context& context, Node::Instance const& node) {
+	contex.top()->deferred.pushBack(node->leftSide);
+	return {.scope = scope};
+}
+
 ATransformer::Result Branch::transform(Context& context, Node::Instance const& node) {
 	static usize id = 0;
 	if (node->base.text == "try") return context.transform<TryBlock>(node);
@@ -2672,8 +2678,11 @@ ATransformer::Result LoopBreak::transform(Context& context, Node::Instance const
 	if (context.loopStack.empty())
 		context.error("Not inside loop!", node);
 	auto const loop = context.loopStack.back();
-	auto const loopStart = context.top()->entryLabel();
-	auto const loopEnd = context.top()->exitLabel();
+	auto const loopStart = loop->entryLabel();
+	auto const loopEnd = loop->exitLabel();
+	auto deferred = loop->deferred;
+	while (deferred.size())
+		context.getExpression(deferred.popBack());
 	if (node->base.text == "break")
 		context.top()->impl->writeMainLine("jump", loopEnd);
 	else context.top()->impl->writeMainLine("jump", loopStart);

@@ -376,6 +376,12 @@ namespace Makai::Anima::V2::Toolchain::Compiler::Breve {
 		virtual ~ExpandAfterResolver() {}
 		Node::Instance resolve(Parser& parser, Node::Instance const& lhs, BaseContext::Axiom const& token) override;
 	};
+
+	struct DeferResolver: AResolver {
+		DeferResolver(): AResolver() {}
+		virtual ~DeferResolver() {}
+		Node::Instance resolve(Parser& parser, Node::Instance const& lhs, BaseContext::Axiom const& token) override;
+	};
 }
 
 #endif

@@ -199,6 +199,7 @@ Parser::Parser(BaseContext& context): context(context) {
 	add("prove", prefixes, new ProofResolver());
 	add("assert", prefixes, new AssertionResolver());
 	add("kind", prefixes, new KindResolver());
+	add("defer", prefixes, new DeferResolver());
 	add(LTS_TT_SHARP, prefixes, new PromotionResolver());
 	add(LTS_TT_DOLLAR, prefixes, new StringInterpolationResolver());
 	add(LTS_TT_TEMPLATE_BEGIN, prefixes, new ExpandAfterResolver());

@@ -1171,6 +1171,14 @@ Node::Instance KindResolver::resolve(Parser& parser, Node::Instance const& leftS
 	return result;
 }
 
+Node::Instance DeferResolver::resolve(Parser& parser, Node::Instance const& leftSide, BaseContext::Axiom const& token) {
+	Node::Instance result = Node::Instance::create();
+	result->base = token;
+	result->content = Node::Content::AV2_TANC_DEFER;
+	result->leftSide = parser.nextExpression();
+	return result;
+}
+
 Node::Instance MetaTransformationResolver::resolve(Parser& parser, Node::Instance const& leftSide, BaseContext::Axiom const& token) {
 	Node::Instance result = Node::Instance::create();
 	result->base = token;
