@@ -914,6 +914,11 @@ ATransformer::Result EnumDecl::transform(Context& context, Node::Instance const&
 ATransformer::Result Return::transform(Context& context, Node::Instance const& node) {
 	Expression expr;
 	auto const val = expr.transform(context, node->leftSide);
+	if (context.functionStack.size()) {
+		auto deferred = context.functionStack.back()->deferred;
+		while (deferred.size())
+			context.getExpression(deferred.popBack());
+	}
 	if (!val.source) {
 		context.top()->impl->writeMainLine("ret");
 		return {.mayBeEmpty = true};
@@ -924,7 +929,8 @@ ATransformer::Result Return::transform(Context& context, Node::Instance const& n
 	else if (val.isStackTop() && val.isCopied()) {
 		context.top()->impl->writeMainLine("copy", *val.source, "-> top");
 	}
-	if (node->base.text == "return") context.top()->impl->writeMainLine("ret");
+	if (node->base.text == "return")
+		context.top()->impl->writeMainLine("ret");
 	if (node->base.text == "error") {
 		if (!(val.type && val.type->basic == Core::BasicType::AV2_BT_STRING))
 			context.error("Expected string value here!", node->leftSide);
@@ -934,8 +940,20 @@ ATransformer::Result Return::transform(Context& context, Node::Instance const& n
 }
 
 ATransformer::Result Exit::transform(Context& context, Node::Instance const& node) {
-	if (node->base.text == "exit")		context.top()->impl->writeMainLine("ret");
-	else if (node->base.text == "halt")	context.top()->impl->writeMainLine("stop");
+	if (node->base.text == "exit") {
+		if (context.functionStack.size()) {
+			auto deferred = context.functionStack.back()->deferred;
+			while (deferred.size())
+				context.getExpression(deferred.popBack());
+		}
+		context.top()->impl->writeMainLine("ret");
+	}
+	else if (node->base.text == "halt")
+		context.top()->impl->writeMainLine("stop");
+	else if (
+		node->base.text == "break"
+	||	node->base.text == "continue"
+	) return context.transform<LoopBreak>(node);
 	else context.error("Invalid/Unsupported expression!");
 	return {.mayBeEmpty = node->base.text == "exit"};
 }
@@ -943,6 +961,7 @@ ATransformer::Result Exit::transform(Context& context, Node::Instance const& nod
 ATransformer::Result Block::transform(Context& context, Node::Instance const& node) {
 	ATransformer::Result result;
 	context.top()->impl->writeMainLine("begin");
+	context.top()->impl->writeMainLine("@label", context.top()->entryLabel(), ":");
 	for (auto const& child: node->children) {
 		result = context.getExpression(child);
 		if (result.scope && result.scope->variable) {
@@ -953,6 +972,14 @@ ATransformer::Result Block::transform(Context& context, Node::Instance const& no
 			result.scope->variable->initializer = null;
 		}
 		if (result.endOfBlock) break;
+	}
+	context.top()->impl->writeMainLine("@label", context.top()->exitLabel(), ":");
+	while (context.top()->deferred.size()) {
+		context.getExpression(context.top()->deferred.popBack());
+		if (context.functionStack.size())
+			context.functionStack.back()->deferred.popBack();
+		if (context.loopStack.size())
+			context.loopStack.back()->deferred.popBack();
 	}
 	context.top()->impl->writeMainLine("end");
 	return result;
@@ -1895,6 +1922,7 @@ ATransformer::Result FunctionDecl::transform(Context& context, Node::Instance co
 		context.functionStack.pushBack(current);
 		impl->impl->writePreLine("bind ref", argc, "[0 -> 0]");
 		impl->impl->writePreLine("clear", argc);
+		impl->impl->writePreLine("@label", current->entryLabel(), ":");
 		auto const def = context.getExpression(node->rightSide);
 		if (retType && def.type && retType != def.type)
 			context.error("Expression return type does not match function return type!", node);
@@ -1912,6 +1940,8 @@ ATransformer::Result FunctionDecl::transform(Context& context, Node::Instance co
 		current->hasImplementation = true;
 		if (ovImpl.empty())
 			current->scope = context.top().asWeak();
+		impl->impl->writeMainLine("@label", current->exitLabel(), ":");
+		impl->impl->writeMainLine("ret");
 		context.functionStack.popBack();
 	} else {
 		impl->impl->writePreLine("blit ref", argc, "[0 -> 0]");
@@ -2622,6 +2652,7 @@ ATransformer::Result Loop::transform(Context& context, Node::Instance const& nod
 	ATransformer::Result exprOut;
 	auto const varc = context.top()->varc;
 	auto const loopScope = context.declare(scope);
+	context.loopStack.pushBack(loopScope);
 	loopScope->varc += varc;
 	loopScope->implementContents = true;
 	if (node->base.text == "do")			exprOut = context.transform<DoLoop>(node);
@@ -2633,12 +2664,25 @@ ATransformer::Result Loop::transform(Context& context, Node::Instance const& nod
 	MAKAILIB_DEBUGLN_FULL(loopScope->serialize().toFLOWString("  "));
 	MAKAILIB_DEBUGLN_FULL(lpi->serialize().toFLOWString("  "));
 	context.top()->impl->writeMainLine(lpi->toString());
+	context.loopStack.popBack();
 	return exprOut;
 }
 
+ATransformer::Result LoopBreak::transform(Context& context, Node::Instance const& node) {
+	if (context.loopStack.empty())
+		context.error("Not inside loop!", node);
+	auto const loop = context.loopStack.back();
+	auto const loopStart = context.top()->entryLabel();
+	auto const loopEnd = context.top()->exitLabel();
+	if (node->base.text == "break")
+		context.top()->impl->writeMainLine("jump", loopEnd);
+	else context.top()->impl->writeMainLine("jump", loopStart);
+	return {.mayBeEmpty = node->base.text == "break"};
+}
+
 ATransformer::Result ForLoop::transform(Context& context, Node::Instance const& node) {
-	auto const loopStart = context.top()->name + "_start" + node->name();
-	auto const loopEnd = context.top()->name + "_end" + node->name();
+	auto const loopStart = context.top()->entryLabel();
+	auto const loopEnd = context.top()->exitLabel();
 	auto const loopScope = context.top();
 	loopScope->impl->writePreLine("decl 2");
 	Namespace::Instance varScope;
@@ -2677,7 +2721,6 @@ ATransformer::Result ForLoop::transform(Context& context, Node::Instance const& 
 		context.top()->impl->writeMainLine("pop");
 		loopScope->impl->writeMainLine("push ref", traversalVar);
 		loopScope->impl->writeMainLine("count");
-		loopScope->impl->writeMainLine("jump if zero", loopEnd);
 		loopScope->impl->writeMainLine("@target", loopStart, ":");
 		loopScope->impl->writeMainLine("push ref", traversalVar);
 		loopScope->impl->writeMainLine("op apop");
@@ -2694,8 +2737,8 @@ ATransformer::Result ForLoop::transform(Context& context, Node::Instance const& 
 }
 
 ATransformer::Result WhileLoop::transform(Context& context, Node::Instance const& node) {
-	auto const loopStart = context.top()->name + "_start" + node->name();
-	auto const loopEnd = context.top()->name + "_end" + node->name();
+	auto const loopStart = context.top()->entryLabel();
+	auto const loopEnd = context.top()->exitLabel();
 	auto const loopScope = context.top();
 	loopScope->impl->writePreLine("@target", loopStart, ":");
 	auto const condExpr = context.getExpression(node->leftSide);
@@ -2719,8 +2762,8 @@ ATransformer::Result RepeatLoop::transform(Context& context, Node::Instance cons
 		MAKAILIB_DEBUGLN_FULL("Iterand: ", node->middle->leftSide->base.text);
 		MAKAILIB_DEBUGLN_FULL("Iterand Type: ", node->middle->rightSide->base.text);
 	}
-	auto const loopStart = context.top()->name + "_start" + node->name();
-	auto const loopEnd = context.top()->name + "_end" + node->name();
+	auto const loopStart = context.top()->entryLabel();
+	auto const loopEnd = context.top()->exitLabel();
 	auto const loopScope = context.top();
 	auto const vsn = UTF8StringList::from("##ITERATE::" + node->name());
 	auto const varScope = context.declare(vsn);
@@ -2789,8 +2832,8 @@ ATransformer::Result RepeatLoop::transform(Context& context, Node::Instance cons
 }
 
 ATransformer::Result DoLoop::transform(Context& context, Node::Instance const& node) {
-	auto const loopStart = context.top()->name + "_start" + node->name();
-	auto const loopEnd = context.top()->name + "_end" + node->name();
+	auto const loopStart = context.top()->entryLabel();
+	auto const loopEnd = context.top()->exitLabel();
 	auto const loopScope = context.top();
 	loopScope->impl->writePreLine("@target", loopStart, ":");
 	auto const loopExpr = context.getExpression(node->rightSide);

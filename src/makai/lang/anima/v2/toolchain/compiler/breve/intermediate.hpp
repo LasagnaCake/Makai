@@ -20,6 +20,9 @@ namespace Makai::Anima::V2::Toolchain::Compiler::Breve {
 			return toString("_ID_u", base[3], "u", base[2], "u", base[1], "u", base[0], "_");
 		}
 
+		constexpr UTF8String entryLabel() const	{return name + "_start" + idName();	}
+		constexpr UTF8String exitLabel() const	{return name + "_end" + idName();	}
+
 		Labeled(UTF8String const& name): name(name) {}
 	};
 
@@ -190,6 +193,10 @@ namespace Makai::Anima::V2::Toolchain::Compiler::Breve {
 		UTF8String metaID() const;
 
 		String const dtx;
+
+		UTF8String entryLabel, exitLabel;
+
+		List<Node::Instance> deferred;
 	};
 
 	struct TypeDecl: Labeled, Positioned, Scoped, ISerializable, Reifiable {
@@ -587,6 +594,7 @@ namespace Makai::Anima::V2::Toolchain::Compiler::Breve {
 		void addPostLine(UTF8String const& what) override;
 
 		List<Namespace::Instance> scopeStack;
+		List<Namespace::Instance> loopStack;
 		List<Function::OverloadRef> functionStack;
 
 		Namespace::Instance resolve(UTF8StringList const& path) const;
