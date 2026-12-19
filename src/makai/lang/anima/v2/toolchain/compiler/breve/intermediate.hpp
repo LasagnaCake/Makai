@@ -554,6 +554,7 @@ namespace Makai::Anima::V2::Toolchain::Compiler::Breve {
 		Map<List<Namespace::TypeRef>, Namespace::TypeRef>	unions;
 		Map<Node::Instance, Template::Instance>				templates;
 		UTF8Dictionary<Namespace::Instance>					reifications;
+		UTF8Dictionary<Node::Instance>						expandAfter;
 
 		struct GlobalTrait {
 			Namespace::TraitRef baseTrait;

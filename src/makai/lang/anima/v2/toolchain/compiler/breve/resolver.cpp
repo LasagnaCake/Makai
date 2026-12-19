@@ -1061,13 +1061,30 @@ Node::Instance PromotionResolver::resolve(Parser& parser, Node::Instance const& 
 	Node::Instance result = Node::Instance::create();
 	result->base = token;
 	result->content = Node::Content::AV2_TANC_PROMOTION;
-	if (parser.context.peek().type == LTS_TT_QUESTION)
+	if (parser.context.peek().type == LTS_TT_QUESTION) {
 		result->base = parser.context.next().token();
+		return result;
+	}
 	if (parser.context.peek().type == LTS_TT_COLON) {
 		result->base = parser.context.next().token();
 		result->content = Node::Content::AV2_TANC_DEMOTION;
 	}
-	else result->leftSide = parser.nextExpression(precedence);
+	result->leftSide = parser.nextExpression(precedence);
+	return result;
+}
+
+Node::Instance ExpandAfterResolver::resolve(Parser& parser, Node::Instance const& leftSide, BaseContext::Axiom const& token) {
+	Node::Instance result = Node::Instance::create();
+	result->base = token;
+	result->content = Node::Content::AV2_TANC_EXPAND_AFTER;
+	usize stack = 1;
+	do {
+		if (parser.context.peek().type != LTS_TT_TEMPLATE_END)		--stack;
+		if (parser.context.peek().type != LTS_TT_TEMPLATE_BEGIN)	++stack;
+		if (!stack) break;
+		result->interject.pushBack(parser.context.next().token());
+	} while (true);
+	parser.context.next();
 	return result;
 }
 

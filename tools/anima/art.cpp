@@ -116,8 +116,9 @@ struct ARTE: Makai::Anima::V2::Runtime::Engine {
 
 	ARTE(
 		bool const allowDynlibs	= false,
+		bool const allowFFI		= false,
 		BuiltinAPI const bapi	= BuiltinAPI{false, false, false}
-	): Engine(Config{allowDynlibs}), bapi(bapi) {
+	): Engine(Config{allowDynlibs, allowFFI}), bapi(bapi) {
 	}
 
 	void onBreakpoint() override {
@@ -158,6 +159,7 @@ struct ARTEMain: Makai::AMain {
 		Makai::Data::Value cfg;
 		cfg["help"]				= false;
 		cfg["allow-dynlibs"]	= false;
+		cfg["allow-ffi"]		= false;
 		cfg["web-first"]		= false;
 		cfg["script"]			= false;
 		cfg["add-sources"]		= cfg.array();
@@ -172,6 +174,7 @@ struct ARTEMain: Makai::AMain {
 	static void translationBase(Makai::CLI::Parser::Translation& tl) {
 		tl["H"]		= "help";
 		tl["DL"]	= "allow-dynlibs";
+		tl["FFI"]	= "allow-ffi";
 		tl["W"]		= "web-first";
 		tl["S"]		= "script";
 		tl["i"]		= "add-sources";
@@ -202,13 +205,14 @@ struct ARTEMain: Makai::AMain {
 	void doHelp(Makai::Data::Value const& args) {
 		writeLine("Anima RunTime - V" + VER.serialize().get<Makai::String>());
 		writeLine("Usage:");
-		writeLine("\nart <program> [-BA:C] [-BA:T] [-BA:S] [-BA:N] [-DL] [-B] [-S] [-- <args> ...]");
+		writeLine("\nart <program> [-BA:C] [-BA:T] [-BA:S] [-BA:N] [-DL] [-B] [-S] [-- <args...>]");
 		writeLine("\nWhere:");
 		writeLine("[-BA:C]:         Enable builtin API console shim");
 		writeLine("[-BA:T]:         Enable builtin API time shim");
 		writeLine("[-BA:S]:         Enable builtin API shell shim");
 		writeLine("[-BA:N]:         Enable builtin API network shim");
 		writeLine("[-DL]:           Enable loading of shared libraries");
+		writeLine("[-FFI]:          Enable loading of C libraries (via FFI)");
 		writeLine("[-W]:            Attempt to search for .anp files before searching for .anpb ones");
 		writeLine("[-S]:            Load, compile and run ART language source file in one go (\"Build-and-Run\" mode)");
 		writeLine("[-!]:            Read file from standard input");
@@ -246,6 +250,7 @@ struct ARTEMain: Makai::AMain {
 		else {
 			ARTE engine{
 				args["allow-dynlibs"].getBoolean(),
+				args["allow-ffi"].getBoolean(),
 				{
 					args["bapi:console"].getBoolean(),
 					args["bapi:time"].getBoolean(),

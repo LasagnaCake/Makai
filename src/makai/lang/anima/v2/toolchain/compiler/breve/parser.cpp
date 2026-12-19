@@ -201,6 +201,7 @@ Parser::Parser(BaseContext& context): context(context) {
 	add("kind", prefixes, new KindResolver());
 	add(LTS_TT_SHARP, prefixes, new PromotionResolver());
 	add(LTS_TT_DOLLAR, prefixes, new StringInterpolationResolver());
+	add(LTS_TT_TEMPLATE_BEGIN, prefixes, new ExpandAfterResolver());
 	// Advanced infixes
 	MAKAILIB_DEBUGLN_FULL("Advanced infix parsers");
 	add("when", infixes, new InlineIfElseResolver());

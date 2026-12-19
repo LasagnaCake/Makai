@@ -3049,6 +3049,14 @@ ATransformer::Result Evaluation::transform(Context& context, Node::Instance cons
 	if (node->value.isString())
 		return context.getExpression(context.evaluate(node->value.getString()));
 	auto const lhs = context.getExpression(node);
+	if (lhs.type == context.metaInfoType()) {
+		if (lhs.direct.isUndefined())
+			context.error("Value is not meta!", node->leftSide);
+		String const id = lhs.direct.getString();
+		if (!context.expandAfter.contains(id))
+			context.error("Somehow, this expression could not be found!", node->leftSide);
+		return context.getExpression(context.expandAfter[id]);
+	}
 	if (lhs.isCompilable() && lhs.direct.isString())
 		return context.getExpression(context.evaluate(lhs.direct.getString()));
 	context.error("Invalid evaluation!", node->leftSide);

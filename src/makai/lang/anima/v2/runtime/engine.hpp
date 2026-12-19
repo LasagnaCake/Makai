@@ -7,6 +7,7 @@ namespace Makai::Anima::V2::Runtime {
 	struct Engine {
 		struct Config {
 			bool allowDynamicLibraries = false;
+			bool allowFFI = false;
 
 			static Config createDefault() {
 				return Config();

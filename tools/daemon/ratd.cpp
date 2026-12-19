@@ -151,7 +151,7 @@ struct MashMain: AMain {
 				;
 		}
 		for (auto const& service: services)
-			OS::runAsync(OS::FS::myPlace() + "/dam/ratd.dam", OS::FS::myPlace(), StringList::from("--step", "serve", "--path", service));
+			OS::runAsync(OS::FS::myPlace() + "/ratd.dam", OS::FS::myPlace(), StringList::from("--step", "serve", "--path", service));
 	}
 
 	void run(FLOW::Value const& args) override {

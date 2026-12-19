@@ -338,6 +338,7 @@ void Engine::v2Copy() {
 	to = from;
 }
 
+// TODO: Proper FFI
 Engine::ForeignCallResult Engine::callForeign(
 	Runtime::Instruction::Invocation const& invocation,
 	usize const lib,
@@ -368,20 +369,20 @@ Engine::ForeignCallResult Engine::callForeign(
 				switch (*argt->basic) {
 					case Runtime::BasicType::AV2_BT_BOOL:		callArgs.add(arg->to<bool>());					break;
 					case Runtime::BasicType::AV2_BT_INT8:		callArgs.add(arg->to<int8>());					break;
-					case Runtime::BasicType::AV2_BT_UINT8:		callArgs.add(arg->to<uint8>());				break;
-					case Runtime::BasicType::AV2_BT_INT16:		callArgs.add(arg->to<int16>());				break;
-					case Runtime::BasicType::AV2_BT_UINT16:	callArgs.add(arg->to<uint16>());				break;
-					case Runtime::BasicType::AV2_BT_INT32:		callArgs.add(arg->to<int32>());				break;
+					case Runtime::BasicType::AV2_BT_UINT8:		callArgs.add(arg->to<uint8>());					break;
+					case Runtime::BasicType::AV2_BT_INT16:		callArgs.add(arg->to<int16>());					break;
+					case Runtime::BasicType::AV2_BT_UINT16:	callArgs.add(arg->to<uint16>());					break;
+					case Runtime::BasicType::AV2_BT_INT32:		callArgs.add(arg->to<int32>());					break;
 					case Runtime::BasicType::AV2_BT_CHAR:
-					case Runtime::BasicType::AV2_BT_UINT32:	callArgs.add(arg->to<uint32>());				break;
-					case Runtime::BasicType::AV2_BT_INT64:		callArgs.add(arg->to<int64>());				break;
-					case Runtime::BasicType::AV2_BT_UINT64:	callArgs.add(arg->to<uint64>());				break;
-					case Runtime::BasicType::AV2_BT_REAL32:	callArgs.add(arg->to<float32>());				break;
-					case Runtime::BasicType::AV2_BT_REAL64:	callArgs.add(arg->to<float64>());				break;
+					case Runtime::BasicType::AV2_BT_UINT32:	callArgs.add(arg->to<uint32>());					break;
+					case Runtime::BasicType::AV2_BT_INT64:		callArgs.add(arg->to<int64>());					break;
+					case Runtime::BasicType::AV2_BT_UINT64:	callArgs.add(arg->to<uint64>());					break;
+					case Runtime::BasicType::AV2_BT_REAL32:	callArgs.add(arg->to<float32>());					break;
+					case Runtime::BasicType::AV2_BT_REAL64:	callArgs.add(arg->to<float64>());					break;
 					case Runtime::BasicType::AV2_BT_REAL128:	callArgs.add(arg->to<float128>());				break;
 					case Runtime::BasicType::AV2_BT_VECTOR:	callArgs.add((ref<Makai::Vector4>)arg->data());		break;
 					case Runtime::BasicType::AV2_BT_MATRIX:	callArgs.add((ref<Makai::Matrix4x4>)arg->data());	break;
-					case Runtime::BasicType::AV2_BT_ANY:		callArgs.add(arg->data());							break;
+					case Runtime::BasicType::AV2_BT_ANY:		callArgs.add(arg->data());						break;
 					case Runtime::BasicType::AV2_BT_STRING: {
 						tempStore.pushBack(Cell<String>::create(arg->to<String>()));
 						callArgs.add(tempStore.back()->cstr());
@@ -430,6 +431,8 @@ void Engine::v2Call() {
 	}
 	MAKAILIB_DEBUGLN_FULL("Handling call...");
 	if (invocation.ffi) {
+		if (!config.allowFFI)
+			return crash(invalidFunctionError("FFI functions are disallowed!"));
 		advance(true);
 		auto const lib = Makai::Cast::bit<uint64>(current);
 		advance(true);
@@ -465,6 +468,8 @@ void Engine::v2Call() {
 			}
 		);
 	} else if (invocation.external) {
+		if (!config.allowFFI)
+			return crash(invalidFunctionError("FFI functions are disallowed!"));
 		decltype(env->globalValueStack) args;
 		if (auto argc = context().argumentCountOf(loc)) {
 			StackStateScopePrinter s3p{env};
@@ -491,11 +496,11 @@ void Engine::v2Call() {
 					Makai::String err = "EXTERNAL FUNCTION: ";
 					switch (e) {
 						using enum Runtime::Context::Error;
-						case AV2_CCE_MISSING_METHOD:		err += "Function does not exist";								break;
-						case AV2_CCE_MISSING_INVOKER:		err += "Invoker for function is mysteriously gone";				break;
-						case AV2_CCE_MISSING_ARGS:			err += "Not enough args for function";							break;
+						case AV2_CCE_MISSING_METHOD:		err += "Function does not exist";							break;
+						case AV2_CCE_MISSING_INVOKER:		err += "Invoker for function is mysteriously gone";			break;
+						case AV2_CCE_MISSING_ARGS:			err += "Not enough args for function";						break;
 						case AV2_CCE_MISSING_ART_TYPE:		err += "Return type does not exist in the current ART env";	break;
-						case AV2_CCE_HOW_DID_YOU_GET_HERE:	err += "Somehow, execution reached an unreachable point";		break;
+						case AV2_CCE_HOW_DID_YOU_GET_HERE:	err += "Somehow, execution reached an unreachable point";	break;
 					}
 					crash(invalidFunctionError(err));
 				}
