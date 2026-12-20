@@ -1,7 +1,5 @@
 using import core.types
 
-using import core.meta.spoof
-
 with module Is.Iter
 
 kind Forward[T] => prove with (t: T) {
