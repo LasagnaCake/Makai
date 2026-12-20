@@ -37,7 +37,7 @@ Node::Instance DirectResolver::resolve(Parser& parser, Node::Instance const& lef
 	result->base = token;
 	result->value = token.value;
 	if (token.text == "_")
-		token.value = (token.text = "::<hideme>" + token.text + result->name()).toString();
+		token.value = (token.text = "::<ignored>" + token.text + result->name()).toString();
 	result->content = isIdentifier ? Node::Content::AV2_TANC_NAME : Node::Content::AV2_TANC_VALUE;
 	MAKAILIB_DEBUGLN_FULL("Direct:DONE!");
 	return result;
