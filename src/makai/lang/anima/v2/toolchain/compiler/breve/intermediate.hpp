@@ -194,8 +194,6 @@ namespace Makai::Anima::V2::Toolchain::Compiler::Breve {
 
 		String const dtx;
 
-		UTF8String entryLabel, exitLabel;
-
 		List<Node::Instance> deferred;
 	};
 

@@ -915,7 +915,7 @@ ATransformer::Result Return::transform(Context& context, Node::Instance const& n
 	Expression expr;
 	auto const val = expr.transform(context, node->leftSide);
 	if (context.functionStack.size()) {
-		auto deferred = context.functionStack.back()->deferred;
+		auto deferred = context.functionStack.back()->scope->deferred;
 		while (deferred.size())
 			context.getExpression(deferred.popBack());
 	}
@@ -942,7 +942,7 @@ ATransformer::Result Return::transform(Context& context, Node::Instance const& n
 ATransformer::Result Exit::transform(Context& context, Node::Instance const& node) {
 	if (node->base.text == "exit") {
 		if (context.functionStack.size()) {
-			auto deferred = context.functionStack.back()->deferred;
+			auto deferred = context.functionStack.back()->scope->deferred;
 			while (deferred.size())
 				context.getExpression(deferred.popBack());
 		}
@@ -977,7 +977,7 @@ ATransformer::Result Block::transform(Context& context, Node::Instance const& no
 	while (context.top()->deferred.size()) {
 		context.getExpression(context.top()->deferred.popBack());
 		if (context.functionStack.size())
-			context.functionStack.back()->deferred.popBack();
+			context.functionStack.back()->scope->deferred.popBack();
 		if (context.loopStack.size())
 			context.loopStack.back()->deferred.popBack();
 	}
@@ -1898,6 +1898,7 @@ ATransformer::Result FunctionDecl::transform(Context& context, Node::Instance co
 		fn->current.pushBack(current);
 		current->arguments = prev->arguments;
 		overload->varc = current->arguments.size();
+		current->scope = overload;
 		auto const ox = context.getExpression(opt);
 		current->arguments.pushBack(ox.scope->variable);
 		auto const [fx, isExact] = fn->overloadFromVariables(current->arguments);
@@ -1923,7 +1924,7 @@ ATransformer::Result FunctionDecl::transform(Context& context, Node::Instance co
 		context.functionStack.pushBack(current);
 		impl->impl->writePreLine("bind ref", argc, "[0 -> 0]");
 		impl->impl->writePreLine("clear", argc);
-		impl->impl->writePreLine("@label", current->entryLabel(), ":");
+		impl->impl->writePreLine("@label", current->scope->entryLabel(), ":");
 		auto const def = context.getExpression(node->rightSide);
 		if (retType && def.type && retType != def.type)
 			context.error("Expression return type does not match function return type!", node);
@@ -1941,7 +1942,7 @@ ATransformer::Result FunctionDecl::transform(Context& context, Node::Instance co
 		current->hasImplementation = true;
 		if (ovImpl.empty())
 			current->scope = context.top().asWeak();
-		impl->impl->writeMainLine("@label", current->exitLabel(), ":");
+		impl->impl->writeMainLine("@label", current->scope->exitLabel(), ":");
 		impl->impl->writeMainLine("ret");
 		context.functionStack.popBack();
 	} else {
@@ -2558,8 +2559,12 @@ ATransformer::Result InlineIfElse::transform(Context& context, Node::Instance co
 }
 
 ATransformer::Result Defer::transform(Context& context, Node::Instance const& node) {
-	contex.top()->deferred.pushBack(node->leftSide);
-	return {.scope = scope};
+	context.top()->deferred.pushBack(node->leftSide);
+	if (context.loopStack.size() && context.top() != context.loopStack.back())
+		context.loopStack.back()->deferred.pushBack(node->leftSide);
+	if (context.functionStack.size() && context.top() != context.functionStack.back()->scope)
+		context.functionStack.back()->scope->deferred.pushBack(node->leftSide);
+	return {.scope = context.top()};
 }
 
 ATransformer::Result Branch::transform(Context& context, Node::Instance const& node) {
@@ -2570,7 +2575,7 @@ ATransformer::Result Branch::transform(Context& context, Node::Instance const& n
 	MAKAILIB_DEBUGLN_FULL("If-Condition: ", cond.type ? cond.type->name : "ERR", "(must be ", invert ? "TRUE" : "FALSE", ")");
 	auto const varc = context.top()->varc;
 	auto const ifScope = context.declare(UTF8StringList::from("<if>" + node->name() + "_" + Makai::toString(id++)));
-	bool mayBeEmpty = true;
+	bool mayBeEmpty = false;
 	ifScope->varc += varc;
 	ifScope->implementContents = true;
 	if (cond.isCompilable()) {
@@ -3105,9 +3110,9 @@ ATransformer::Result Evaluation::transform(Context& context, Node::Instance cons
 		if (lhs.direct.isUndefined())
 			context.error("Value is not meta!", node->leftSide);
 		String const id = lhs.direct.getString();
-		if (!context.expandAfter.contains(id))
+		if (!context.symbols.expandAfter.contains(id))
 			context.error("Somehow, this expression could not be found!", node->leftSide);
-		return context.getExpression(context.expandAfter[id]);
+		return context.getExpression(context.symbols.expandAfter[id]);
 	}
 	if (lhs.isCompilable() && lhs.direct.isString())
 		return context.getExpression(context.evaluate(lhs.direct.getString()));
