@@ -13,5 +13,5 @@ kind Callable[T, Args...] => prove with (t: T, args: Args) {
 kind Function[T, Return, Args...] => prove with (t: T, args: (Args...)) {
 	if Same[Return, void]
 		assert Callable[T, Args...]
-	else (t(args...)) as Return
+	else t(args...) as Return
 }
