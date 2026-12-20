@@ -32,12 +32,13 @@ Node::Instance EnumResolver::resolve(Parser& parser, Node::Instance const& leftS
 Node::Instance DirectResolver::resolve(Parser& parser, Node::Instance const& leftSide, BaseContext::Axiom const& token) {
 	MAKAILIB_DEBUGLN_FULL("Resolving direct expression...");
 	MAKAILIB_DEBUGLN_FULL("######## Value: ", token.value ? token.value.toString() : token.text.toString());
+	auto tok = token;
 	auto isIdentifier = parser.context.type() == LTS_TT_IDENTIFIER;
 	Node::Instance result = Node::Instance::create();
-	result->base = token;
-	result->value = token.value;
 	if (token.text == "_")
-		token.value = (token.text = "::<ignored>" + token.text + result->name()).toString();
+		tok.value = (tok = "::<ignored>" + tok.text + result->name()).toString();
+	result->base = tok;
+	result->value = tok.value;
 	result->content = isIdentifier ? Node::Content::AV2_TANC_NAME : Node::Content::AV2_TANC_VALUE;
 	MAKAILIB_DEBUGLN_FULL("Direct:DONE!");
 	return result;
