@@ -12,7 +12,7 @@ namespace Makai::Anima::V2::Toolchain::Compiler::Breve {
 
 		using ID::Identifiable<Node const, ID::VLUID>::id;
 
-		enum class Content {
+		enum class Content: usize {
 			AV2_TANC_EMPTY,
 			AV2_TANC_VALUE,
 			AV2_TANC_NAME,
