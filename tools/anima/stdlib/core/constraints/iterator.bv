@@ -2,20 +2,22 @@ using import core.types
 
 using import core.meta.spoof
 
-with module Is
+with module Is.Iter
 
 kind Forward[T] => prove with (t: T) {
 	try elem := t.next {}
 }
 
 kind Reverse[T] => prove with (t: T) {
-	try elem := t.previous {}
+	try elem := t.prev {}
+}
+
+kind Callback[T] => prove with (t: T) {
+	try elem := t() {}
 }
 
 kind Bidirectional[T] => Forward[T] and Reverse[T]
 
-kind Iterator[T] => Forward[T] or Reverse[T] or prove with (t: T) {
-	try elem := t() {}
-}
+kind Iterator[T] => Forward[T] or Reverse[T] or Callback[T]
 
 kind Iteratable[T] => prove with (t: T) {t.iterator} or prove with (t: T) {for elem => t {}}

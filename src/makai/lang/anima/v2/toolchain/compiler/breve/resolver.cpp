@@ -1077,11 +1077,37 @@ Node::Instance ExpandAfterResolver::resolve(Parser& parser, Node::Instance const
 	Node::Instance result = Node::Instance::create();
 	result->base = token;
 	result->content = Node::Content::AV2_TANC_EXPAND_AFTER;
+	usize id = 0;
 	usize stack = 1;
+	UTF8Dictionary<UTF8String> uids;
+	static ID::VLUID curID = curID.create(0);
 	do {
 		if (parser.context.peek().type != LTS_TT_TEMPLATE_END)		--stack;
 		if (parser.context.peek().type != LTS_TT_TEMPLATE_BEGIN)	++stack;
 		if (!stack) break;
+		if (parser.context.peek().type == LTS_TT_SHARP) {
+			if (parser.context.peek(1).type == LTS_TT_GREATER_THAN) {
+				parser.context.next().next().next();
+				auto const tok = parser.context.token();
+				if (tok.type == LTS_TT_LESS_THAN) {
+					auto const thisUID = toString("_!:?", ++id);
+					uids[thisUID] = Makai::toString("::<expand-after>", result->name() , "_u", curID[3], "_u", curID[2], "_u", curID[1], "_u", curID[0]);
+					++curID;
+				} else if (!uids.contains(tok.text)) {
+					uids[tok.text] = Makai::toString("::<expand-after>", result->name() , "_u", curID[3], "_u", curID[2], "_u", curID[1], "_u", curID[0]);
+					++curID;
+				}
+				result->interject.pushBack({
+					LTS_TT_IDENTIFIER,
+					uids[tok.text].toString(),
+					uids[tok.text],
+					tok.at
+				});
+				if (tok.type != LTS_TT_LESS_THAN)
+				parser.context.getNext(LTS_TT_LESS_THAN);
+				continue;
+			}
+		}
 		result->interject.pushBack(parser.context.next().token());
 	} while (true);
 	parser.context.next();

@@ -92,6 +92,7 @@ namespace Makai::Anima::V2::Toolchain::Compiler::Breve::Transformer {
 			void hydrateType(Namespace::TypeRef const& type);
 
 			Node::Instance evaluate(UTF8String const& eval);
+			Node::Instance evaluate(List<BaseContext::Axiom> const& eval);
 
 			Result getExpression(Node::Instance const& node);
 			Result getType(Node::Instance const& node);
@@ -447,6 +448,10 @@ namespace Makai::Anima::V2::Toolchain::Compiler::Breve::Transformer {
 	};
 
 	struct Defer: ATransformer {
+		Result transform(Context& context, Node::Instance const& node) override;
+	};
+
+	struct ExpandAfter: ATransformer {
 		Result transform(Context& context, Node::Instance const& node) override;
 	};
 }

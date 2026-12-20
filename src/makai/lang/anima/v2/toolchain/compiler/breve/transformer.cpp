@@ -3112,7 +3112,7 @@ ATransformer::Result Evaluation::transform(Context& context, Node::Instance cons
 		String const id = lhs.direct.getString();
 		if (!context.symbols.expandAfter.contains(id))
 			context.error("Somehow, this expression could not be found!", node->leftSide);
-		return context.getExpression(context.symbols.expandAfter[id]);
+		return context.getExpression(context.evaluate(context.symbols.expandAfter[id]->interject));
 	}
 	if (lhs.isCompilable() && lhs.direct.isString())
 		return context.getExpression(context.evaluate(lhs.direct.getString()));
@@ -3177,6 +3177,8 @@ ATransformer::Result Demotion::transform(Context& context, Node::Instance const&
 	auto const expr = context.getExpression(node->leftSide);
 	if (expr.direct.isUndefined())
 		context.error("Value is not meta!", node->leftSide);
+	if (expr.type == context.basicType("string"))
+		return context.getExpression(context.evaluate(expr.direct.getString()));
 	if (expr.type != context.metaInfoType())
 		context.error("Value is not meta!", node->leftSide);
 	String const id = expr.direct.getString();
@@ -3185,6 +3187,11 @@ ATransformer::Result Demotion::transform(Context& context, Node::Instance const&
 		if (!context.symbols.types.contains(mac.back()))
 			context.error("This type does not exist!", node->leftSide);
 		return {.scope = context.symbols.all[mac.back()], .type = context.symbols.types[mac.back()]};
+	}
+	if (mac.front() == "ast/node") {
+		if (!context.symbols.expandAfter.contains(mac.back()))
+			context.error("Missing AST node!", node->leftSide);
+		return context.getExpression(context.evaluate(context.symbols.expandAfter[id]->interject));
 	}
 	if (!context.symbols.all.contains(mac.back()))
 		context.error("This symbol does not exist!", node->leftSide);
@@ -3561,6 +3568,11 @@ ATransformer::Result TemplateReification::transform(Context& context, Node::Inst
 
 ATransformer::Result TypeReification::transform(Context& context, Node::Instance const& node) {
 	return context.getType(node->leftSide);
+}
+
+ATransformer::Result ExpandAfter::transform(Context& context, Node::Instance const& node) {
+	context.symbols.expandAfter["ast/node@" + node->name()] = node;
+	return {.type = context.metaInfoType(), .direct = ("ast/node@" + node->name()).toString()};
 }
 
 ATransformer::Result FileModule::transform(Context& context, Node::Instance const& node) {
@@ -3952,16 +3964,21 @@ ATransformer::Context::Context(): Intermediate() {
 	root->subspaces["0__@Tx4_REIFICATIONS"]	= Namespace::Instance::create("0__@Tx4_REIFICATIONS");
 }
 
-Node::Instance ATransformer::Context::evaluate(Makai::UTF8String const& eval) {
+Node::Instance ATransformer::Context::evaluate(Makai::List<BaseContext::Axiom> const& eval) {
 	BaseContext ctx;
-	ctx.append(
+	ctx.append(eval);
+	auto const parse = Parser(ctx).parse();
+	return parse;
+}
+
+
+Node::Instance ATransformer::Context::evaluate(Makai::UTF8String const& eval) {
+	return evaluate(
 		Lexer::CStyle::tokenize(eval)
 			.value()
 			.orElse({})
 			.toList<BaseContext::Axiom>()
 	);
-	auto const parse = Parser(ctx).parse();
-	return parse;
 }
 
 using Rtd = Makai::Result<Namespace::Instance, Makai::String>;
