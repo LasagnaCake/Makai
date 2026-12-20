@@ -6,12 +6,12 @@ using import core.constraints.same
 
 with module Is
 
-kind Callable[T, Args...] => prove {
-	Meta.spoof[T]!(Meta.spoof[Args]!...)
+kind Callable[T, Args...] => prove with (t: T) {
+	t(Meta.spoof[Args]!...)
 }
 
-kind Function[T, Return, Args...] => prove {
+kind Function[T, Return, Args...] => prove with (t: T) {
 	if Same[Return, void]
 		assert Callable[T, Args...]
-	else (Meta.spoof[T]!(Meta.spoof[Args]!...)) as Return
+	else (t(Meta.spoof[Args]!...)) as Return
 }
