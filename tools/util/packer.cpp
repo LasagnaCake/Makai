@@ -107,10 +107,10 @@ namespace Command {
 		else if (encName == "gcm-aes256")	mode.enc == Makai::Pack::Encryption::PE_GCM_AES256;
 		else throw Makai::Error::InvalidValue("Invalid encryption scheme [" + encName + "]!");
 		auto const compName = cfg.fetchString("compress", "zip");
-		if (compName == "none")		mode.comp == Makai::Pack::Encryption::PC_NONE;
-		else if (compName == "zip")	mode.comp == Makai::Pack::Encryption::PC_ZIP;
+		if (compName == "none")		mode.comp == Makai::Pack::Compression::PC_NONE;
+		else if (compName == "zip")	mode.comp == Makai::Pack::Compression::PC_ZIP;
 		else throw Makai::Error::InvalidValue("Invalid compression scheme [" + compName + "]!");
-		mode.level = Math::clamp<usize>(cfg.fetchUnsigned("level", 9), 0, 9);
+		mode.level = Makai::Math::clamp<usize>(cfg.fetchUnsigned("level", 9), 0, 9);
 		Makai::Pack::Archive pa;
 		pa.open(
 			getKey(cfg),
