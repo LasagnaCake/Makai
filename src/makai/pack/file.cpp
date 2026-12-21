@@ -28,11 +28,12 @@ Bytes<> Block::createFor(Encryption const mode) {
 	return Bytes<>();
 }
 
-Nullable<Archive::LoadError> Archive::open(String const& passkey, Source&& inx, Destination&& outx, Nullable<PackInfo> const& info) {
+Nullable<Archive::LoadError> Archive::open(String const& passkey, Source&& inx, Destination&& outx, Nullable<PackInfo> const& info, PackedEntry::Mode mode) {
 	if (isOpen) return LoadError::PLE_ALREADY_OPEN;
 	inBuf.clear();
 	outBuf.clear();
 	key = passkey;
+	baseMode = mode;
 	if (inx)	in = inx.transfer();
 	if (outx)	out = outx.transfer();
 	if (in) {
@@ -93,8 +94,8 @@ Nullable<Archive::LoadError> Archive::open(String const& passkey, Source&& inx) 
 	return open(passkey, move(inx), {}, null);
 }
 
-Nullable<Archive::LoadError> Archive::open(String const& passkey, Destination&& outx, PackInfo const& info) {
-	return open(passkey, {}, move(outx), info);
+Nullable<Archive::LoadError> Archive::open(String const& passkey, Destination&& outx, PackInfo const& info, PackedEntry::Mode mode) {
+	return open(passkey, {}, move(outx), info, mode);
 }
 
 Nullable<Bytes<>> File::unpackFrom(BF::IReadable& reader, String const& key) const {
@@ -162,6 +163,10 @@ Nullable<Archive::AddError> Archive::tryAdd(UTF8String path, Archive::FileEntry 
 	return null;
 }
 
+Nullable<Archive::AddError> Archive::tryAdd(UTF8String path, Bytes<> const& data, Nullable<PackedEntry::Mode> const& mode) {
+	return tryAdd(path, {data, mode.orElse(baseMode)});
+}
+
 Archive& Archive::remove(UTF8String path) {
 	if (!isOpen) return *this;
 	path = normalized(path);
@@ -195,6 +200,7 @@ Archive& Archive::close() {
 		builder
 			.begin()
 			.run([&] (BF::Encoder<PackInfo>& builder) {
+				dd.mode = baseMode;
 				builder.file = pack;
 				Directory dd;
 				dd.hash = 0;

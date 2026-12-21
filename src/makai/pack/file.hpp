@@ -111,18 +111,19 @@ namespace Makai::Pack {
 
 		Archive();
 
-		Archive(String const& passkey, Source&& in, Destination&& out, Nullable<PackInfo> const& info = null);
+		Archive(String const& passkey, Source&& in, Destination&& out, Nullable<PackInfo> const& info = null, PackedEntry::Mode mode = {});
 		Archive(String const& passkey, Source&& in);
-		Archive(String const& passkey, Destination&& out, PackInfo const& info = {});
+		Archive(String const& passkey, Destination&& out, PackInfo const& info = {}, PackedEntry::Mode mode = {});
 
 		~Archive();
 
-		Nullable<LoadError> open(String const& passkey, Source&& in, Destination&& out, Nullable<PackInfo> const& info = null);
+		Nullable<LoadError> open(String const& passkey, Source&& in, Destination&& out, Nullable<PackInfo> const& info = null, PackedEntry::Mode mode = {});
 		Nullable<LoadError> open(String const& passkey, Source&& in);
-		Nullable<LoadError> open(String const& passkey, Destination&& out, PackInfo const& info = {});
+		Nullable<LoadError> open(String const& passkey, Destination&& out, PackInfo const& info = {}, PackedEntry::Mode mode = {});
 
 		Result<FileEntry, GetError> tryGet(UTF8String path);
 		Nullable<AddError> tryAdd(UTF8String path, FileEntry const& file);
+		Nullable<AddError> tryAdd(UTF8String path, Bytes<> const& data, Nullable<PackedEntry::Mode> const& mode = null);
 
 		Archive&	remove(UTF8String path);
 		bool		contains(UTF8String path) const;
@@ -150,6 +151,7 @@ namespace Makai::Pack {
 		Destination					out;
 		UTF8Dictionary<File>		inBuf;
 		UTF8Dictionary<FileEntry>	outBuf;
+		PackedEntry::Mode			baseMode;
 	};
 }
 

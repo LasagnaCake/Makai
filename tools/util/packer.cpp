@@ -11,6 +11,9 @@ static Makai::Data::Value configBase() {
 	cfg["pass"]		= "";
 	cfg["type"]		= "";
 	cfg["format"]	= "base64";
+	cfg["encrypt"]	= "gcm-aes256";
+	cfg["compress"]	= "zip";
+	cfg["level"]	= 9;
 	cfg["gen"]		= 4;
 	return cfg;
 }
@@ -23,6 +26,9 @@ static void translationBase(Makai::CLI::Parser::Translation& tl) {
 	tl["r"]	= "root";
 	tl["f"]	= "format";
 	tl["g"]	= "gen";
+	tl["e"]	= "encrypt";
+	tl["c"]	= "compress";
+	tl["l"]	= "level";
 }
 
 CTL::String escape(char const c) {
@@ -54,13 +60,19 @@ namespace Command {
 		DEBUGLN("salt [--pass <nonce>] [--gen <iterations>]");
 	}
 
-	static void packFolder(Makai::Pack::Archive& pa, Makai::String const& folder, Makai::String const& source, Makai::String const& root) {
+	static void packFolder(
+		Makai::Pack::Archive& pa,
+		Makai::String const& folder,
+		Makai::String const& source,
+		Makai::String const& root,
+		Makai::Pack::PackedEntry::Mode const& mode
+	) {
 		auto const files = Makai::OS::FS::walkFiles(folder);
 		for (auto const& f: files) {
 			auto const basepath = f.sliced(source.size()+1);
 			auto const destPath = root.size() ? Makai::OS::FS::concatenate(root, basepath) : basepath;
 			DEBUGLN("- ", f, " -> ", destPath);
-			if (auto const e = pa.tryAdd(destPath, {.data = Makai::File::loadBinary(f)})) {
+			if (auto const e = pa.tryAdd(destPath, Makai::File::loadBinary(f), mode)) {
 				switch (e.value()) {
 					case Makai::Pack::Archive::AddError::PAE_NOT_OPEN:			throw Makai::Error::FailedAction("Uh Oh 1 (this shouldn't have happened...)");
 					case Makai::Pack::Archive::AddError::PAE_READ_ONLY:			throw Makai::Error::FailedAction("Uh Oh 2 (this shouldn't have happened...)");
@@ -89,13 +101,25 @@ namespace Command {
 		);
 		auto const source = cfg["__args"][1].getString();
 		auto const packRoot = packName.replaced('\\', '/').splitAtLast('/').back();
+		Makai::Pack::PackedEntry::Mode mode;
+		auto const encName = cfg.fetchString("encrypt", "gcm-aes256");
+		if (encName == "none")				mode.enc == Makai::Pack::Encryption::PE_NONE;
+		else if (encName == "gcm-aes256")	mode.enc == Makai::Pack::Encryption::PE_GCM_AES256;
+		else throw Makai::Error::InvalidValue("Invalid encryption scheme [" + encName + "]!");
+		auto const compName = cfg.fetchString("compress", "zip");
+		if (compName == "none")		mode.comp == Makai::Pack::Encryption::PC_NONE;
+		else if (compName == "zip")	mode.comp == Makai::Pack::Encryption::PC_ZIP;
+		else throw Makai::Error::InvalidValue("Invalid compression scheme [" + compName + "]!");
+		mode.level = Math::clamp<usize>(cfg.fetchUnsigned("level", 9), 0, 9);
 		Makai::Pack::Archive pa;
 		pa.open(
 			getKey(cfg),
-			Makai::Pack::Archive::Destination::create<Makai::OutputByteFileStream>(packName)
+			Makai::Pack::Archive::Destination::create<Makai::OutputByteFileStream>(packName),
+			{},
+			mode
 		);
 		DEBUGLN("Folder: ", source);
-		packFolder(pa, source, source, cfg["root"].getString());
+		packFolder(pa, source, source, cfg["root"].getString(), mode);
 		pa.close();
 		DEBUGLN("Done!");
 	}
