@@ -36,7 +36,7 @@ Node::Instance DirectResolver::resolve(Parser& parser, Node::Instance const& lef
 	auto isIdentifier = parser.context.type() == LTS_TT_IDENTIFIER;
 	Node::Instance result = Node::Instance::create();
 	if (token.text == "_")
-		tok.value = (tok = "::<ignored>" + tok.text + result->name()).toString();
+		tok.value = (tok.text = "::<ignored>" + tok.text + result->name()).toString();
 	result->base = tok;
 	result->value = tok.value;
 	result->content = isIdentifier ? Node::Content::AV2_TANC_NAME : Node::Content::AV2_TANC_VALUE;
