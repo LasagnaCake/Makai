@@ -119,13 +119,19 @@ namespace Impl {
 			return res;
 		}
 
+		template<Type::ASCII T>
+		constexpr ssize ctob(T const c) {
+			if (c < '0') return 0;
+			return toBase(c);
+		}
+
 		/// @brief Returns the base of the character at the given pointer, then increments said pointer.
 		/// @tparam T Character type.
 		/// @param c Pointer to character to check.
 		/// @param base Base override. Will be returned instead if it is not zero.
 		/// @return Base of the character identifier. If no match is found, returns 10.
 		template<Type::ASCII T>
-		constexpr ssize getBaseAndConsume(ref<T const>& c, usize const base) {
+		constexpr ssize getBaseAndConsume(ref<T const>& c, usize const base, ref<T const>& end) {
 			if (c[0] == '0') {
 				++c;
 				switch (c[0]) {
@@ -138,6 +144,7 @@ namespace Impl {
 					case 'o':	++c; return base ? base : 8;
 					case 'w':	++c; return base ? base : 6;
 					case 'z':	++c; return base ? base : 36;
+					case 'n':	++c; return base ? base : ((c < end) ? ctob(*(c++)) : 0);
 					default: break;
 				}
 			}
@@ -216,7 +223,7 @@ constexpr bool atoi(ref<T const> const str, usize size, I& out, usize base = 0) 
 	if (ssize(size) < s-str) return false;
 	// Try and get base of number
 	base = Impl::A2I::getBaseAndConsume(s, base);
-	if (ssize(size) < s-str) return false;
+	if (ssize(size) < s-str || !base) return false;
 	// Remove difference from size
 	size -= s-str;
 	// Check if number is in its intended base
