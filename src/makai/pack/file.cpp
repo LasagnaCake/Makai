@@ -200,9 +200,9 @@ Archive& Archive::close() {
 		builder
 			.begin()
 			.run([&] (BF::Encoder<PackInfo>& builder) {
-				dd.mode = baseMode;
 				builder.file = pack;
 				Directory dd;
+				dd.mode = baseMode;
 				dd.hash = 0;
 				List<Entry> packedFiles;
 				Bytes<> fileNames;
