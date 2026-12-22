@@ -95,7 +95,7 @@ namespace Makai::Ex::Game::Danmaku {
 	struct GameObjectConfig: BoundedObjectConfig, ColliderConfig {};
 
 	/// @brief Basic danmaku game object abstract base.
-	struct AGameObject: C2D::Collider<>::IData {
+	struct AGameObject: C2D::Collider<>::IData, ID::Identifiable<usize const> {
 		/// @brief Coroutine promise type.
 		using PromiseType			= Makai::Co::Promise<usize, true>;
 		/// @brief Collider type.
