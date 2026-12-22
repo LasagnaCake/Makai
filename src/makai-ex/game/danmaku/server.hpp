@@ -4,14 +4,15 @@
 #include "core.hpp"
 
 namespace Makai::Ex::Game::Danmaku {
+	struct AServerObject;
 	/// @brief Object server abstract base.
 	struct AServer {
 		/// @brief Object type.
-		using DataType			= AGameObject;
+		using DataType			= AServerObject;
 		/// @brief Handle-to-object type.
 		using HandleType		= Reference<DataType>;
 		/// @brief Object reference list type.
-		using ObjectRefListType	= List<DataType*>;
+		using ObjectRefListType	= List<ref<DataType>>;
 		/// @brief Object query result type.
 		using ObjectQueryType	= List<HandleType>;
 
@@ -37,7 +38,7 @@ namespace Makai::Ex::Game::Danmaku {
 		/// @brief Tries to acquire an object as a given type.
 		/// @tparam T Type to get as.
 		/// @return Reference to object, or `nullptr`.
-		template<Type::Derived<AGameObject> T>
+		template<Type::Derived<AServerObject> T>
 		constexpr Reference<T> acquire() {
 			if (auto obj = acquire())
 				return obj.as<T>();
@@ -75,6 +76,16 @@ namespace Makai::Ex::Game::Danmaku {
 			return query;
 		}
 
+		/// @brief Returns an active object by a given ID.
+		/// @param id ID of object to get.
+		/// @return Active object associated with the given ID. If not found, returns `nullptr`.
+		virtual HandleType getActiveByID(usize const id) {
+			for (auto& o: used)
+				if (o->id() == id)
+					return id;
+			return nullptr;
+		}
+
 	protected:
 		/// @brief Access an object as a different object type.
 		/// @tparam TTo Type to convert to.
@@ -82,8 +93,8 @@ namespace Makai::Ex::Game::Danmaku {
 		/// @param from Pointer to object to access as another object.
 		/// @return Reference to object, as new type.
 		template<class TTo, class TFrom>
-		constexpr TTo& access(TFrom* const from) {
-			return *(dynamic_cast<TTo*>(from));
+		constexpr TTo& access(ref<TFrom> const from) {
+			return *(dynamic_cast<ref<TTo>>(from));
 		}
 
 		/// @brief Frees up an object from use.
