@@ -20,6 +20,16 @@ public:
 		virtual ~IMessage() {}
 	};
 
+	template <class... TArgs>
+	struct SimpleMessage: IMessage, Tuple<TArgs...> {
+		SimpleMessage() {}
+
+		SimpleMessage(TArgs... args): Tuple<TArgs...>(args...) {}
+
+		Tuple<TArgs...>& tuple() 				{return *this;}
+		Tuple<TArgs...> const& tuple() const	{return *this;}
+	};
+
 	/// @brief Server ID.
 	constexpr static usize ID = I;
 
