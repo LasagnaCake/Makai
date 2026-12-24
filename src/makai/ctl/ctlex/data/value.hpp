@@ -1125,7 +1125,7 @@ namespace Data {
 			return obj;
 		}
 
-		template <class.. Types>
+		template <class... Types>
 		constexpr static Value from(KeyValuePair<StringType const, Value> const& first, Types const&... rest)
 	 	requires (... && Type::CanBecome<Types, KeyValuePair<StringType const, Value>>) {
 			return from(first).append(from(rest...));

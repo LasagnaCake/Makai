@@ -122,7 +122,7 @@ namespace Impl {
 		template<Type::ASCII T>
 		constexpr ssize ctob(T const c) {
 			if (c < '0') return 0;
-			return toBase(c);
+			return toDigit(c);
 		}
 
 		/// @brief Returns the base of the character at the given pointer, then increments said pointer.

@@ -42,7 +42,7 @@ public:
 		virtual ~ValueMessage() {}
 
 		Data::Value value;
-	}
+	};
 
 	/// @brief Server ID.
 	constexpr static usize ID = I;

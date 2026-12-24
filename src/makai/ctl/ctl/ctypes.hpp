@@ -144,6 +144,8 @@ typedef int16	ssize;
 typedef uint8	usize;
 /// @brief Signed size type.
 typedef int8	ssize;
+#else
+#error "Please use a normal computer."
 #endif
 
 typedef uint64 litsize;
