@@ -131,7 +131,7 @@ namespace Impl {
 		/// @param base Base override. Will be returned instead if it is not zero.
 		/// @return Base of the character identifier. If no match is found, returns 10.
 		template<Type::ASCII T>
-		constexpr ssize getBaseAndConsume(ref<T const>& c, usize const base, ref<T const>& end) {
+		constexpr ssize getBaseAndConsume(ref<T const>& c, usize const base, ref<T const> const end) {
 			if (c[0] == '0') {
 				++c;
 				switch (c[0]) {
