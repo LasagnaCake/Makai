@@ -1119,6 +1119,18 @@ namespace Data {
 			} else return orElse;
 		}
 
+		constexpr static Value from(KeyValuePair<StringType const, Value> const& entry) {
+			auto obj = object();
+			obj[entry.key] = entry.value;
+			return obj;
+		}
+
+		template <class.. Types>
+		constexpr static Value from(KeyValuePair<StringType const, Value> const& first, Types const&... rest)
+	 	requires (... && Type::CanBecome<Types, KeyValuePair<StringType const, Value>>) {
+			return from(first).append(from(rest...));
+		}
+
 	private:
 		/// @brief Value type.
 		Kind	kind;

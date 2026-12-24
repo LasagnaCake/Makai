@@ -1,6 +1,4 @@
 @Basic(type = "type")
 struct type {}
 
-using symbol = #?
-
-using sym = symbol
+using info = #.

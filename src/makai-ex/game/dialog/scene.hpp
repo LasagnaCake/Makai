@@ -181,17 +181,17 @@ namespace Makai::Ex::Game::Dialog {
 				"makai/ex/game/dialog/scene/actor/emote/v1",
 				[&] (String const& name, String const& emotion) {if (actors.contains(name)) wait(actors[name]->emote(emotion));}
 			);
-			context.art.addNativeCall<void(String, UTF8String)>(
+			context.art.addNativeCall<void(String)>(
 				"makai/ex/game/dialog/scene/actor/enter/v1",
 				[&] () {if (actors.contains(name)) wait(actors[name]->enter());}
 			);
-			context.art.addNativeCall<void(String, UTF8String)>(
+			context.art.addNativeCall<void(String)>(
 				"makai/ex/game/dialog/scene/actor/exit/v1",
-				[&] () {if (actors.contains(name)) wait(actors[name]->exit());}
+				[&] (String const& name) {if (actors.contains(name)) wait(actors[name]->exit());}
 			);
-			context.art.addNativeCall<void(String, UTF8String)>(
+			context.art.addNativeCall<void(String)>(
 				"makai/ex/game/dialog/scene/actor/present/v1",
-				[&] () {
+				[&] (String const& name) {
 					if (actors.contains(name)) {
 						auto const actor = actors[name];
 						if (autoPresent) last.pushBack(actor);
@@ -199,9 +199,9 @@ namespace Makai::Ex::Game::Dialog {
 					}
 				}
 			);
-			context.art.addNativeCall<void(String, UTF8String)>(
+			context.art.addNativeCall<void(String)>(
 				"makai/ex/game/dialog/scene/actor/withdraw/v1",
-				[&] () {if (actors.contains(name)) wait(actors[name]->withdraw());}
+				[&] (String const& name) {if (actors.contains(name)) wait(actors[name]->withdraw());}
 			);
 			context.art.addNativeCall<void()>(
 				"makai/ex/game/dialog/scene/mode/autoplay/v1",
@@ -241,12 +241,16 @@ namespace Makai::Ex::Game::Dialog {
 		static_assert(Type::DefaultConstructible<TActor, Data::Value>, "Actor is not prop-constructible!");
 
 	protected:
-		String loadActor(String const& path) {
-			auto const props = Makai::File::getFLOW(path);
+		virtual String onActorRequest(String const& path) {
+			auto const props = Makai::File::getFLOW(path + ".flow");
 			auto const name = props["name"].getString();
 			Instance<TActor> const actor = actor.create(props);
 			actors[name] = actor;
 			return name;
+		}
+
+		String loadActor(String const& path) {
+			return onActorRequest(path);
 		}
 
 		void onLoad() override {

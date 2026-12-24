@@ -1064,7 +1064,7 @@ Node::Instance PromotionResolver::resolve(Parser& parser, Node::Instance const& 
 	Node::Instance result = Node::Instance::create();
 	result->base = token;
 	result->content = Node::Content::AV2_TANC_PROMOTION;
-	if (parser.context.peek().type == LTS_TT_QUESTION) {
+	if (parser.context.peek().type == LTS_TT_DOT) {
 		result->base = parser.context.next().token();
 		return result;
 	}

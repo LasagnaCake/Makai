@@ -8,6 +8,8 @@
 #include "../../ctl/container/map/map.hpp"
 #include "../../ctl/container/dictionary.hpp"
 
+#include "../data/value.hpp"
+
 CTL_EX_NAMESPACE_BEGIN
 
 /// @brief Notifiable object abstract class.
@@ -26,9 +28,21 @@ public:
 
 		SimpleMessage(TArgs... args): Tuple<TArgs...>(args...) {}
 
+		virtual ~SimpleMessage() {}
+
 		Tuple<TArgs...>& tuple() 				{return *this;}
 		Tuple<TArgs...> const& tuple() const	{return *this;}
 	};
+
+	struct ValueMessage: IMessage {
+		ValueMessage() {}
+
+		ValueMessage(Data::Value const& value): value(value) {}
+
+		virtual ~ValueMessage() {}
+
+		Data::Value value;
+	}
 
 	/// @brief Server ID.
 	constexpr static usize ID = I;
