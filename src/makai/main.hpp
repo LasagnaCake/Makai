@@ -6,13 +6,14 @@
 namespace Makai {
 	/// @brief Supplied main() structure.
 	struct AMain {
-		enum class LogLevel {
-			LL_ALL,
+		enum class LogLevel: u64 {
+			LL_NONE = -1,
+			LL_ALL = 0,
+			LL_DEBUG,
 			LL_INFO,
 			LL_WARNING,
 			LL_ERROR,
-			LL_CATASTROPHIC,
-			LL_NONE,
+			LL_CRITICAL,
 		};
 
 		LogLevel logLevel = LogLevel::LL_CATASTROPHIC;
@@ -34,7 +35,7 @@ namespace Makai {
 		/// @brief Prints a string of text to the command-line.
 		/// @param what what to print.
 		virtual void write(Makai::String const& what) const {
-			DEBUG(what);
+			IO::write(what);
 		}
 
 		/// @brief Prints a series of values to the command line.
@@ -121,12 +122,13 @@ namespace Makai {
 		constexpr static String asLogName(LogLevel const log) {
 			switch (log) {
 				using enum LogLevel;
-				case LL_INFO:			return "!> [ LOG::<INFO> ]";
-				case LL_WARNING:		return "!> [ LOG::<WARN> ]";
-				case LL_ERROR:			return "!> [ LOG::<ERROR> ]";
-				case LL_CATASTROPHIC:	return "!> [ LOG::<CRASH> ]";
+				case LL_DEBUG:		return "!> [ LOG::<DEBUG> ]";
+				case LL_INFO:		return "!> [ LOG::<INFO> ]";
+				case LL_WARNING:	return "!> [ LOG::<WARN> ]";
+				case LL_ERROR:		return "!> [ LOG::<ERROR> ]";
+				case LL_CRITICAL:	return "!> [ LOG::<CRITICAL> ]";
 				default:
-				case LL_NONE:			return "!> [ LOG::<> ]";
+				case LL_NONE:		return "!> [ LOG::<?> ]";
 			}
 		}
 	};

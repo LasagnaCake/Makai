@@ -3166,7 +3166,7 @@ ATransformer::Result Assertion::transform(Context& context, Node::Instance const
 }
 
 ATransformer::Result Promotion::transform(Context& context, Node::Instance const& node) {
-	if (node->base.type == LTS_TT_QUESTION)
+	if (node->base.type == LTS_TT_DOT)
 		return {.scope = context.metaInfoType()->scope.asStrong(), .type = context.metaInfoType()};
 	auto const sym = context.getExpression(node->leftSide);
 	auto result = context.info(sym.scope);

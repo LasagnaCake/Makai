@@ -144,7 +144,7 @@ namespace Impl {
 					case 'o':	++c; return base ? base : 8;
 					case 'w':	++c; return base ? base : 6;
 					case 'z':	++c; return base ? base : 36;
-					case 'n':	++c; return base ? base : ((c < end) ? ctob(*(c++)) : 0);
+					case '*':	++c; return base ? base : ((c < end) ? ctob(*(c++)) : 0);
 					default: break;
 				}
 			}
@@ -222,7 +222,7 @@ constexpr bool atoi(ref<T const> const str, usize size, I& out, usize base = 0) 
 	ssize sign = Impl::A2I::getSignAndConsume(s);
 	if (ssize(size) < s-str) return false;
 	// Try and get base of number
-	base = Impl::A2I::getBaseAndConsume(s, base);
+	base = Impl::A2I::getBaseAndConsume(s, base, str + size);
 	if (ssize(size) < s-str || !base) return false;
 	// Remove difference from size
 	size -= s-str;
