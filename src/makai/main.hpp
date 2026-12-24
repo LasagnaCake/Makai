@@ -7,7 +7,7 @@ namespace Makai {
 	/// @brief Supplied main() structure.
 	struct AMain {
 		enum class LogLevel: u64 {
-			LL_NONE = -1,
+			LL_NONE = Cast::as<u64>(-1),
 			LL_ALL = 0,
 			LL_DEBUG,
 			LL_INFO,
@@ -16,7 +16,7 @@ namespace Makai {
 			LL_CRITICAL,
 		};
 
-		LogLevel logLevel = LogLevel::LL_CATASTROPHIC;
+		LogLevel logLevel = LogLevel::LL_CRITICAL;
 
 		/// @brief Whether to show a dialog box on error.
 		bool showDialogOnError	= true;
