@@ -54,15 +54,20 @@ namespace Makai {
 		constexpr void writeLine(TArgs const&... args) const {
 			write(args..., "\n");
 		}
+		template <class... TArgs>
+		constexpr void log(LogLevel const level, TArgs const&... args) const
+	 	requires (sizeof...(TArgs) > 0) {
+			if (logLevel == LogLevel::LL_NONE) write(args...);
+			if (level > logLevel) write(asLogName(level), " :: ", args...);
+		}
 
 		/// @brief Prints a series of values to the command line.
 		/// @tparam LEVEL Log level.
 		/// @tparam TArgs... argument types.
 		/// @param args... what to print.
-		template <LogLevel const LEVEL, class... TArgs>
-		constexpr void log(TArgs const&... args) const
-		requires ((sizeof...(TArgs) > 1) || (Type::Different<Meta::First<TArgs...>, String>)) {
-			if (LEVEL > logLevel) write(asLogName(LEVEL), " :: ", args...);
+		template <LogLevel LEVEL, class... TArgs>
+		constexpr void log(TArgs const&... args) const {
+			log(LEVEL, args...);
 		}
 
 		/// @brief Prints a series of values to the command line, followed by a new line.
@@ -128,7 +133,7 @@ namespace Makai {
 				case LL_ERROR:		return "!> [ LOG::<ERROR> ]";
 				case LL_CRITICAL:	return "!> [ LOG::<CRITICAL> ]";
 				default:
-				case LL_NONE:		return "!> [ LOG::<?> ]";
+				case LL_NONE:		return "";
 			}
 		}
 	};
