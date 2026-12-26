@@ -1925,7 +1925,7 @@ ATransformer::Result FunctionDecl::transform(Context& context, Node::Instance co
 		context.functionStack.pushBack(current);
 		impl->impl->writePreLine("bind ref", argc, "[0 -> 0]");
 		impl->impl->writePreLine("clear", argc);
-		impl->impl->writePreLine("@label", current->scope->entryLabel(), ":");
+		//impl->impl->writePreLine("@label", current->scope->entryLabel(), ":");
 		auto const def = context.getExpression(node->rightSide);
 		if (retType && def.type && retType != def.type)
 			context.error("Expression return type does not match function return type!", node);
@@ -1943,7 +1943,7 @@ ATransformer::Result FunctionDecl::transform(Context& context, Node::Instance co
 		current->hasImplementation = true;
 		if (ovImpl.empty())
 			current->scope = context.top().asWeak();
-		impl->impl->writeMainLine("@label", current->scope->exitLabel(), ":");
+		//impl->impl->writeMainLine("@label", current->scope->exitLabel(), ":");
 		impl->impl->writeMainLine("ret");
 		context.functionStack.popBack();
 	} else {
@@ -3116,6 +3116,8 @@ ATransformer::Result Evaluation::transform(Context& context, Node::Instance cons
 		if (lhs.direct.isUndefined())
 			context.error("Value is not meta!", node->leftSide);
 		String const id = lhs.direct.getString();
+		if (id.firstOf("ast/node@") == -1)
+			context.error("Value is not of an expression!", node->leftSide);
 		if (!context.symbols.expandAfter.contains(id))
 			context.error("Somehow, this expression could not be found!", node->leftSide);
 		return context.getExpression(context.evaluate(context.symbols.expandAfter[id]->interject));
