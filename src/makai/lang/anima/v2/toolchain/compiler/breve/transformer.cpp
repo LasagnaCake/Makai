@@ -1879,7 +1879,6 @@ ATransformer::Result FunctionDecl::transform(Context& context, Node::Instance co
 	impl->impl->writePreLine("@def", current->entry, ":");
 	impl->impl->writePreLine("enter", required.size() + optional.size());
 	MAKAILIB_DEBUGLN_FULL("Overload: ", current->entry);
-	current->scope = impl.asWeak();
 	auto const [vx, isExact] = fn->overloadFromVariables(current->arguments);
 	if (vx && vx->hasImplementation)
 		context.error("An overload already exists for this function!", node);
@@ -1917,6 +1916,8 @@ ATransformer::Result FunctionDecl::transform(Context& context, Node::Instance co
 	}
 	auto const argc = required.size() + optional.size();
 	if (node->rightSide) {
+		if (!current->scope)
+			current->scope = context.top().asWeak();
 		current->decl = node->rightSide;
 		current->proto = node->middle;
 		if (ovImpl.size())
