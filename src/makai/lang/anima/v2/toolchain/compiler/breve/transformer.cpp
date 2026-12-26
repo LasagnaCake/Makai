@@ -961,7 +961,7 @@ ATransformer::Result Exit::transform(Context& context, Node::Instance const& nod
 ATransformer::Result Block::transform(Context& context, Node::Instance const& node) {
 	ATransformer::Result result;
 	context.top()->impl->writeMainLine("begin");
-	context.top()->impl->writeMainLine("@label", context.top()->entryLabel(), ":");
+	context.top()->impl->writeMainLine("@target", context.top()->entryLabel(), ":");
 	for (auto const& child: node->children) {
 		result = context.getExpression(child);
 		if (result.scope && result.scope->variable) {
@@ -973,7 +973,7 @@ ATransformer::Result Block::transform(Context& context, Node::Instance const& no
 		}
 		if (result.endOfBlock) break;
 	}
-	context.top()->impl->writeMainLine("@label", context.top()->exitLabel(), ":");
+	context.top()->impl->writeMainLine("@target", context.top()->exitLabel(), ":");
 	while (context.top()->deferred.size()) {
 		context.getExpression(context.top()->deferred.popBack());
 		if (context.functionStack.size())
@@ -1925,7 +1925,7 @@ ATransformer::Result FunctionDecl::transform(Context& context, Node::Instance co
 		context.functionStack.pushBack(current);
 		impl->impl->writePreLine("bind ref", argc, "[0 -> 0]");
 		impl->impl->writePreLine("clear", argc);
-		//impl->impl->writePreLine("@label", current->scope->entryLabel(), ":");
+		//impl->impl->writePreLine("@target", current->scope->entryLabel(), ":");
 		auto const def = context.getExpression(node->rightSide);
 		if (retType && def.type && retType != def.type)
 			context.error("Expression return type does not match function return type!", node);
@@ -1943,7 +1943,7 @@ ATransformer::Result FunctionDecl::transform(Context& context, Node::Instance co
 		current->hasImplementation = true;
 		if (ovImpl.empty())
 			current->scope = context.top().asWeak();
-		//impl->impl->writeMainLine("@label", current->scope->exitLabel(), ":");
+		//impl->impl->writeMainLine("@target", current->scope->exitLabel(), ":");
 		impl->impl->writeMainLine("ret");
 		context.functionStack.popBack();
 	} else {
