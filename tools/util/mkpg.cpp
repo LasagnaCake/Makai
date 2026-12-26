@@ -154,11 +154,12 @@ struct MakePageMain: AMain {
 
 	void write(Makai::String const& what) const override {CTL::IO::write(what);}
 
-	void buildFolder(Makai::StringList const& folders, Makai::Data::Value const& env) {
+	void buildFolders(Makai::String const& root, Makai::StringList const& folders, Makai::Data::Value const& env) {
 		auto const outDir = env["project"]["output"].getString();
 		for (auto& folder: folders) {
+			auto const fcat = Mk::OS::FS::concatenate(root, folder);
 			{
-				auto const files = Makai::OS::FS::filesIn(folder);
+				auto const files = Makai::OS::FS::filesIn(fcat);
 				for (auto const& file: files)
 					if (Makai::OS::FS::exists(file) && Makai::OS::FS::fileExtension(file) == "mp") {
 						writeLine("Building: ", file);
@@ -181,7 +182,7 @@ struct MakePageMain: AMain {
 						Makai::File::saveText(outPath, proc.output);
 					}
 			}
-			buildFolder(Makai::OS::FS::foldersIn(folder), env);
+			buildFolders(fcat, Makai::OS::FS::foldersIn(folder), env);
 		}
 	}
 
@@ -213,7 +214,7 @@ struct MakePageMain: AMain {
 		;
 		Makai::Data::Value env;
 		env["project"] = proj;
-		buildFolder(dirs, env);
+		buildFolders("", dirs, env);
 		StringList const packed =
 			proj["pack"]
 				.getArray()
