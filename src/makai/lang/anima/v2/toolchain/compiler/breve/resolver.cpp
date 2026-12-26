@@ -957,6 +957,13 @@ Node::Instance EvaluationResolver::resolve(Parser& parser, Node::Instance const&
 	Node::Instance result = Node::Instance::create();
 	result->base = token;
 	result->content = Node::Content::AV2_TANC_EVAL_BLOCK;
+	if (parser.context.peek().text == "for") {
+		result->base = parser.context.next().token();
+		auto const forExpr = LoopResolver().resolve(parser, nullptr, result->base);
+		result->rightSide	= forExpr->rightSide;
+		result->middle		= forExpr->middle;
+		result->leftSide	= forExpr->leftSide;
+	}
 	result->leftSide = parser.nextExpression();
 	return result;
 }

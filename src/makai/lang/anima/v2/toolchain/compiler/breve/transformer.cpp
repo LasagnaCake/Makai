@@ -3104,6 +3104,11 @@ ATransformer::Result NullDecay::transform(Context& context, Node::Instance const
 
 ATransformer::Result Evaluation::transform(Context& context, Node::Instance const& node) {
 	ATransformer::Result result;
+	if (node->base.text == "for") {
+		// TODO: eval-for expressions
+		context.error("[eval for] expressions are currently unimplemented!");
+		return {};
+	}
 	if (node->value.isString())
 		return context.getExpression(context.evaluate(node->value.getString()));
 	auto const lhs = context.getExpression(node);

@@ -20,8 +20,12 @@ namespace Makai::Anima::V2::Toolchain::Compiler::Breve {
 			return toString("_ID_u", base[3], "u", base[2], "u", base[1], "u", base[0], "_");
 		}
 
-		constexpr UTF8String entryLabel() const	{return name + "_start" + idName();	}
-		constexpr UTF8String exitLabel() const	{return name + "_end" + idName();	}
+		constexpr UTF8String safeNameForIdentifiers() const {
+			return "__Breve_" + Regex::replace(name.toString(), "\\W", "_X_");
+		}
+
+		constexpr UTF8String entryLabel() const	{return safeNameForIdentifiers() + "_start" + idName();	}
+		constexpr UTF8String exitLabel() const	{return safeNameForIdentifiers() + "_end" + idName();	}
 
 		Labeled(UTF8String const& name): name(name) {}
 	};
@@ -257,6 +261,35 @@ namespace Makai::Anima::V2::Toolchain::Compiler::Breve {
 	};
 
 	struct Overload: Scoped, ISerializable {
+		struct BuiltIn {
+			struct CallError {
+				enum class Kind {
+					AV2_TCB_FO_BICEK_NO_BUILTIN,
+					AV2_TCB_FO_BICEK_INVALID_ARG,
+				};
+				Kind		kind;
+				Data::Value	info;
+			};
+
+			struct Return {
+				Namespace::TypeRef	type;
+				Data::Value			value;
+			};
+
+			using Result = Makai::Result<Return, CallError>;
+			using Call = Makai::Function<Result(Data::Value::ArrayType const&)>;
+
+			Call call = noCall();
+
+			static Call noCall() {
+				return [] (auto const&) {
+					return CallError{
+						CallError::Kind::AV2_TCB_FO_BICEK_NO_BUILTIN
+					};
+				};
+			}
+		};
+
 		struct Variant {
 			enum class External {
 				AV2_TCB_FO_VE_NONE,
@@ -300,6 +333,7 @@ namespace Makai::Anima::V2::Toolchain::Compiler::Breve {
 		Handle<Overload>				fullImpl;
 		Node::Instance					proto = nullptr;
 		Node::Instance					decl = nullptr;
+		Nullable<BuiltIn>				builtin;
 
 		usize uses = 0;
 
