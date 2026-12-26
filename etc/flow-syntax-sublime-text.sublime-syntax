@@ -85,7 +85,7 @@ contexts:
     - include: strings
 
   hacky_mess:
-    - match: '\.\b{{id}}\b'
+    - match: '(\.\b{{id}})+\b'
       scope: storage.type.key.flow
       pop: true
 
