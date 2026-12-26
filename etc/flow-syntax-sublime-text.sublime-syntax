@@ -1,0 +1,194 @@
+%YAML 1.2
+---
+name: FLOW
+# See http://www.sublimetext.com/docs/3/syntax.html
+file_extensions:
+  - flow
+  - mp
+scope: source.flow
+variables:
+  id: '[A-Za-z_][A-Za-z_0-9]*'
+  op: '[+\-*\/%&|^\~<>:?=;\,]{1,3}'
+  num: '(\+\-)?[0-9._]+'
+contexts:
+  main:
+    - include: flow
+
+  flow:
+    - include: types
+    - include: binary
+    - include: strings
+    - include: comments
+    - include: constants
+    - include: separators
+    - include: numbers
+    - include: blocks
+    - include: hacky_mess
+    - include: names
+
+  strings:
+    - match: '"'
+      scope: punctuation.definition.string.begin.flow
+      push: double_quoted_string
+
+    - match: ''''
+      scope: punctuation.definition.string.begin.flow
+      push: single_quoted_string
+      
+    - match: '`'
+      scope: punctuation.definition.string.begin.flow
+      push: backtick_string
+
+  types:
+    - match: '@{{id}}'
+      scope: punctuation.definition.annotation.breve
+
+  numbers:
+    - match: '\b{{num}}(e{{num}})?(\.{{id}})?\b'
+      scope: constant.numeric.common.flow
+
+    - match: '\b0b[0-1]+\b'
+      scope: constant.numeric.base-2.flow
+
+    - match: '\b0t[0-2]+\b'
+      scope: constant.numeric.base-3.flow
+
+    - match: '\b0q[0-3]+\b'
+      scope: constant.numeric.base-4.flow
+
+    - match: '\b0h[0-5]+\b'
+      scope: constant.numeric.base-6.flow
+
+    - match: '\b0o[0-7]+\b'
+      scope: constant.numeric.base-8.flow
+
+    - match: '\b0d[0-9]+\b'
+      scope: constant.numeric.base-10.flow
+
+    - match: '\b0x[0-9A-Fa-f]+\b'
+      scope: constant.numeric.base-16.flow
+
+    - match: '\b0y[0-9A-Za-z]+\b'
+      scope: constant.numeric.base-32.flow
+
+    - match: '\b0\*[0-9A-Za-z]+\b'
+      scope: constant.numeric.base-dyn.flow
+
+  constants:
+    - match: '\b(true|false|null|undefined)\b'
+      scope: constant.language.flow
+
+  binary:
+    - meta_scope: string.quoted.binary.flow
+    - match: '\![0-9]{1,2}'
+      scope: keyword.operator.binary.flow
+    - include: strings
+
+  hacky_mess:
+    - match: '\.\b{{id}}\b'
+      scope: storage.type.key.flow
+      pop: true
+
+  names:
+    - match: '\b{{id}}\b'
+      scope: punctuation.definition.char.flow
+
+  comments:
+    - match: '\#\!'
+      scope: punctuation.definition.comment.flow
+      push: line_comment
+
+    - match: '//'
+      scope: punctuation.definition.comment.flow
+      push: line_comment
+
+    - match: '/\*'
+      scope: punctuation.definition.comment.flow
+      push: block_comment
+
+  separators:
+    - match: '{{op}}'
+      scope: keyword.operator.separator.flow
+
+  blocks:
+    - match: '\{'
+      scope: punctuation.section.object.begin.flow
+      push: object
+
+    - match: '\#\['
+      scope: punctuation.section.identifier.begin.flow
+      push: identifier
+
+    - match: '\['
+      scope: punctuation.section.array.begin.flow
+      push: array
+
+    - match: '\('
+      scope: punctuation.section.vector.begin.flow
+      push: vector
+
+  escape_char:
+    - match: '\\.|\\u\{[0-9]+\}|\{\{'
+      scope: constant.character.escape.flow
+
+  double_quoted_string:
+    - meta_scope: string.quoted.double.flow
+    - include: escape_char
+    - match: '"'
+      scope: punctuation.definition.string.end.flow
+      pop: true
+
+  single_quoted_string:
+    - meta_scope: string.quoted.single.flow
+    - include: escape_char
+    - match: "'"
+      scope: punctuation.definition.string.end.flow
+      pop: true
+
+  backtick_string:
+    - meta_scope: string.quoted.other.flow
+    - include: escape_char
+    - match: "`"
+      scope: punctuation.definition.string.end.flow
+      pop: true
+
+  line_comment:
+    - meta_scope: comment.line.flow
+    - match: $
+      pop: true
+
+  block_comment:
+    - meta_scope: comment.block.flow
+    - match: '\\\*'
+      scope: constant.character.escape.flow
+    - match: '\*/'
+      scope: punctuation.definition.comment.flow
+      pop: true
+
+  object:
+    - meta_scope: meta.braces.flow
+    - include: flow
+    - match: '\}'
+      scope: punctuation.section.object.end.flow
+      pop: true
+
+  identifier:
+    - meta_scope: meta.brackets.flow
+    - include: numbers
+    - match: '\]'
+      scope: punctuation.section.identifier.end.flow
+      pop: true
+
+  array:
+    - meta_scope: meta.brackets.flow
+    - include: flow
+    - match: '\]'
+      scope: punctuation.section.array.end.flow
+      pop: true
+
+  vector:
+    - meta_scope: meta.parens.flow
+    - include: numbers
+    - match: '\)'
+      scope: punctuation.section.vector.end.flow
+      pop: true
