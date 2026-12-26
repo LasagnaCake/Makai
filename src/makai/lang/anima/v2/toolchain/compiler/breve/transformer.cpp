@@ -1916,12 +1916,12 @@ ATransformer::Result FunctionDecl::transform(Context& context, Node::Instance co
 	}
 	auto const argc = required.size() + optional.size();
 	if (node->rightSide) {
-		if (!current->scope)
-			current->scope = context.top().asWeak();
 		current->decl = node->rightSide;
 		current->proto = node->middle;
-		if (ovImpl.size())
+		if (ovImpl.size()) {
 			current = current.create();
+			current->scope = context.top().asWeak();
+		}
 		context.functionStack.pushBack(current);
 		impl->impl->writePreLine("bind ref", argc, "[0 -> 0]");
 		impl->impl->writePreLine("clear", argc);
