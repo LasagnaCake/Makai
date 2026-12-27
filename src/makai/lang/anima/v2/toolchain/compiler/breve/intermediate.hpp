@@ -20,12 +20,12 @@ namespace Makai::Anima::V2::Toolchain::Compiler::Breve {
 			return toString("_ID_u", base[3], "u", base[2], "u", base[1], "u", base[0], "_");
 		}
 
-		constexpr UTF8String safeNameForIdentifiers() const {
+		inline UTF8String safeNameForIdentifiers() const {
 			return "__Breve_" + Regex::replace(name.toString(), "\\W", "_X_");
 		}
 
-		constexpr UTF8String entryLabel() const	{return safeNameForIdentifiers() + "_start" + idName();	}
-		constexpr UTF8String exitLabel() const	{return safeNameForIdentifiers() + "_end" + idName();	}
+		inline UTF8String entryLabel() const	{return safeNameForIdentifiers() + "_start" + idName();	}
+		inline UTF8String exitLabel() const		{return safeNameForIdentifiers() + "_end" + idName();	}
 
 		Labeled(UTF8String const& name): name(name) {}
 	};
