@@ -28,6 +28,7 @@ Bytes<> Block::createFor(Encryption const mode) {
 	return Bytes<>();
 }
 
+// BUG: Encryption/Decryption is fucky-wucky desune
 Nullable<Archive::LoadError> Archive::open(String const& passkey, Source&& inx, Destination&& outx, Nullable<PackInfo> const& info, PackedEntry::Mode mode) {
 	if (isOpen) return LoadError::PLE_ALREADY_OPEN;
 	inBuf.clear();
