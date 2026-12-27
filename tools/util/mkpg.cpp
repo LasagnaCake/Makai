@@ -137,13 +137,16 @@ struct PageProcessor {
 struct MakePageMain: AMain {
 	static Makai::Data::Value configBase() {
 		Makai::Data::Value cfg;
-		cfg["help"]	= false;
+		cfg["help"]		= false;
+		cfg["pipe-in"]	= false;
+		cfg["pipe-out"]	= false;
 		return cfg;
 	}
 
 	static void translationBase(Makai::CLI::Parser::Translation& tl) {
-		tl["H"]	= "help";
-		tl["W"]	= "write";
+		tl["H"]		= "help";
+		tl["!I"]	= "pipe-in";
+		tl["!O"]	= "pipe-out";
 	}
 
 	MakePageMain(Makai::CLI::Parser& cli): AMain(cli) {
@@ -154,6 +157,20 @@ struct MakePageMain: AMain {
 
 	void write(Makai::String const& what) const override {CTL::IO::write(what);}
 
+	void buildPage(Makai::String const& src, Makai::String const& out, Makai::Data::Value const& env, bool const pipeIn = false, bool const pipeOut = false) {
+		writeLine("Building: ", src);
+		auto const page = Makai::FLOW::parse("{" + pipeIn ? Mk::IO::readAll().value() : Makai::File::getText(src) + "}");
+		env["page_meta"] = page;
+		PageProcessor proc;
+		proc.doPage(page["html"].getString(), env, pipeIn ? Mk::OS::FS::yourPlace() : src);
+		if (pipeOut) {
+			writeLine(proc.output);
+		} else {
+			writeLine("Saving to: ", out);
+			Makai::File::saveText(out, proc.output);
+		}
+	}
+
 	void buildFolders(Makai::String const& root, Makai::StringList const& folders, Makai::Data::Value const& env) {
 		auto const outDir = env["project"]["output"].getString();
 		for (auto& folder: folders) {
@@ -162,12 +179,6 @@ struct MakePageMain: AMain {
 				auto const files = Makai::OS::FS::filesIn(fcat);
 				for (auto const& file: files)
 					if (Makai::OS::FS::exists(file) && Makai::OS::FS::fileExtension(file) == "mp") {
-						writeLine("Building: ", file);
-						Makai::Data::Value pageEnv = env;
-						auto const page = Makai::FLOW::parse("{" + Makai::File::getText(file) + "}");
-						pageEnv["page_meta"] = page;
-						PageProcessor proc;
-						proc.doPage(page["html"].getString(), pageEnv, file);
 						auto basePath =
 							Makai::Regex::replace(
 								Makai::Regex::replace(file, "[\\\\/]", "/"),
@@ -178,8 +189,7 @@ struct MakePageMain: AMain {
 						auto const dir = basePath.find('/');
 						if (dir != -1) basePath = basePath.sliced(dir);
 						auto const outPath = Makai::OS::FS::concatenate(outDir, basePath);
-						writeLine("Saving to: ", outPath);
-						Makai::File::saveText(outPath, proc.output);
+						buildPage(file, outPath, env);
 					}
 			}
 			buildFolders(fcat, Makai::OS::FS::foldersIn(folder), env);
@@ -229,14 +239,28 @@ struct MakePageMain: AMain {
 		if (args.fetch("help", false) or args["__args"].empty()) {
 			writeLine("MakePage - V" + VER.serialize().get<Makai::String>());
 			writeLine("Available commands:");
-			writeLine("mkpg build    Builds the MakePage project located in the current folder");
-			writeLine("mkpg new      Creates a Makepage project");
+			writeLine("mkpg build  Builds the MakePage project located in the current folder");
+			writeLine("mkpg new    Creates a Makepage project");
+			writeLine("mkpg do     Builds a single MakePage file");
 		} else {
 			if (args["__args"].size() < 1)
 				throw Error::FailedAction("Expected action to follow 'mkpg'!");
 			auto const act = args["__args"][0].getString();
 			if (act == "build") doBuild();
-			if (act == "new") doNew(args);
+			else if (act == "new") doNew(args);
+			else if (act == "do") {
+				auto const pipeIn = args.fetchBoolean("pipe-in", false);
+				auto const pipeOut = args.fetchBoolean("pipe-out", false);
+				auto const mpx = pipeIn ? Mk::String("") : args["__args"][1].getString("");
+				Makai::Data::Value env;
+				env["project"] = args.fetchString("proj", "");
+				auto outPath = pipeOut ? Mk::String("") : Mk::Regex::replace(
+					args.fetchString("out", mpx),
+					R"##(\.mp^)##",
+					".html"
+				);
+				buildPage(mpx, outPath, env, args.fetchBoolean("pipe-in", false), args.fetchBoolean("pipe-out", false));
+			}
 		}
 	}
 };

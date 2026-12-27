@@ -6,6 +6,10 @@
 #include "../algorithm/strconv.hpp"
 #include "../typetraits/enum.hpp"
 
+#ifdef CTL_ON_WINDOWS
+#include <conio.h>
+#endif
+
 CTL_NAMESPACE_BEGIN
 
 namespace ANSI {
@@ -114,7 +118,11 @@ namespace ANSI {
 	}
 
 	constexpr String clear() {
+		#ifdef CTL_ON_WINDOWS
 		return "\033[H\033[J";
+		#else
+		return "\e[1;1H\e[2J";
+		#endif
 	}
 }
 

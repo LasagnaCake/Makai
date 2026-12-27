@@ -6,6 +6,7 @@
 #include "time.hpp"
 #include "socket.hpp"
 #include "cfile.hpp"
+#include "cpipe.hpp"
 #include "endian.hpp"
 
 #endif // CTL_OS_H

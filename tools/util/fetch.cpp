@@ -65,7 +65,7 @@ struct FetchMain: AMain {
 		if (args.fetch("help", false))
 			return helpMessage();
 		if (args["__args"].size() < 1)
-			error("Missing target URL!");
+			return helpMessage();
 		Makai::String data;
 		if (args.fetch("pipe", false))
 			data = Makai::IO::readAll().orElse("");

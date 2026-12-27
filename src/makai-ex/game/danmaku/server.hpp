@@ -79,12 +79,7 @@ namespace Makai::Ex::Game::Danmaku {
 		/// @brief Returns an active object by a given ID.
 		/// @param id ID of object to get.
 		/// @return Active object associated with the given ID. If not found, returns `nullptr`.
-		virtual HandleType getActiveByID(usize const id) {
-			for (auto& o: used)
-				if (o->id() == id)
-					return id;
-			return nullptr;
-		}
+		virtual HandleType getActiveByID(usize const id);
 
 	protected:
 		/// @brief Access an object as a different object type.
@@ -281,6 +276,13 @@ namespace Makai::Ex::Game::Danmaku {
 		/// @brief Server associated with the object.
 		AServer& server;
 	};
+
+	AServer::HandleType AServer::getActiveByID(usize const id) {
+		for (auto& o: used)
+			if (o->id() == id)
+				return id;
+		return nullptr;
+	}
 
 	/// @brief Server mesh configuration.
 	using ServerMeshConfig		= ReferencesSpriteMesh;

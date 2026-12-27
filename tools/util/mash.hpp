@@ -26,6 +26,10 @@ struct MashMain: AMain {
 		baseArgs = configBase();
 		showDialogOnError = false;
 	}
+	void doHelp(Makai::Data::Value const& args) {
+		writeLine("Makai Shell Commands - V" + VER.serialize().get<Makai::String>());
+		writeLine("Available commands:");
+	}
 
 	void run(Makai::Data::Value const& args) override {
 	}
