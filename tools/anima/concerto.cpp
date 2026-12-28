@@ -77,8 +77,6 @@ struct ConcertoMain: Makai::AMain {
 		);
 	}
 
-	void write(Makai::String const& what) const override {printf("%s", what.cstr());}
-
 	void doHelp(Makai::Data::Value const& args) {
 		if (args["__args"].size() < 2 or args["__args"][0].getString() != "help") {
 			writeLine("Concerto Project Manager - V" + VER.serialize().get<Makai::String>());

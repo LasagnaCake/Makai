@@ -6,15 +6,7 @@
 namespace Makai {
 	/// @brief Supplied main() structure.
 	struct AMain {
-		enum class LogLevel: u64 {
-			LL_NONE = Cast::as<u64>(-1),
-			LL_ALL = 0,
-			LL_DEBUG,
-			LL_INFO,
-			LL_WARNING,
-			LL_ERROR,
-			LL_CRITICAL,
-		};
+		using LogLevel = IO::LogLevel;
 
 		LogLevel logLevel = LogLevel::LL_CRITICAL;
 
@@ -32,10 +24,14 @@ namespace Makai {
 		/// @brief Destructor.
 		virtual ~AMain() {}
 
+		virtual IO::Logger& logger() const {
+			return IO::Logger::console();
+		}
+
 		/// @brief Prints a string of text to the command-line.
 		/// @param what what to print.
-		virtual void write(Makai::String const& what) const {
-			IO::write(what);
+		void write(Makai::String const& what) const {
+			logger().write(what);
 		}
 
 		/// @brief Prints a series of values to the command line.
@@ -54,11 +50,12 @@ namespace Makai {
 		constexpr void writeLine(TArgs const&... args) const {
 			write(args..., "\n");
 		}
+
 		template <class... TArgs>
 		constexpr void log(LogLevel const level, TArgs const&... args) const
 	 	requires (sizeof...(TArgs) > 0) {
 			if (logLevel == LogLevel::LL_NONE) write(args...);
-			if (level > logLevel) write(asLogName(level), " :: ", args...);
+			if (level > logLevel) logger().log(asLogName(level), " :: ", args...);
 		}
 
 		/// @brief Prints a series of values to the command line.

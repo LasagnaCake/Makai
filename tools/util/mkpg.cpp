@@ -155,8 +155,6 @@ struct MakePageMain: AMain {
 		showDialogOnError = false;
 	}
 
-	void write(Makai::String const& what) const override {CTL::IO::write(what);}
-
 	void buildPage(Makai::String const& src, Makai::String const& out, Makai::Data::Value const& env, bool const pipeIn = false, bool const pipeOut = false) {
 		writeLine("Building: ", src);
 		auto const page = Makai::FLOW::parse("{" + pipeIn ? Mk::IO::readAll().value() : Makai::File::getText(src) + "}");

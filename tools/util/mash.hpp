@@ -17,10 +17,6 @@ struct MashMain: AMain {
 		tl["H"]	= "help";
 	}
 
-	void write(Makai::String const& str) const override {
-		Makai::IO::write(str);
-	}
-
 	MashMain(Makai::CLI::Parser& cli): AMain(cli) {
 		translationBase(cli.tl);
 		baseArgs = configBase();

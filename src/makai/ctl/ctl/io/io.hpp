@@ -1,7 +1,7 @@
 #ifndef CTL_IO_H
 #define CTL_IO_H
 
-#include "console.hpp"
+#include "logger.hpp"
 #include "ansi.hpp"
 #include "write.hpp"
 #include "read.hpp"

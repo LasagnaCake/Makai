@@ -1,14 +1,14 @@
 #ifndef CTL_IO_WRITE_H
 #define CTL_IO_WRITE_H
 
-#include "console.hpp"
+#include "logger.hpp"
 #include "ansi.hpp"
 
 CTL_NAMESPACE_BEGIN
 
 namespace IO {
-	template <class... TArgs>	inline void	write(TArgs const&... args)		{(Console::write(toString(args)), ...);	}
-	template <class... TArgs>	inline void	writeLine(TArgs const&... args)	{write(args..., "\n");					}
+	template <class... TArgs>	inline void	write(TArgs const&... args)		{(Logger::console().write(toString(args)), ...);	}
+	template <class... TArgs>	inline void	writeLine(TArgs const&... args)	{write(args..., "\n");								}
 
 	constexpr auto const NEWLINE = "\n";
 }

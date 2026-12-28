@@ -37,10 +37,6 @@ struct FetchMain: AMain {
 
 	using TokenType = Lexer::CStyle::TokenStream::Token::Type;
 
-	void write(Makai::String const& str) const override {
-		Makai::IO::write(str);
-	}
-
 	FetchMain(Makai::CLI::Parser& cli): AMain(cli) {
 		translationBase(cli.tl);
 		baseArgs = configBase();

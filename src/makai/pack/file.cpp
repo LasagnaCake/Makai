@@ -66,6 +66,7 @@ Nullable<Archive::LoadError> Archive::open(String const& passkey, Source&& inx, 
 			if (!bbx) return LoadError::PLE_BROKEN_DIR_STRUCTURE;
 			if (nblock && files) {
 				auto const nx = *nblock;
+				MAKAILIB_DEBUGLN_FULL("Expected [", ddx.packed, "], got [", nx.size(), "]");
 				if (nx.size() != ddx.packed)
 					return LoadError::PLE_BROKEN_FILE_NAMES;
 				auto const qe = Pack::unpack(nx, *bbx, key, ddx.mode.encryption, ddx.mode.compression, ddx.mode.level);

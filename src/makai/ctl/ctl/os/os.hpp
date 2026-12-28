@@ -5,6 +5,7 @@
 #include "system.hpp"
 #include "time.hpp"
 #include "socket.hpp"
+#include "cio.hpp"
 #include "cfile.hpp"
 #include "cpipe.hpp"
 #include "endian.hpp"

@@ -1,7 +1,7 @@
 #ifndef CTL_IO_READ_H
 #define CTL_IO_READ_H
 
-#include "console.hpp"
+#include "logger.hpp"
 
 CTL_NAMESPACE_BEGIN
 

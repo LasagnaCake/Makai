@@ -191,8 +191,6 @@ struct ARTEMain: Makai::AMain {
 		showDialogOnError = false;
 	}
 
-	void write(Makai::String const& what) const override {printf("%s", what.cstr());}
-
 	static ARTE::Error handleError(ARTE::Error const& e) {
 		throw EngineError(Makai::toString(
 			"!!! ERROR !!!",
