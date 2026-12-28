@@ -298,6 +298,8 @@ Node::Instance LoopResolver::resolve(Parser& parser, Node::Instance const& leftS
 		}
 	} else if (token.text == "for") {
 		result->leftSide	= parser.nextExpression();
+		if (result->leftSide->content != Node::Content::AV2_TANC_NAME)
+			parser.context.error("Expected variable name here!");
 		parser.context.expectNext(LTS_TT_BIG_ARROW);
 		result->middle = parser.nextExpression();
 		result->rightSide	= parser.nextExpression();
@@ -960,6 +962,8 @@ Node::Instance EvaluationResolver::resolve(Parser& parser, Node::Instance const&
 	if (parser.context.peek().text == "for") {
 		result->base = parser.context.next().token();
 		auto const forExpr = LoopResolver().resolve(parser, nullptr, result->base);
+		if (forExpr->rightSide->content != Node::Content::AV2_TANC_EXPAND_AFTER)
+			parser.context.error("[eval for] expects block to be an expandable block!");
 		result->rightSide	= forExpr->rightSide;
 		result->middle		= forExpr->middle;
 		result->leftSide	= forExpr->leftSide;

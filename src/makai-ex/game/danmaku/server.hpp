@@ -277,10 +277,10 @@ namespace Makai::Ex::Game::Danmaku {
 		AServer& server;
 	};
 
-	AServer::HandleType AServer::getActiveByID(usize const id) {
+	inline AServer::HandleType AServer::getActiveByID(usize const id) {
 		for (auto& o: used)
 			if (o->id() == id)
-				return id;
+				return o;
 		return nullptr;
 	}
 

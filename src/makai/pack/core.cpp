@@ -38,7 +38,7 @@ static Nullable<Bytes<>> afTransform(
 	pass.resize(ff.MaxKeyLength(), ' ');
 	block.resize(12, ' ');
 	ff.SetKeyWithIV((ref<byte>)pass.data(), pass.size(), (ref<byte>)block.data(), block.size());
-	StringSource ss(
+	StringSource ssrc(
 		data.data(),
 		data.size(),
 		true,
@@ -52,10 +52,8 @@ static Nullable<Bytes<>> afTransform(
 	HANDLE_CRYPTOPP_ERROR(e);
 }
 
-using Flator = owner<BufferedTransformation>;
-
 template<class T, bool I>
-static Flator getFlator(std::string& result, uint8 const level) {
+static owner<T> getFlator(std::string& result, uint8 const level) {
 	if constexpr (I)
 		return new T(new StringSink(result));
 	else return new T(new StringSink(result), level);
@@ -73,17 +71,17 @@ static Nullable<Bytes<>> flate(
 	if (method == Compression::PC_NO_COMPRESSION) return Bytes<>(data);
 	level = Makai::Math::clamp<uint8>(level, 0, 9);
 	std::string result;
-	Flator flator;
 	switch (method) {
 	default: return Bytes<>(data);
-	case Compression::PC_ZIP: flator = getFlator<Zip<I>, I>(result, level); break;
+	case Compression::PC_ZIP: {
+		StringSource ssrc(
+			data.data(),
+			data.size(),
+			true,
+			getFlator<Zip<I>, I>(result, level)
+		);
+	} break;
 	}
-	StringSource ssrc(
-		data.data(),
-		data.size(),
-		true,
-		flator
-	);
 	return Bytes<>((ref<byte>)result.data(), result.size());
 } catch (std::exception const& e) {
 	HANDLE_CRYPTOPP_ERROR(e);

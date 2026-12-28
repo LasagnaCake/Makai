@@ -21,12 +21,12 @@ namespace Makai::Ex::Game::Danmaku {
 			NAME##_BOTTOM_LAYER,\
 			NAME##_LAYER		= (NAME##_BOTTOM_LAYER + (MK_EX_DANMAKU_SUBLAYER_COUNT)),\
 			NAME##_TOP_LAYER	= (NAME##_LAYER + (MK_EX_DANMAKU_SUBLAYER_COUNT))
-		
+
 		#define MK_EX_DANMAKU_LAYER_CUSTOM(NAME, INDEX)\
 			NAME##_BOTTOM_LAYER = (INDEX),\
 			NAME##_LAYER		= (NAME##_BOTTOM_LAYER + (MK_EX_DANMAKU_SUBLAYER_COUNT)),\
 			NAME##_TOP_LAYER	= (NAME##_LAYER + (MK_EX_DANMAKU_SUBLAYER_COUNT))
-		
+
 		#define MK_EX_DANMAKU_LAYER_WITH_OVERLAY(NAME)\
 			MK_EX_DANMAKU_LAYER(NAME),\
 			MK_EX_DANMAKU_LAYER(NAME##_OVERLAY)
@@ -44,7 +44,7 @@ namespace Makai::Ex::Game::Danmaku {
 			MK_EX_DANMAKU_LAYER(NAME##_BULLET),\
 			MK_EX_DANMAKU_LAYER(NAME##_LASER),\
 			MK_EX_DANMAKU_LAYER(NAME)
-		
+
 		#define MK_EX_DANMAKU_DUAL_LAYER(NAME, TYPE)\
 			TYPE(NAME##1),\
 			TYPE(NAME##2)
@@ -80,7 +80,7 @@ namespace Makai::Ex::Game::Danmaku {
 		namespace GJK = CTL::Ex::Collision::GJK;
 		namespace C2D = CTL::Ex::Collision::C2D;
 	}
-	
+
 	/// @brief Collision layer defaults.
 	namespace Collision::Layer {
 		/// @brief Player layer.
@@ -108,9 +108,9 @@ namespace Makai::Ex::Game::Danmaku {
 
 		/// @brief Returns the collision layer as its name.
 		/// @param layer Layer to get name for.
-		/// @return Layer name, or `UNKNOWN`.
-		constexpr String asName(uint16 const layer) {
-			#define MKEX_DMK_LAYER_NAME_CASE(LAYER) case LAYER: return #LAYER
+		/// @return Layer name, or `null`.
+		constexpr Nullable<String> asName(uint16 const layer) {
+			#define MKEX_DMK_LAYER_NAME_CASE(LAYER) case LAYER: return String(#LAYER)
 			switch (layer) {
 				MKEX_DMK_LAYER_NAME_CASE(PLAYER);
 				MKEX_DMK_LAYER_NAME_CASE(PLAYER_BULLET);
@@ -124,7 +124,7 @@ namespace Makai::Ex::Game::Danmaku {
 				MKEX_DMK_LAYER_NAME_CASE(ITEM);
 				MKEX_DMK_LAYER_NAME_CASE(BULLET_ERASER);
 			}
-			return "UNKNOWN";
+			return null;
 			#undef MKEX_DMK_LAYER_NAME_CASE
 		}
 	}
@@ -133,7 +133,7 @@ namespace Makai::Ex::Game::Danmaku {
 	namespace Collision::Mask {
 		/// @brief Collision mask type.
 		using MaskType = Makai::Collision::C2D::LayerMask;
-		
+
 		/// @brief Player entity mask.
 		constexpr MaskType	PLAYER			= 1u << (0 + 0*8);
 		/// @brief Player bullet mask.
@@ -173,7 +173,7 @@ namespace Makai::Ex::Game::Danmaku {
 		constexpr MaskType ENEMY_COLLISION			= PLAYER_MASK							;
 		/// @brief Objects that can interact with items.
 		constexpr MaskType ITEM_COLLISION			= PLAYER_GRAZEBOX	| PLAYER_ITEMBOX	;
-		
+
 		/// @brief Objects that enemy attacks can interact with.
 		constexpr MaskType ENEMY_ATTACK_COLLISION	= PLAYER	| PLAYER_GRAZEBOX	| PLAYER_ITEMBOX	;
 		/// @brief Objects player attacks can interact with.

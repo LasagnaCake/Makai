@@ -3105,9 +3105,29 @@ ATransformer::Result NullDecay::transform(Context& context, Node::Instance const
 ATransformer::Result Evaluation::transform(Context& context, Node::Instance const& node) {
 	ATransformer::Result result;
 	if (node->base.text == "for") {
-		// TODO: eval-for expressions
-		context.error("[eval for] expressions are currently unimplemented!");
-		return {};
+		auto const expr = context.getExpression(node->middle);
+		if (expr.type != context.metaInfoType())
+			context.error("Value is not meta!", node->middle);
+		String const id = expr.direct.getString();
+		if (id.firstOf("ast/node@") == -1)
+			context.error("Value is not of an expression!", node->middle);
+		if (!context.symbols.expandAfter.contains(id))
+			context.error("Somehow, this expression could not be found!", node->middle);
+		auto const decl = context.evaluate(context.symbols.expandAfter[id]->interject);
+		decltype(decl->children) children;
+		if (decl->children.empty())
+			children.pushBack(decl);
+		else children.appendBack(decl->children);
+		auto path = context.pathOf(node->leftSide);
+		UTF8String vdecl = "@[Direct, Const] " + path.join() + " := <::>";
+		auto& var = *context.getExpression(context.evaluate(vdecl)).scope->variable;
+		for (auto& child: children) {
+			auto const chid = ("ast/node@" + child->name()).toString();
+			context.symbols.expandAfter[chid] = child;
+			var.compile(chid);
+			result = context.getExpression(context.evaluate(node->rightSide->interject));
+		}
+		return result;
 	}
 	if (node->value.isString())
 		return context.getExpression(context.evaluate(node->value.getString()));
