@@ -6,7 +6,7 @@
 namespace Makai {
 	/// @brief Supplied main() structure.
 	struct AMain {
-		using LogLevel = IO::LogLevel;
+		using LogLevel = IO::Logger::Level;
 
 		LogLevel logLevel = LogLevel::LL_CRITICAL;
 

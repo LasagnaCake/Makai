@@ -1,7 +1,6 @@
 #ifndef CTL_EX_CONTAINER_GROUPS_H
 #define CTL_EX_CONTAINER_GROUPS_H
 
-#include "../../ctl/io/console.hpp"
 #include "../../ctl/exnamespace.hpp"
 #include "../../ctl/typetraits/traits.hpp"
 #include "../../ctl/templates.hpp"
@@ -121,7 +120,7 @@ public:
 	constexpr IdentifierListType all() const {
 		return groups.keys();
 	}
-	
+
 	/// @brief Returns an iterator to the beginning of the collection.
 	/// @return Iterator to beginning of collection.
 	constexpr auto begin()			{return groups.begin();		}

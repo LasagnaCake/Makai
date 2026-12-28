@@ -7,7 +7,7 @@
 CTL_NAMESPACE_BEGIN
 
 // C-Style file wrapper.
-using CPipe = CStream<CFileAdapter>;
+using CFile = CStream<CFileHandler>;
 
 inline CFile& cin() {
 	static CFile file{stdin};

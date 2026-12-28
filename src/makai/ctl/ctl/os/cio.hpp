@@ -6,52 +6,43 @@
 
 CTL_NAMESPACE_BEGIN
 
-struct ICAdaptor {
-	virtual ref<FILE> open(cstring const path, cstring const mode)	= 0;
-	virtual bool close(ref<FILE> const stream)						= 0;
+struct ICStreamHandler {
+	constexpr virtual ref<FILE> open(cstring const path, cstring const mode)	= 0;
+	constexpr virtual bool close(ref<FILE> const stream)						= 0;
 
-	virtual ~ICAdaptor() {}
+	constexpr ICStreamHandler() {}
 
-	constexpr ICAdaptor(ICAdaptor&&)		= delete;
-	constexpr ICAdaptor(ICAdaptor const&)	= delete;
+	virtual ~ICStreamHandler() {}
 
-	constexpr ICAdaptor& operator=(ICAdaptor&&)			= delete;
-	constexpr ICAdaptor& operator=(ICAdaptor const&)	= delete;
+	constexpr ICStreamHandler(ICStreamHandler&&)		= delete;
+	constexpr ICStreamHandler(ICStreamHandler const&)	= delete;
 
-	template <Type::Subclass<ICAdaptor> T>
-	constexpr static ICAdaptor& instance() {
-		static T cio{};
+	constexpr ICStreamHandler& operator=(ICStreamHandler&&)			= delete;
+	constexpr ICStreamHandler& operator=(ICStreamHandler const&)	= delete;
+
+	template <Type::Subclass<ICStreamHandler> T>
+	static ICStreamHandler& instance() {
+		static T cio;
 		return cio;
 	}
 };
 
-struct CFileAdaptor: ICAdaptor {
-	ref<FILE> open(cstring const path, cstring const mode) override {
-		return fopen(path, mode);
-	}
-
-	virtual bool close(ref<FILE> const stream) {
-		return fclose(stream) != -1;
-	}
+template <auto OPEN = fopen, auto CLOSE = fclose>
+struct CStreamHandler: ICStreamHandler {
+	ref<FILE> open(cstring const path, cstring const mode) override final	{return OPEN(path, mode);		}
+	bool close(ref<FILE> const stream) override final						{return CLOSE(stream) != -1;	}
 };
 
-struct CPipeAdaptor: ICAdaptor {
-	ref<FILE> open(cstring const path, cstring const mode) override {
-		return popen(path, mode);
-	}
-
-	virtual bool close(ref<FILE> const stream) {
-		return pclose(stream) != -1;
-	}
-};
+using CFileHandler = CStreamHandler<fopen, fclose>;
+using CPipeHandler = CStreamHandler<popen, pclose>;
 
 namespace Base {
 	// C-Style stream wrapper.
 	struct CStream {
-		constexpr CStream(ICAdaptor& cio): cio(cio) {}
+		constexpr CStream(ICStreamHandler& cio): cio(cio) {}
 
-		constexpr CStream(ICAdaptor& cio, cstring const path, cstring const mode): cio(cio)	{open(path, mode);	}
-		constexpr CStream(ICAdaptor& cio, ref<FILE> const stream): cio(cio)					{open(stream);		}
+		constexpr CStream(ICStreamHandler& cio, cstring const path, cstring const mode): cio(cio)	{open(path, mode);	}
+		constexpr CStream(ICStreamHandler& cio, ref<FILE> const stream): cio(cio)					{open(stream);		}
 
 		constexpr CStream(CStream&&)		= delete;
 		constexpr CStream(CStream const&)	= delete;
@@ -145,7 +136,7 @@ namespace Base {
 		}
 
 	private:
-		ICAdaptor& cio;
+		ICStreamHandler& cio;
 		ref<FILE> stream = nullptr;
 		bool managed = false;
 	};
@@ -153,11 +144,11 @@ namespace Base {
 
 using BaseCStream = Base::CStream;
 
-template <Type::Subclass<ICAdaptor> T>
+template <Type::Subclass<ICStreamHandler> T>
 struct CStream: Base::CStream {
-	constexpr CStream(): CStream(ICAdaptor::instance<T>()) {}
-	constexpr CStream(cstring const path, cstring const mode): CStream(ICAdaptor::instance<T>(), path, mode)	{}
-	constexpr CStream(ref<FILE> const stream): CStream(ICAdaptor::instance<T>(), stream)						{}
+	constexpr CStream(): Base::CStream(ICStreamHandler::instance<T>()) {}
+	constexpr CStream(cstring const path, cstring const mode): Base::CStream(ICStreamHandler::instance<T>(), path, mode)	{}
+	constexpr CStream(ref<FILE> const stream): Base::CStream(ICStreamHandler::instance<T>(), stream)						{}
 };
 
 CTL_NAMESPACE_END

@@ -7,7 +7,7 @@
 CTL_NAMESPACE_BEGIN
 
 // C-Style pipe wrapper.
-using CPipe = CStream<CPipeAdapter>;
+using CPipe = CStream<CPipeHandler>;
 
 inline CPipe& pin() {
 	static CPipe file{stdin};

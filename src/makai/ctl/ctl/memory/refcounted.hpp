@@ -24,21 +24,21 @@ namespace MX::RCM {
 	[[nodiscard, gnu::nonnull(1)]]
 	pointer acquire(pointer px) {
 		if (!px) return px;
-		px = (ref<Header>)(px-sizeof(Header));
-		++px->refs;
-		return (pointer)(++px);
+		auto ph = (ref<Header>)(px-sizeof(Header));
+		++ph->refs;
+		return px;
 	}
 
 	[[nodiscard, gnu::nonnull(1)]]
-	pointer release(pointer px) {
+	pointer release(pointer& px) {
 		if (!px) return px;
-		px = (ref<Header>)(px-sizeof(Header));
-		--px->refs;
-		if (!px->refs) {
+		auto ph = (ref<Header>)(px-sizeof(Header));
+		--ph->refs;
+		if (!ph->refs) {
 			free(px);
-			return nullptr;
+			return (px = nullptr);
 		}
-		return (pointer)(++px);
+		return px;
 	}
 }
 
