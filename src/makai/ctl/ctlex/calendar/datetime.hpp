@@ -297,7 +297,7 @@ struct DateTime {
 	constexpr DateTime& addYears(int64 const years) {
 		uint64 i = (years < 0 ? -years : years);
 		uint64 curYear = year();
-		while (years != 0) {
+		while (i != 0) {
 			if (years < 0) {
 				time -= years * (isLeap(curYear) ? 366 : 365) * SECONDS_IN_DAY;
 				--curYear;
