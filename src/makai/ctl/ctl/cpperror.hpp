@@ -100,7 +100,7 @@ namespace {
 	requires requires (T t) {
 		{t.c_str()} -> Type::Convertible<const char*>;
 	} {
-		return value.c_str;
+		return value.c_str();
 	}
 }
 
@@ -185,7 +185,7 @@ public:
 		ConstReferenceType info			= "none",
 		ConstReferenceType callerInfo	= "none"
 	) noexcept:
-		BaseType(strlit(message)),
+		BaseType(""),
 		type(type),
 		message(message),
 		file(file),
@@ -249,8 +249,7 @@ public:
 	/// @param type Report format type. By default, it is XML.
 	/// @return Detailed report.
 	DataType report(ReportType const type = ReportType::ERT_XML) const noexcept {
-		auto const base = "!!! AN ERROR HAS OCCURRED !!!\n\n";
-		return base + toString(type);
+		return toString(type);
 	}
 
 	/// @brief Generates a detailed report of the exception as a given format-compatible string.
@@ -289,13 +288,13 @@ public:
 		DataType result = (
 			"{\n"
 			"  type " + type + "\n"
-			"  what \"" + message + "\"\n"
-			"  detail \"" + info + "\"\n"
+			"  what `" + message + "`\n"
+			"  detail `" + info + "`\n"
 			"  source {\n"
 			"    caller " + caller + "\n"
-			"    file \"" + file + "\"\n"
+			"    file `" + file + "`\n"
 			"    line " + line + "\n"
-			"    detail \"" + callerInfo + "\"\n"
+			"    detail `" + callerInfo + "`\n"
 			"  }\n"
 			"}"
 		);

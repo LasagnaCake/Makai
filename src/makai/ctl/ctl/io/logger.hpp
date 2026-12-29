@@ -3,9 +3,11 @@
 
 #include "../namespace.hpp"
 #include "../meta/fold.hpp"
-#include "../cpperror.hpp"
-#include "../interface/core.hpp"
 #include "../os/cfile.hpp"
+#include "../container/strings/string.hpp"
+#include "../container/function.hpp"
+#include "../container/nullable.hpp"
+#include "ansi.hpp"
 
 CTL_NAMESPACE_BEGIN
 
@@ -21,14 +23,18 @@ namespace IO {
 			LL_CRITICAL,
 		};
 
+		struct Config {
+			Nullable<Acquisition<String>> time;
+		};
+
 		constexpr static String asLevelText(Level const log) {
 			switch (log) {
 				using enum Level;
-				case LL_DEBUG:		return "!> [ LOG::<DEBUG> ]";
-				case LL_INFO:		return "!> [ LOG::<INFO> ]";
-				case LL_WARNING:	return "!> [ LOG::<WARN> ]";
-				case LL_ERROR:		return "!> [ LOG::<ERROR> ]";
-				case LL_CRITICAL:	return "!> [ LOG::<CRITICAL> ]";
+				case LL_DEBUG:		return "!> " + *ANSI::MAGENTA + "[: DEBUG :]" + *ANSI::NONE;
+				case LL_INFO:		return "!> " + *ANSI::BLUE + "[: INFO :]" + *ANSI::NONE;
+				case LL_WARNING:	return "!> " + *ANSI::YELLOW + "[: WARN :]" + *ANSI::NONE;
+				case LL_ERROR:		return "!> " + *ANSI::RED + "[: ERROR :]" + *ANSI::NONE;
+				case LL_CRITICAL:	return "!> " + *ANSI::UH_OH + "[: CRITICAL :]" + *ANSI::NONE;
 				default:
 				case LL_NONE:		return "";
 			}
@@ -36,6 +42,7 @@ namespace IO {
 
 		BaseCStream& out;
 		Level level = Level::LL_CRITICAL;
+		Config config;
 
 		void write(cstring const data, usize const size) {
 			cout().tryWrite(data, size);
@@ -62,7 +69,7 @@ namespace IO {
 		constexpr void log(Level const lvl, TArgs const&... args) const
 	 	requires (sizeof...(TArgs) > 0) {
 			if (level == Level::LL_NONE) write(args...);
-			if (lvl > level) write(asLevelText(lvl), " :: ", args...);
+			if (lvl > level) write((config.time ? config.time.value().invoke() + " " : String()), asLevelText(lvl), " :: ", args...);
 		}
 
 		template <Level LEVEL, class... TArgs>

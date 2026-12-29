@@ -25,7 +25,12 @@ namespace Makai {
 		virtual ~AMain() {}
 
 		virtual IO::Logger& logger() const {
-			return IO::Logger::console();
+			static auto& log = [] {
+				auto log = IO::Logger::console();
+				log.config.time = log.config.time.some([] {
+					return "[ " + DateTime::now().toISOString() + " ] ";
+				});
+			} ();
 		}
 
 		/// @brief Prints a string of text to the command-line.
@@ -54,8 +59,7 @@ namespace Makai {
 		template <class... TArgs>
 		constexpr void log(LogLevel const level, TArgs const&... args) const
 	 	requires (sizeof...(TArgs) > 0) {
-			if (logLevel == LogLevel::LL_NONE) write(args...);
-			if (level > logLevel) logger().log(asLogName(level), " :: ", args...);
+			logger().log(level, args...);
 		}
 
 		/// @brief Prints a series of values to the command line.
@@ -98,17 +102,15 @@ namespace Makai {
 			#ifndef MAKAILIB_MAIN_NO_POPUPS
 			if (showDialogOnError)
 				Makai::Popup::showError(e.report());
-			else
 			#endif
-				writeLine(e.report());
+			logLine<LogLevel::LL_CRITICAL>("\n", e.report());
 			return -1;
 		} catch (Makai::Exception const& e) {
 			#ifndef MAKAILIB_MAIN_NO_POPUPS
 			if (showDialogOnError)
 				Makai::Popup::showError(e.what());
-			else
 			#endif
-				writeLine(e.what());
+			logLine<LogLevel::LL_CRITICAL>("\n", e.what());
 			return -1;
 		}
 
@@ -118,20 +120,6 @@ namespace Makai {
 			Makai::CLI::Parser parser{static_cast<usize>(argc), argv};
 			TApp app{parser};
 			return app.main();
-		}
-
-	private:
-		constexpr static String asLogName(LogLevel const log) {
-			switch (log) {
-				using enum LogLevel;
-				case LL_DEBUG:		return "!> [ LOG::<DEBUG> ]";
-				case LL_INFO:		return "!> [ LOG::<INFO> ]";
-				case LL_WARNING:	return "!> [ LOG::<WARN> ]";
-				case LL_ERROR:		return "!> [ LOG::<ERROR> ]";
-				case LL_CRITICAL:	return "!> [ LOG::<CRITICAL> ]";
-				default:
-				case LL_NONE:		return "";
-			}
 		}
 	};
 }

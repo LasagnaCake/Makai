@@ -6,6 +6,7 @@
 #define NDEBUG
 #endif
 
+#include "compat/ctl.hpp"
 #include "core/core.hpp"
 #include "data/data.hpp"
 #include "parser/parser.hpp"

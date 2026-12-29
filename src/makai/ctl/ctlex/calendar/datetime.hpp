@@ -63,7 +63,7 @@ struct DateTime {
 
 		/// @brief Converts the time stamp to an ISO string.
 		/// @return Stamp as ISO string.
-		String toString() const {
+		constexpr String toString() const {
 			String dt;
 			dt += ::CTL::toString(year)		+ "-";
 			dt += ::CTL::toString(month)	+ "-";
@@ -122,13 +122,13 @@ struct DateTime {
 	/// @brief Returns the datetime's minute.
 	/// @return Minute.
 	constexpr uint8 minute() const {
-		return (Cast::as<uint64>(time / 60) % 60) + (time < 0 ? 60 : 0);
+		return (Cast::as<uint64>(time / SECONDS_IN_MINUTE) % 60) + (time < 0 ? 60 : 0);
 	}
 
 	/// @brief Returns the datetime's hour.
 	/// @return Hour.
 	constexpr uint8 hour() const {
-		return (Cast::as<uint64>(time / 360) % 24) + (time < 0 ? 24 : 0);
+		return (Cast::as<uint64>(time / SECONDS_IN_HOUR) % 24) + (time < 0 ? 24 : 0);
 	}
 
 	/// @brief Returns the datetime's day of the month.

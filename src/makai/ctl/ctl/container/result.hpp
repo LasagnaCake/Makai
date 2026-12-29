@@ -19,8 +19,6 @@ public Typed<TData>,
 public Defaultable<TData>,
 public Ordered {
 public:
-	static_assert(Type::Different<TData, TError>, "TError type and TData must be different!");
-
 	using Typed				= Typed<TData>;
 	using SelfIdentified	= SelfIdentified<Result<TData, TError>>;
 
@@ -41,7 +39,7 @@ public:
 	using ValueFunctionType = Decay::AsFunction<void(ConstReferenceType)>;
 
 	/// @brief Whether `TError` can be implicitly convertible to `TData`.
-	constexpr static bool IMPLICIT = Type::Convertible<TError, TData>;
+	constexpr static bool IMPLICIT = Type::CanBecome<TError, TData>;
 
 	/// @brief Empty constructor (deleted).
 	constexpr Result() = delete;
@@ -268,6 +266,20 @@ public:
 		if (!ok())
 			throw Error::NonexistentValue("Value is not set!", CTL_CPP_PRETTY_SOURCE);
 		return &result.value;
+	}
+
+	constexpr static SelfType success(DataType const& value) {
+		SelfType r;
+		r.result.value = value;
+		r.state = ResultState::RS_OK;
+		return r;
+	}
+
+	constexpr static SelfType failure(ErrorType const& err) {
+		SelfType r;
+		r.result.error = err;
+		r.state = ResultState::RS_ERROR;
+		return r;
 	}
 
 	/// @brief Destructor.

@@ -84,6 +84,14 @@ namespace ANSI {
 			out += ::CTL::toString(color, ";");
 			return out + "m";
 		}
+
+		constexpr String operator*() const {
+			return toString();
+		}
+
+		constexpr String operator()() const {
+			return toString();
+		}
 	};
 
 	constexpr Code::Format operator|(Code::Format const a, Code::Format const b) {
@@ -100,8 +108,31 @@ namespace ANSI {
 
 	constexpr Code const NONE = Code{};
 
+	constexpr Code const BOLD		= Code{.format = Code::Format::ACF_BOLD			};
+	constexpr Code const BLINK		= Code{.format = Code::Format::ACF_BLINK		};
+
+	constexpr Code const BLACK		= Code{.text = Code::Color::ACC_BLACK			};
+	constexpr Code const RED		= Code{.text = Code::Color::ACC_LIGHT_RED		};
+	constexpr Code const GREEN		= Code{.text = Code::Color::ACC_LIGHT_GREEN		};
+	constexpr Code const YELLOW		= Code{.text = Code::Color::ACC_LIGHT_YELLOW	};
+	constexpr Code const BLUE		= Code{.text = Code::Color::ACC_LIGHT_BLUE		};
+	constexpr Code const MAGENTA	= Code{.text = Code::Color::ACC_LIGHT_MAGENTA	};
+
+	constexpr Code const BG_BLACK	= Code{.bg = Code::Color::ACC_BLACK				};
+	constexpr Code const BG_RED		= Code{.bg = Code::Color::ACC_LIGHT_RED			};
+	constexpr Code const BG_GREEN	= Code{.bg = Code::Color::ACC_LIGHT_GREEN		};
+	constexpr Code const BG_YELLOW	= Code{.bg = Code::Color::ACC_LIGHT_YELLOW		};
+	constexpr Code const BG_BLUE	= Code{.bg = Code::Color::ACC_LIGHT_BLUE		};
+	constexpr Code const BG_MAGENTA	= Code{.bg = Code::Color::ACC_LIGHT_MAGENTA		};
+
+	constexpr Code const UH_OH = Code{
+		.format	= Code::Format::ACF_BOLD | Code::Format::ACF_BLINK,
+		.text	= Code::Color::ACC_BLACK,
+		.bg		= Code::Color::ACC_LIGHT_RED
+	};
+
 	constexpr String format(String const& str, Code const& code) {
-		return code.toString() + str + NONE.toString();
+		return code() + str + *NONE;
 	}
 
 	template <Code C>
