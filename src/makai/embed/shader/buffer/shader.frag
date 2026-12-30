@@ -89,12 +89,14 @@ uniform float	rainbowPolarShift	= 0;
 // [ BLURRING EFFECT ]
 uniform bool	useBlur			= false;
 uniform vec2	blurStrength	= vec2(0.0005);
+uniform uvec2	blurKernel		= vec2(1, 1);
 
 // [ OUTLINE EFFECT ]
 uniform bool	useOutline				= false;
 uniform vec2	outlineSize				= vec2(0.01);
 uniform vec4	outlineColor			= vec4(1);
 uniform bool	outlineRelativeAlpha	= true;
+uniform uvec2	outlineKernel			= vec2(1, 1);
 
 // [ NOISE EFFECT ]
 uniform bool	useNoise				= false;
@@ -203,28 +205,33 @@ vec4 applyRainbow(vec4 color, vec2 coords) {
 	return vec4(rainbow.xyz, color.w);
 }
 
+// Integrals...
+vec4 dogShitBlur(vec2 uv) {
+	vec2 ks = 1.0 / (vec2(blurKernel) * 2 + 1);
+	vec4 pixel = texture(screen, uv);
+	for (float x = 0; x < 1; x += ks.x)
+		for (float y = 0; y < 1; y += ks.x)
+			pixel += texture(screen, fma(fma(vec2(x, y), vec2(2), vec2(-0.5)), blurStrength, uv));
+	return pixel / ks;
+}
+
 vec4 getPixelColor(vec2 uv) {
 	if (!useBlur) return texture(screen, uv);
-	return (
-		4 * texture(screen, uv) +
-		texture(screen, uv + vec2(blurStrength.x - 0.5, blurStrength.y + 0.5)) +
-		texture(screen, uv - vec2(blurStrength.x + 0.5, blurStrength.y + 0.5)) +
-		texture(screen, uv + vec2(blurStrength.x - 0.5, blurStrength.y - 0.5)) +
-		texture(screen, uv - vec2(blurStrength.x + 0.5, blurStrength.y - 0.5))
-	) * (1.0/8.0);
+	return dogShitBlur(uv);
+}
+
+// Integrals...
+float dogShitOutline(vec2 uv, vec2 size) {
+	vec2 ks = 1.0 / (vec2(outlineKernel) * 2 + 1);
+	float out = 0;
+	for (float x = 0; x < 1; x += ks.x)
+		for (float y = 0; y < 1; y += ks.x)
+			pixel += texture(screen, fma(fma(vec2(x, y), vec2(2), vec2(-0.5)), size, uv)).a;
+	return pixel / ks;
 }
 
 float getOutlineValue(vec2 uv, vec2 oSize) {
-	vec2 size = oSize / screenScale;
-	float outline =
-		texture(screen, uv + vec2(-size.x, 0)).a
-	+	texture(screen, uv + vec2(0, size.y)).a
-	+	texture(screen, uv + vec2(size.x, 0)).a
-	+	texture(screen, uv + vec2(0, -size.y)).a
-	+	texture(screen, uv + vec2(-size.x, size.y)).a
-	+	texture(screen, uv + vec2(size.x, size.y)).a
-	+	texture(screen, uv + vec2(-size.x, -size.y)).a
-	+	texture(screen, uv + vec2(size.x, -size.y)).a;
+	float outline = dogShitOutline(uv, oSize / screenScale);
 	if (outlineRelativeAlpha) return min(outline, 1.0);
 	else return (outline > 0.0) ? 1.0 : 0.0;
 }
@@ -237,17 +244,13 @@ vec2 angleV2(float angle) {
 	return vec2(sin(angle), cos(angle));
 }
 
-vec2 normalTo(vec2 vec) {
-	return angleV2(angleTo(vec));
-}
-
 vec2 polarWarp(out float pfac) {
 	vec2 target = (getCorrectCoords(polarWarpPosition) - gl_FragCoord.xy);
 	float distance = clamp(1 - length(target) / (polarWarpSize * pixelVU.y), 0, 1);
 	pfac = distance;
 	if (polarWarpFishEye)
 		distance = sin(distance * PI);
-	vec2 offset = normalTo(target);
+	vec2 offset = normalize(target);
 	return (offset * distance) * (polarWarpStrength * 0.01);
 }
 
@@ -448,9 +451,7 @@ void main() {
 	// Screen polar distortion
 	vec2 pwarp = vec2(0);
 	float pfac = 0;
-	if (usePolarWarp) {
-		pwarp = polarWarp(pfac);
-	}
+	if (usePolarWarp) pwarp = polarWarp(pfac);
 
 	// Screen texture warping
 	vec2 warp = vec2(0);
