@@ -39,6 +39,8 @@ struct DateTime {
 
 	/// @brief How many seconds are in a minute.
 	constexpr static uint64 SECONDS_IN_MINUTE	= 60;
+	/// @brief How many seconds are in a minute.
+	constexpr static uint64 SECONDS_IN_MINUTE	= 60;
 	/// @brief How many seconds are in an hour.
 	constexpr static uint64 SECONDS_IN_HOUR		= SECONDS_IN_MINUTE * 360;
 	/// @brief How many seconds are in a day.
@@ -46,10 +48,21 @@ struct DateTime {
 	/// @brief How many seconds are in a week.
 	constexpr static uint64 SECONDS_IN_WEEK		= SECONDS_IN_DAY * 7;
 
+	/// @brief How many seconds are in a minute.
+	constexpr static uint64 MILLISECONDS_IN_SECOND	= 1000;
+	/// @brief How many seconds are in a minute.
+	constexpr static uint64 MILLISECONDS_IN_MINUTE	= SECONDS_IN_MINUTE * MILLISECONDS_IN_SECOND;
+	/// @brief How many seconds are in an hour.
+	constexpr static uint64 MILLISECONDS_IN_HOUR	= SECONDS_IN_HOUR * MILLISECONDS_IN_SECOND;
+	/// @brief How many seconds are in a day.
+	constexpr static uint64 MILLISECONDS_IN_DAY		= SECONDS_IN_DAY * MILLISECONDS_IN_SECOND;
+	/// @brief How many seconds are in a week.
+	constexpr static uint64 MILLISECONDS_IN_WEEK	= SECONDS_IN_WEEK * MILLISECONDS_IN_SECOND;
+
 	/// @brief Time stamp.
 	struct Stamp {
 		/// @brief Year.
-		int64	year		= 0;
+		int64	year:	32	= 0;
 		/// @brief Month.
 		uint64	month:	4	= 0;
 		/// @brief Day.
@@ -60,6 +73,8 @@ struct DateTime {
 		uint64	minute:	6	= 0;
 		/// @brief Second.
 		uint64	second:	6	= 0;
+		/// @brief Millisecond.
+		uint64	millis:	7	= 0;
 
 		/// @brief Converts the time stamp to an ISO string.
 		/// @return Stamp as ISO string.
@@ -70,7 +85,8 @@ struct DateTime {
 			dt += ::CTL::toString(day)		+ "T";
 			dt += ::CTL::toString(hour)		+ ":";
 			dt += ::CTL::toString(minute)	+ ":";
-			dt += ::CTL::toString(second)	+ "Z";
+			dt += ::CTL::toString(second)	+ ".";
+			dt += ::CTL::toString(millis)	+ "Z";
 			return dt;
 		}
 	};
@@ -90,24 +106,29 @@ struct DateTime {
 	/// @param year Date year.
 	/// @param month Date month.
 	/// @param day Date day.
-	/// @param year Time hour.
-	/// @param month Time minute.
-	/// @param day Time second.
+	/// @param hour Time hour.
+	/// @param minute Time minute.
+	/// @param second Time second.
+	/// @param second Time millis.
 	constexpr explicit DateTime(
 		int32 const year,
 		uint8 const month,
 		uint8 const day,
 		uint8 const hour,
 		uint8 const minute,
-		uint8 const second
+		uint8 const second,
+		uint8 const millis
 	): DateTime(year, month, day) {
-		time += (hour % 60) * SECONDS_IN_HOUR + (minute % 60) * SECONDS_IN_MINUTE + (second % 60);
+		time += (hour % 60) * MILLISECONDS_IN_HOUR;
+		time += (minute % 60) * MILLISECONDS_IN_MINUTE;
+		time += (second % 60) * MILLISECONDS_IN_SECOND;
+		time += millis
 	}
 
 	/// @brief Constructs the object from a datetime stamp.
 	/// @param stamp Date time stamp.
 	constexpr DateTime(Stamp const& time):
-		DateTime(time.year, time.month, time.day, time.hour, time.minute, time.second) {}
+		DateTime(time.year, time.month, time.day, time.hour, time.minute, time.second, time.millis) {}
 
 	/// @brief Constructs the object from a UNIX timestamp.
 	/// @param stamp UNIX timestamp.
@@ -122,13 +143,13 @@ struct DateTime {
 	/// @brief Returns the datetime's minute.
 	/// @return Minute.
 	constexpr uint8 minute() const {
-		return (Cast::as<uint64>(time / SECONDS_IN_MINUTE) % 60) + (time < 0 ? 60 : 0);
+		return (Cast::as<uint64>(time / MILLISECONDS_IN_MINUTE) % 60) + (time < 0 ? 60 : 0);
 	}
 
 	/// @brief Returns the datetime's hour.
 	/// @return Hour.
 	constexpr uint8 hour() const {
-		return (Cast::as<uint64>(time / SECONDS_IN_HOUR) % 24) + (time < 0 ? 24 : 0);
+		return (Cast::as<uint64>(time / MILLISECONDS_IN_HOUR) % 24) + (time < 0 ? 24 : 0);
 	}
 
 	/// @brief Returns the datetime's day of the month.
@@ -196,13 +217,13 @@ struct DateTime {
 	/// @brief Returns the datetime's second of the hour.
 	/// @return Year day.
 	constexpr uint16 hoursec() const {
-		return (Cast::as<uint64>(time) % SECONDS_IN_HOUR) + (time < 0 ? SECONDS_IN_HOUR : 0);
+		return (Cast::as<uint64>(time) % MILLISECONDS_IN_HOUR) + (time < 0 ? MILLISECONDS_IN_HOUR : 0);
 	}
 
 	/// @brief Returns the datetime's second of the day.
 	/// @return Year day.
 	constexpr uint16 daysec() const {
-		return (Cast::as<uint64>(time) % SECONDS_IN_DAY) + (time < 0 ? SECONDS_IN_DAY : 0);
+		return (Cast::as<uint64>(time) % MILLISECONDS_IN_DAY) + (time < 0 ? MILLISECONDS_IN_DAY : 0);
 	}
 
 	/// @brief Returns the datetime as a stamp.
@@ -218,10 +239,16 @@ struct DateTime {
 		};
 	}
 
-	/// @brief Returns the datetime as a UNIX timestamp.
-	/// @return Datetime as UNIX timestamp.
+	/// @brief Returns the datetime as a UNIX timestamp (milliseconds).
+	/// @return Datetime as UNIX timestamp (milliseconds).
 	constexpr int64 toUnix() const {
 		return time;
+	}
+
+	/// @brief Returns the datetime as a UNIX timestamp.
+	/// @return Datetime as UNIX timestamp.
+	constexpr int64 toUnixSeconds() const {
+		return time / MILLISECONDS_IN_SECOND;
 	}
 
 	/// @brief Returns the datetime as an ISO string.
@@ -248,7 +275,7 @@ struct DateTime {
 		addYears(other.year());
 		addMonths(other.month());
 		addDays(other.day());
-		time += other.time % SECONDS_IN_DAY + (other.time < 0 ? SECONDS_IN_DAY : 0);
+		time += other.time % MILLISECONDS_IN_DAY + (other.time < 0 ? MILLISECONDS_IN_DAY : 0);
 		return *this;
 	}
 
@@ -256,27 +283,32 @@ struct DateTime {
 		addYears(-other.year());
 		addMonths(-other.month());
 		addDays(-other.day());
-		time -= other.time % SECONDS_IN_DAY + (other.time < 0 ? SECONDS_IN_DAY : 0);
+		time -= other.time % MILLISECONDS_IN_DAY + (other.time < 0 ? MILLISECONDS_IN_DAY : 0);
+		return *this;
+	}
+
+	constexpr DateTime& addMilliseconds(int64 const millis) {
+		time += millis;
 		return *this;
 	}
 
 	constexpr DateTime& addSeconds(int64 const seconds) {
-		time += seconds;
+		time += seconds * MILLISECONDS_IN_SECOND;
 		return *this;
 	}
 
 	constexpr DateTime& addMinutes(int64 const minutes) {
-		time += minutes * 60;
+		time += minutes * MILLISECONDS_IN_MINUTE;
 		return *this;
 	}
 
 	constexpr DateTime& addHours(int64 const hours) {
-		time += hours * SECONDS_IN_HOUR;
+		time += hours * MILLISECONDS_IN_HOUR;
 		return *this;
 	}
 
 	constexpr DateTime& addDays(int64 const days) {
-		time += days * SECONDS_IN_DAY;
+		time += days * MILLISECONDS_IN_DAY;
 		return *this;
 	}
 
@@ -286,9 +318,9 @@ struct DateTime {
 		addYears(years);
 		while (m > 0) {
 			if (month() == 2)
-				time += (isLeapYear() ? 29 : 28) * SECONDS_IN_DAY * (months < 0 ? -1 : 1);
+				time += (isLeapYear() ? 29 : 28) * MILLISECONDS_IN_DAY * (months < 0 ? -1 : 1);
 			else
-				time += ((m % 2 == 0) ? 30 : 31) * SECONDS_IN_DAY * (months < 0 ? -1 : 1);
+				time += ((m % 2 == 0) ? 30 : 31) * MILLISECONDS_IN_DAY * (months < 0 ? -1 : 1);
 			--m;
 		}
 		return *this;
@@ -299,10 +331,10 @@ struct DateTime {
 		uint64 curYear = year();
 		while (i != 0) {
 			if (years < 0) {
-				time -= years * (isLeap(curYear) ? 366 : 365) * SECONDS_IN_DAY;
+				time -= years * (isLeap(curYear) ? 366 : 365) * MILLISECONDS_IN_DAY;
 				--curYear;
 			} else {
-				time += years * (isLeap(curYear) ? 366 : 365) * SECONDS_IN_DAY;
+				time += years * (isLeap(curYear) ? 366 : 365) * MILLISECONDS_IN_DAY;
 				++curYear;
 			}
 			--i;
@@ -351,9 +383,9 @@ private:
 			auto zone = components.back().split(':');
 			int64 zoneSecs = 0;
 			if (components.size() > 0)
-				zoneSecs += toInt64(components[0]) * SECONDS_IN_HOUR;
+				zoneSecs += toInt64(components[0]) * MILLISECONDS_IN_HOUR;
 			if (components.size() > 1)
-				zoneSecs += toInt64(components[1]) * SECONDS_IN_MINUTE * CTL::Math::sign(zoneSecs);
+				zoneSecs += toInt64(components[1]) * MILLISECONDS_IN_MINUTE * CTL::Math::sign(zoneSecs);
 			if (components.size() > 2)
 				zoneSecs += toInt64(components[2]) * CTL::Math::sign(zoneSecs);
 			dt.addSeconds(zoneSecs);
@@ -365,22 +397,27 @@ private:
 				dt.addHours(toInt64(components[0]));
 			if (components.size() > 1)
 				dt.addMinutes(toInt64(components[1]));
-			if (components.size() > 2)
-				dt.addSeconds(toInt64(components[2]));
+			if (components.size() > 2) {
+				auto scomp = components[2].split('.');
+				if (scomp.size() > 0)
+					dt.addSeconds(toInt64(scomp[0]));
+				if (scomp.size() > 0)
+					dt.addMilliseconds(toInt64(scomp[1]));
+			}
 			return dt;
 		}
 	}
 
 	constexpr void buildFromDate(int64 const year, uint8 month, uint8 const day) {
-		time = ((year - 1970) * 365.25) * SECONDS_IN_DAY;
+		time = ((year - 1970) * 365.25) * MILLISECONDS_IN_DAY;
 		bool leap = isLeap(year);
 		while (--month > 0) {
 			if (month == 2)
-				time += (leap ? 29 : 28) * SECONDS_IN_DAY;
+				time += (leap ? 29 : 28) * MILLISECONDS_IN_DAY;
 			else
-				time += ((month % 2 == 0) ? 30 : 31) * SECONDS_IN_DAY;
+				time += ((month % 2 == 0) ? 30 : 31) * MILLISECONDS_IN_DAY;
 		}
-		time += (day-1) * SECONDS_IN_DAY;
+		time += (day-1) * MILLISECONDS_IN_DAY;
 	}
 
 	constexpr static bool isLeap(uint64 const year) {
@@ -388,7 +425,7 @@ private:
 	}
 
 	constexpr int64 offset() const {
-		return time / 86400 + 719468;
+		return (time / 1000) / 86400 + 719468;
 	}
 
 	constexpr int64 era() const {
