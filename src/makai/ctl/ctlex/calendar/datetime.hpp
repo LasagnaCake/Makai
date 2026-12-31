@@ -39,8 +39,6 @@ struct DateTime {
 
 	/// @brief How many seconds are in a minute.
 	constexpr static uint64 SECONDS_IN_MINUTE	= 60;
-	/// @brief How many seconds are in a minute.
-	constexpr static uint64 SECONDS_IN_MINUTE	= 60;
 	/// @brief How many seconds are in an hour.
 	constexpr static uint64 SECONDS_IN_HOUR		= SECONDS_IN_MINUTE * 360;
 	/// @brief How many seconds are in a day.
@@ -122,7 +120,7 @@ struct DateTime {
 		time += (hour % 60) * MILLISECONDS_IN_HOUR;
 		time += (minute % 60) * MILLISECONDS_IN_MINUTE;
 		time += (second % 60) * MILLISECONDS_IN_SECOND;
-		time += millis
+		time += millis;
 	}
 
 	/// @brief Constructs the object from a datetime stamp.
