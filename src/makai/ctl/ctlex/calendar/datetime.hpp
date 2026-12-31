@@ -425,7 +425,7 @@ private:
 	}
 
 	constexpr int64 offset() const {
-		return (time / 1000) / 86400 + 719468;
+		return time / (86400 * MILLISECONDS_IN_SECOND) + 719468;
 	}
 
 	constexpr int64 era() const {
