@@ -12,7 +12,7 @@ CTL_EX_NAMESPACE_BEGIN
 /// @brief Date and time object.
 struct DateTime {
 	/// @brief Weekday.
-	enum class Weekday {
+	enum class Weekday: usize {
 		DW_SUNDAY = 1,
 		DW_MONDAY,
 		DW_TUESDAY,
@@ -22,7 +22,7 @@ struct DateTime {
 	};
 
 	/// @brief Month.
-	enum class Month {
+	enum class Month: usize {
 		DM_JANUARY = 1,
 		DM_FEBRUARY,
 		DM_MARCH,
