@@ -168,6 +168,25 @@ bool Context::hasJumpTarget(String const& name) {
 	return jumps.contains(name);
 }
 
+void Context::addStringAlias(String const& name, uint64 const& val) {
+	if (name.empty())
+		error("Missing string alias name!");
+	stringAliases[name] = val;
+}
+
+bool Context::hasStringAlias(String const& name) {
+	if (name.empty()) return false;
+	return stringAliases.contains(name);
+}
+
+uint64 Context::getStringAlias(String const& name) {
+	if (name.empty())
+		error("Missing string alias name!");
+	if (!hasStringAlias(name))
+		error("String alias does not exist!");
+	return stringAliases[name];
+}
+
 void Context::finalize() {
 	auto unmapped = jumpsToMap.keys();
 	MAKAILIB_DEBUGLN_FULL("Unmapped jump count: ", jumpsToMap.size());
@@ -465,6 +484,25 @@ static Location getConstantLocation(Context& context) {
 	context.error("Invalid constant!");
 }
 
+static Location getStringAliasLocation(Context& context) {
+	Location loc;
+	context.next();
+	auto const current = resolvePath(context);
+	if (!context.hasStringAlias(current))
+		context.error("String reference has not been declared yet!");
+	loc.source.forString.source = AV2_VLS_STRING;
+	loc.id = context.getStringAlias(current);
+	return loc;
+}
+
+static Location getStringAliasLocation(Context& context) {
+	Location loc;
+	auto const ct = context.getNext(LTS_TT_IDENTIFIER, "constant type").getString();
+	if (ct == "str")
+		return getStringAliasLocation(context);
+	else context.error("Unsupported constant!");
+}
+
 static Location getLabelLocation(Context& context) {
 	context.next();
 	auto const current = resolvePath(context);
@@ -531,6 +569,9 @@ static Location getDataLocation(Context& context) {
 		break;
 		case Type{'.'}:
 			loc = getLocal(context);
+		break;
+		case Type{'#'}:
+			loc = getNamedConstantLocation(context);
 		break;
 		case Type{'+'}:
 		case Type{'-'}:
@@ -1847,6 +1888,45 @@ static void declareBinaryInfo(Context& context) {
 	else context.error("Invalid binary declaration!");
 }
 
+static void declareStringAlias(Context& context, String const& name) {
+	if (context.hasStringAlias(name))
+		contex.error("Redeclaration of string alias!");
+	context.next();
+	switch (context.type()) {
+		case LTS_TT_SINGLE_QUOTE_STRING:
+		case LTS_TT_DOUBLE_QUOTE_STRING:
+		case LTS_TT_BACKTICK_STRING:
+		case LTS_TT_FR_SINGLE_QUOTE_STRING:
+		case LTS_TT_FR_DOUBLE_QUOTE_STRING:
+		case LTS_TT_JP_SINGLE_QUOTE_STRING:
+		case LTS_TT_JP_DOUBLE_QUOTE_STRING:
+			context.addStringAlias(decl, context.value().getString());
+		break;
+		case Token{'#'}:
+			context.addStringAlias(decl, getStringAliasLocation(context).id);
+		default:
+			context.error("Expected string here!");
+		break;
+}
+
+static void declareConstant(Context& context) {
+	context.next();
+	auto const decl = resolvePath(context);
+	context.expectNext(Type{'='});
+	switch (context.peek().type) {
+		case LTS_TT_SINGLE_QUOTE_STRING:
+		case LTS_TT_DOUBLE_QUOTE_STRING:
+		case LTS_TT_BACKTICK_STRING:
+		case LTS_TT_FR_SINGLE_QUOTE_STRING:
+		case LTS_TT_FR_DOUBLE_QUOTE_STRING:
+		case LTS_TT_JP_SINGLE_QUOTE_STRING:
+		case LTS_TT_JP_DOUBLE_QUOTE_STRING:
+			return declareStringAlias(context, name);
+		break;
+		default: context.error("Unsupported constant!");
+	}
+}
+
 static void doDeclaration(Context& context) {
 	auto const decl = context.getNext(LTS_TT_IDENTIFIER, "declaration type").getString();
 	if (decl == "hook")
@@ -1875,6 +1955,8 @@ static void doDeclaration(Context& context) {
 		declareEntry(context);
 	else if (decl == "bin")
 		declareBinaryInfo(context);
+	else if (decl == "const")
+		declareConstant(context);
 	else if (decl == "target") {
 		context.next();
 		declareJumpTarget(context);

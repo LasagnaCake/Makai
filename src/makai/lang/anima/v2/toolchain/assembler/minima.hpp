@@ -45,6 +45,10 @@ namespace Makai::Anima::V2::Toolchain::Assembler {
 			uint64 addStringLiteral(String const& val);
 			uint64 addGlobal(String const& name);
 
+			void addStringAlias(String const& name, uint64 const& val);
+			bool hasStringAlias(String const& name);
+			uint64 getStringAlias(String const& name);
+
 			void addJumpTarget(String const& name, JumpMode const mode = JumpMode::AV2_JM_TABLE_INDEX);
 			uint64 getJumpTarget(String const& name);
 			bool hasJumpTarget(String const& name);
@@ -90,6 +94,7 @@ namespace Makai::Anima::V2::Toolchain::Assembler {
 			StringList					moduleStack;
 			Dictionary<List<JumpMap>>	jumpsToMap;
 			Dictionary<uint64>			jumps;
+			Dictionary<uint64>			stringAliases;
 
 			String entry, exit;
 
