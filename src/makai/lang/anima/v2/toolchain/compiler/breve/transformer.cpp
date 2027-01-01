@@ -936,7 +936,7 @@ ATransformer::Result Return::transform(Context& context, Node::Instance const& n
 			context.error("Expected string value here!", node->leftSide);
 		context.top()->impl->writeMainLine("error");
 	}
-	return {{"move top"}, val.scope, val.type, {}, val.likelihood, nullptr, val.mayBeEmpty, val.spreaded, val.endOfBlock};
+	return {{"move top"}, val.scope, val.type, {}, val.likelihood, nullptr, val.mayBeEmpty, val.spreaded, true};
 }
 
 ATransformer::Result Exit::transform(Context& context, Node::Instance const& node) {
