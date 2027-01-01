@@ -629,6 +629,9 @@ namespace Makai::Anima::V2::Toolchain::Compiler::Breve {
 		List<Namespace::Instance> loopStack;
 		List<Function::OverloadRef> functionStack;
 
+		UTF8Dictionary<UTF8String> stringAliases;
+		UTF8Dictionary<UTF8String> byteAliases;
+
 		Namespace::Instance resolve(UTF8StringList const& path) const;
 		Namespace::Instance push(UTF8StringList const& path);
 		void pop(usize const count);
@@ -649,6 +652,9 @@ namespace Makai::Anima::V2::Toolchain::Compiler::Breve {
 		void append(Intermediate const& other);
 
 		void addSymbol(Namespace::Instance const& sym);
+
+		UTF8String createStringAlias(UTF8String const& name, UTF8String const& str);
+		UTF8String createByteAlias(UTF8String const& name, Bytes<> const& bin);
 	};
 }
 

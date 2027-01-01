@@ -359,17 +359,6 @@ ATransformer::resolve(Context& context, Node::Instance const& node, bool allowPa
 	return {path, scope};
 }
 
-Makai::UTF8StringList ATransformer::Context::createStringAlias(UTF8StringList const& name, UTF8StringList const& str) {
-	root->impl->writePreLine("@const __" + name, "= str", str);
-	return "#str:__" + name;
-}
-
-Makai::UTF8StringList ATransformer::Context::createByteAlias(UTF8StringList const& name, Bytes<> const& bin) {
-	auto const bv = "bin \"" + Makai::Convert::toBase<Makai::Convert::Base::CB_BASE64>(node->value.getBytes()) + "\"";
-	root->impl->writePreLine("@const __" + name, "=", bv);
-	return "#bin:__" + node->name();
-}
-
 bool ATransformer::Result::isCopied() const {
 	return source && Makai::Regex::contains(*source, R"re(^val(ue)?)re");
 }

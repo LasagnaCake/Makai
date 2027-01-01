@@ -330,13 +330,13 @@ Node::Instance ImportResolver::resolve(Parser& parser, Node::Instance const& lef
 	) {
 		auto const importType = parser.context.next().token().text;
 		auto const importValue = parser.nextExpression();
-		if (!(importValue->content == AV2_TANC_VALUE and importValue->value.isString()))
+		if (!(importValue->content == Node::Content::AV2_TANC_VALUE and importValue->value.isString()))
 			parser.context.error("Expected file path here!");
 		auto const path = importValue->value.getString();
 		if (!(Makai::OS::FS::exists(path) && !Makai::OS::FS::isDirectory(path)))
 			parser.context.error("File [\"" + path + "\"] does not exist!");
 		if (importType == "string")		importValue->value = Makai::File::getText(path);
-		else if (importType == "bytes")	importValue->value = Makai::File::getBytes(path);
+		else if (importType == "bytes")	importValue->value = Makai::File::getBinary(path);
 		return importValue;
 	}
 	MAKAILIB_DEBUGLN_FULL("Follows: ", parser.context.token().text);

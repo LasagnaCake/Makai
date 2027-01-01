@@ -117,9 +117,6 @@ namespace Makai::Anima::V2::Toolchain::Compiler::Breve::Transformer {
 			static Result info(Namespace::Instance const& ns);
 
 			Nullable<bool> satisfies(Namespace::VariableRef const& constraint);
-
-			UTF8StringList createStringAlias(UTF8String const& name, UTF8String const& str);
-			UTF8StringList createByteAlias(UTF8String const& name, Bytes<> const& bin);
 		};
 
 		virtual ~ATransformer();

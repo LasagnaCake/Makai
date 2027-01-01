@@ -54,6 +54,7 @@ static void doFunction(Composer& composer, Namespace::FunctionRef const& fn) {
 }
 
 static void doVariable(Composer& composer, Namespace::VariableRef const& var) {
+	if (var->isCompiled()) return;
 	if (!var->initializer) return;
 	if (!var->staticEntity && !composer.visited.contains(var->initializer)) {
 		composer.top()->writeMainLine(var->initializer->impl->toString());

@@ -134,6 +134,21 @@ void Intermediate::addPostLine(UTF8String const& what) {
 	root->impl->addPostLine(what);
 }
 
+Makai::UTF8String Intermediate::createStringAlias(UTF8String const& name, UTF8String const& str) {
+	if (stringAliases.contains(name))
+		return stringAliases[name];
+	root->impl->writePreLine("@const __str_" + name, "= str", str);
+	return (stringAliases[name] = "#str:__str_" + name);
+}
+
+Makai::UTF8String Intermediate::createByteAlias(UTF8String const& name, Bytes<> const& bin) {
+	if (byteAliases.contains(name))
+		return byteAliases[name];
+	auto const bv = "bin \"" + Makai::Convert::toBase<Makai::Convert::Base::CB_BASE64>(bin) + "\"";
+	root->impl->writePreLine("@const __bin_" + name, "=", bv);
+	return (byteAliases[name] = "#bin:__bin_" + name);
+}
+
 Function::SearchResult Function::overloadFromVariables(List<Namespace::VariableRef> const& args, FuzzySearch const fuzz) const {
 	return overloadFromTypes(args.toList<Namespace::TypeRef>([] (auto const& e) -> Namespace::TypeRef {return e->type.asStrong();}), fuzz);
 }
@@ -1048,10 +1063,18 @@ static Namespace::AttributeRef createDirectAttribute() {
 			if (ns->variable->value.isUndefined())
 				Transformer::ATransformer::Context::error("Variable does not possess a direct value!", ns->node);
 			if (ns->variable->context == ExecutionContext::AV2_TCB_EC_NONE) {
+				if (!ns->variable->type->flags.isCopyable)
+					Transformer::ATransformer::Context::error("Variable is not of a copyable type!", ns->node);
 				ns->variable->context = ExecutionContext::AV2_TCB_EC_COMPILE;
 				ns->variable->isConstant = true;
 				ns->variable->passBy = "copy";
 				ns->variable->parentScope->varc--;
+				if (ns->variable->value.size() >= 256) {
+					if (ns->variable->value.isString())
+						ns->variable->source = inter.createStringAlias(ns->variable->idName(), ns->variable->value.getString());
+					else if (ns->variable->value.isBytes())
+						ns->variable->source = inter.createByteAlias(ns->variable->idName(), ns->variable->value.getBytes());
+				}
 			}
 		}
 	};
