@@ -324,6 +324,21 @@ Node::Instance ImportResolver::resolve(Parser& parser, Node::Instance const& lef
 	result->base = token;
 	result->content = Node::Content::AV2_TANC_IMPORT;
 	result->value = token.text.toString();
+	if (
+		parser.context.peek().text == "string"
+	or	parser.context.peek().text == "bytes"
+	) {
+		auto const importType = parser.context.next().token().text;
+		auto const importValue = parser.nextExpression();
+		if (!(importValue->content == AV2_TANC_VALUE and importValue->value.isString()))
+			parser.context.error("Expected file path here!");
+		auto const path = importValue->value.getString();
+		if (!(Makai::OS::FS::exists(path) && !Makai::OS::FS::isDirectory(path)))
+			parser.context.error("File [\"" + path + "\"] does not exist!");
+		if (importType == "string")		importValue->value = Makai::File::getText(path);
+		else if (importType == "bytes")	importValue->value = Makai::File::getBytes(path);
+		return importValue;
+	}
 	MAKAILIB_DEBUGLN_FULL("Follows: ", parser.context.token().text);
 	MAKAILIB_DEBUGLN_FULL("Follows: ", parser.context.peek().text);
 	if (parser.context.type() == LTS_TT_DOT) {
@@ -959,6 +974,8 @@ Node::Instance EvaluationResolver::resolve(Parser& parser, Node::Instance const&
 	Node::Instance result = Node::Instance::create();
 	result->base = token;
 	result->content = Node::Content::AV2_TANC_EVAL_BLOCK;
+	if (parser.context.peek().text == "import")
+		parser.context.error("[eval import]s are forbidden!");
 	if (parser.context.peek().text == "for") {
 		result->base = parser.context.next().token();
 		auto const forExpr = LoopResolver().resolve(parser, nullptr, result->base);
@@ -1246,9 +1263,7 @@ Node::Instance StringInterpolationResolver::resolve(Parser& parser, Node::Instan
 	or	parser.context.peek().type == LTS_TT_FR_DOUBLE_QUOTE_STRING
 	or	parser.context.peek().type == LTS_TT_JP_SINGLE_QUOTE_STRING
 	or	parser.context.peek().type == LTS_TT_JP_DOUBLE_QUOTE_STRING
-	)) {
-
-	}
+	)) parser.context.error("Expected string here!");
 	auto const str = Makai::UTF8String(parser.context.next().token().value.getString());
 	result->value = str.toString();
 	Makai::UTF8String current;

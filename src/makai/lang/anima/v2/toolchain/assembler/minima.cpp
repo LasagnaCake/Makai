@@ -22,6 +22,23 @@ uint64 Context::addStringLiteral(String const& str) {
 	return program.strings.size() - 1;
 }
 
+uint64 Context::addByteLiteral(Bytes<> const& str) {
+	auto const strID = program.byteValues.find(str);
+	if (strID != -1) return strID;
+	program.byteValues.pushBack(str);
+	return program.byteValues.size() - 1;
+}
+
+uint64 Context::addByteLiteralFromBase64String(String const& str) {
+	return addByteLiteral(
+		Makai::Convert::fromBase<
+			Makai::Convert::Base::CB_BASE64
+		>(
+			str
+		)
+	);
+}
+
 uint64 Context::addFFILibrary(String const& lib) {
 	auto const strID = program.ani->shared.ffi.find(lib);
 	if (strID != -1) return strID;
@@ -187,6 +204,25 @@ uint64 Context::getStringAlias(String const& name) {
 	return stringAliases[name];
 }
 
+void Context::addByteAlias(String const& name, uint64 const& val) {
+	if (name.empty())
+		error("Missing byte alias name!");
+	byteAliases[name] = val;
+}
+
+bool Context::hasByteAlias(String const& name) {
+	if (name.empty()) return false;
+	return byteAliases.contains(name);
+}
+
+uint64 Context::getByteAlias(String const& name) {
+	if (name.empty())
+		error("Missing byte alias name!");
+	if (!hasByteAlias(name))
+		error("Byte alias does not exist!");
+	return byteAliases[name];
+}
+
 void Context::finalize() {
 	auto unmapped = jumpsToMap.keys();
 	MAKAILIB_DEBUGLN_FULL("Unmapped jump count: ", jumpsToMap.size());
@@ -249,12 +285,21 @@ static Makai::String resolvePath(Context& context, bool absolute = false, Type c
 struct Location {
 	ValueLocation			source;
 	Makai::Nullable<uint64>	id		= null;
+	Makai::Nullable<uint64>	type	= null;
 
 	constexpr bool hasID() const {
 		return id.exists();
 	}
 
 	constexpr void addID(Context& context) const {
+		if (hasID()) context.add(id.value());
+	}
+
+	constexpr bool hasType() const {
+		return id.exists();
+	}
+
+	constexpr void addType(Context& context) const {
 		if (hasID()) context.add(id.value());
 	}
 };
@@ -489,18 +534,58 @@ static Location getStringAliasLocation(Context& context) {
 	context.next();
 	auto const current = resolvePath(context);
 	if (!context.hasStringAlias(current))
-		context.error("String reference has not been declared yet!");
+		context.error("String alias has not been declared yet!");
 	loc.source.forString.source = AV2_VLS_STRING;
 	loc.id = context.getStringAlias(current);
+	return loc;
+}
+
+static Location getByteAliasLocation(Context& context) {
+	Location loc;
+	context.next();
+	auto const current = resolvePath(context);
+	if (!context.hasByteAlias(current))
+		context.error("Byte alias has not been declared yet!");
+	loc.source.forBytes.source = AV2_VLS_BYTES;
+	loc.id = context.getByteAlias(current);
 	return loc;
 }
 
 static Location getNamedConstantLocation(Context& context) {
 	Location loc;
 	auto const ct = context.getNext(LTS_TT_IDENTIFIER, "constant type").getString();
+	context.expectNext(LTS_TT_COLON);
 	if (ct == "str")
 		return getStringAliasLocation(context);
+	else if (ct == "bin")
+		return getByteAliasLocation(context);
 	else context.error("Unsupported constant!");
+}
+
+static Location getBytes(Context& context) {
+	Location loc;
+	context.next();
+	switch (context.type()) {
+		case LTS_TT_SINGLE_QUOTE_STRING:
+		case LTS_TT_DOUBLE_QUOTE_STRING:
+		case LTS_TT_BACKTICK_STRING:
+		case LTS_TT_FR_SINGLE_QUOTE_STRING:
+		case LTS_TT_FR_DOUBLE_QUOTE_STRING:
+		case LTS_TT_JP_SINGLE_QUOTE_STRING:
+		case LTS_TT_JP_DOUBLE_QUOTE_STRING: {
+			loc.source.forBytes.source = AV2_VLS_BYTES;
+			loc.id = context.addByteLiteralFromBase64String(context.value().getString());
+		} break;
+		default: context.error("Expected base64-string here!");
+	}
+	if (context.peek().text == "as") {
+		context.next().next();
+		auto const path = resolvePath(context);
+		auto const type = context.getType(path);
+		loc.source.forBytes.treatAsType = true;
+		loc.type = type->id;
+	}
+	return loc;
 }
 
 static Location getLabelLocation(Context& context) {
@@ -556,6 +641,7 @@ static Location getDataLocation(Context& context) {
 			else if (id == "false")						loc = Location{ValueLocation{.forBool = {.source = AV2_VLS_BOOL, .flag = false}}, null};
 			else if (id == "true")						loc = Location{ValueLocation{.forBool = {.source = AV2_VLS_BOOL, .flag = true}}, null};
 			else if (id == "null" || id == "nil")		loc = Location{ValueLocation{.forVoidOrNull = {.source = AV2_VLS_NULL}}, null};
+			else if (id == "bin")						loc = getBytes(context);
 			else context.error("Invalid data source!");
 		} break;
 		case Type{'&'}:
@@ -706,6 +792,7 @@ static void doStackPush(Context& context) {
 		Instruction::StackPush{src.source}
 	);
 	src.addID(context);
+	src.addType(context);
 }
 
 static void doStackPop(Context& context) {
@@ -919,6 +1006,7 @@ static void doCopy(Context& context) {
 		tf
 	);
 	src.addID(context);
+	src.addType(context);
 	dst.addID(context);
 }
 
@@ -1910,10 +1998,38 @@ static void declareStringAlias(Context& context, Makai::String const& name) {
 	}
 }
 
+static void declareByteAlias(Context& context, Makai::String const& name) {
+	if (context.hasByteAlias(name))
+		context.error("Redeclaration of byte alias!");
+	context.next();
+	switch (context.type()) {
+		case LTS_TT_SINGLE_QUOTE_STRING:
+		case LTS_TT_DOUBLE_QUOTE_STRING:
+		case LTS_TT_BACKTICK_STRING:
+		case LTS_TT_FR_SINGLE_QUOTE_STRING:
+		case LTS_TT_FR_DOUBLE_QUOTE_STRING:
+		case LTS_TT_JP_SINGLE_QUOTE_STRING:
+		case LTS_TT_JP_DOUBLE_QUOTE_STRING:
+			context.addByteAlias(name, context.addByteLiteralFromBase64String(context.value().getString()));
+		break;
+		case Type{'#'}:
+			context.addByteAlias(name, getByteAliasLocation(context).id);
+		default:
+			context.error("Expected string here!");
+		break;
+	}
+}
+
 static void declareConstant(Context& context) {
 	context.next();
 	auto const decl = resolvePath(context);
 	context.expectNext(Type{'='});
+	if (context.peek().type == LTS_TT_IDENTIFIER) {
+		auto const tid = context.getNext(LTS_TT_IDENTIFIER, "value type").getString();
+		if (tid == "str")		return declareStringAlias(context, decl);
+		else if (tid == "bin")	return declareByteAlias(context, decl);
+		else context.error("Invalid constant type!");
+	}
 	switch (context.peek().type) {
 		case LTS_TT_SINGLE_QUOTE_STRING:
 		case LTS_TT_DOUBLE_QUOTE_STRING:
@@ -1924,7 +2040,7 @@ static void declareConstant(Context& context) {
 		case LTS_TT_JP_DOUBLE_QUOTE_STRING:
 			return declareStringAlias(context, decl);
 		break;
-		default: context.error("Unsupported constant!");
+		default: context.error("Invalid constant type!");
 	}
 }
 

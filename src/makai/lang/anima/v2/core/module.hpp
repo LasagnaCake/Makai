@@ -109,6 +109,7 @@ namespace Makai::Anima::V2::Core {
 		Version			art			= ART_VER;
 		Version			version		= {0, 0, 1};
 		StringList		strings;
+		List<Bytes<>>	byteValues;
 		Bytecode		code;
 		List<uint64>	jumpTable;
 		Detail			detail;

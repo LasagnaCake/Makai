@@ -43,11 +43,17 @@ namespace Makai::Anima::V2::Toolchain::Assembler {
 
 			uint64 addFFILibrary(String const& lib);
 			uint64 addStringLiteral(String const& val);
+			uint64 addByteLiteral(Bytes<> const& val);
+			uint64 addByteLiteralFromBase64String(String const& val);
 			uint64 addGlobal(String const& name);
 
 			void addStringAlias(String const& name, uint64 const& val);
 			bool hasStringAlias(String const& name);
 			uint64 getStringAlias(String const& name);
+
+			void addByteAlias(String const& name, uint64 const& val);
+			bool hasByteAlias(String const& name);
+			uint64 getByteAlias(String const& name);
 
 			void addJumpTarget(String const& name, JumpMode const mode = JumpMode::AV2_JM_TABLE_INDEX);
 			uint64 getJumpTarget(String const& name);
@@ -95,6 +101,7 @@ namespace Makai::Anima::V2::Toolchain::Assembler {
 			Dictionary<List<JumpMap>>	jumpsToMap;
 			Dictionary<uint64>			jumps;
 			Dictionary<uint64>			stringAliases;
+			Dictionary<uint64>			byteAliases;
 
 			String entry, exit;
 

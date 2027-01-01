@@ -322,6 +322,17 @@ namespace Makai::Anima::V2::Runtime {
 			return Object::create(query.front());
 		}
 
+		auto getTypeByID(usize const id) const {
+			auto const query = types.byID(id);
+			if (!query)
+				throw Makai::Error::NotFound(
+					"Could not find the given type!",
+					CTL_CPP_PRETTY_SOURCE
+				);
+			MAKAILIB_DEBUGLN_FULL("Selected Type: ", query->cleanName());
+			return query;
+		}
+
 		template <class T>
 		Promise<T> promise() const {
 			return Promise<T>{newEmpty<T>()};

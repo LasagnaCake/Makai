@@ -416,7 +416,7 @@ namespace Makai::Anima::V2::Toolchain::Compiler::Breve {
 		}
 
 		constexpr void compile(Data::Value const& dv = Data::Value::undefined()) {
-			context = ExecutionContext::AV2_TCB_EC_RUNTIME;
+			context = ExecutionContext::AV2_TCB_EC_COMPILE;
 			value = dv;
 		}
 

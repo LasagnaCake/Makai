@@ -359,6 +359,17 @@ ATransformer::resolve(Context& context, Node::Instance const& node, bool allowPa
 	return {path, scope};
 }
 
+Makai::UTF8StringList ATransformer::Context::createStringAlias(UTF8StringList const& name, UTF8StringList const& str) {
+	root->impl->writePreLine("@const __" + name, "= str", str);
+	return "#str:__" + name;
+}
+
+Makai::UTF8StringList ATransformer::Context::createByteAlias(UTF8StringList const& name, Bytes<> const& bin) {
+	auto const bv = "bin \"" + Makai::Convert::toBase<Makai::Convert::Base::CB_BASE64>(node->value.getBytes()) + "\"";
+	root->impl->writePreLine("@const __" + name, "=", bv);
+	return "#bin:__" + node->name();
+}
+
 bool ATransformer::Result::isCopied() const {
 	return source && Makai::Regex::contains(*source, R"re(^val(ue)?)re");
 }
@@ -1514,9 +1525,13 @@ ATransformer::Result Direct::transform(Context& context, Node::Instance const& n
 	type = context.basicTypeOf(node->value);
 	if (node->value.isBoolean())
 		out.likelihood	= 0;
-	else if (node->value.isString())
+	else if (node->value.isString()) {
 		out.likelihood	= 1;
-	else if (node->value.isUnsigned()) {
+	} else if (node->value.isBytes()) {
+		auto const bv = "bin \"" + Makai::Convert::toBase<Makai::Convert::Base::CB_BASE64>(node->value.getBytes()) + "\"";
+		value = bv;
+		out.likelihood	= 1;
+	} else if (node->value.isUnsigned()) {
 		out.likelihood	= 1;
 		value += " u64";
 	} else if (node->value.isSigned()) {
@@ -3104,6 +3119,8 @@ ATransformer::Result NullDecay::transform(Context& context, Node::Instance const
 
 ATransformer::Result Evaluation::transform(Context& context, Node::Instance const& node) {
 	ATransformer::Result result;
+	if (context.top() == context.root)
+		context.error("[eval] is not allowed in the global scope!", node);
 	if (node->base.text == "for") {
 		auto const expr = context.getExpression(node->middle);
 		if (expr.type != context.metaInfoType())

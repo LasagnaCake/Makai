@@ -579,6 +579,19 @@ Runtime::Context::Storage Engine::getValueFromLocation(ValueLocation const loc, 
 			MAKAILIB_DEBUGLN_FULL("Created '", v->to<String>(), "'");
 			return v;
 		} break;
+		case ValueLocation::Source::AV2_VLS_BYTES: {
+			auto const bv = program.byteValues[id];
+			if (loc.forBytes.treatAsType) {
+				advance(true);
+				auto const t = context().getTypeByID(bitcast<uint64>(current));
+				Object::Memory mem;
+				mem.invoke(t->byteSize);
+				MX::memmove(mem.data(), bv.data(), bv.size() < t->byteSize ? bv.size() : t->byteSize);
+				return Object::create(move(mem), t, t);
+			}
+			auto const v = context().newValue(program.byteValues[id]);
+			return v;
+		} break;
 		case ValueLocation::Source::AV2_VLS_STACK: {
 			if (env->globalValueStack.empty()) {
 				if (inStrictMode())
@@ -590,7 +603,7 @@ Runtime::Context::Storage Engine::getValueFromLocation(ValueLocation const loc, 
 			printValueState(v);
 			if (byMove) loc = nullptr;
 			return validate(v, byCopy);
-		}
+		} break;
 		case ValueLocation::Source::AV2_VLS_STACK_OFFSET: {
 			if (env->globalValueStack.empty()) {
 				if (inStrictMode())
@@ -602,8 +615,8 @@ Runtime::Context::Storage Engine::getValueFromLocation(ValueLocation const loc, 
 			printValueState(v);
 			if (byMove) loc = nullptr;
 			return validate(v, byCopy);
-		}
-		case ValueLocation::Source::AV2_VLS_GLOBAL:	return global(id);
+		} break;
+		case ValueLocation::Source::AV2_VLS_GLOBAL:	return global(id); break;
 		case ValueLocation::Source::AV2_VLS_LOCAL: {
 			if (env->locals().empty()) {
 				if (inStrictMode())
@@ -616,19 +629,19 @@ Runtime::Context::Storage Engine::getValueFromLocation(ValueLocation const loc, 
 			printValueState(v);
 			if (byMove) loc = nullptr;
 			return validate(v, byCopy);
-		}
+		} break;
 		case ValueLocation::Source::AV2_VLS_EXTERNAL: {
 			if (program.ani)
 				return external(program.ani->out[id], !byCopy);
 			else if (inStrictMode())
 				crash(invalidLocationError(loc));
 			return nullptr;
-		}
+		} break;
 		default: {
 			if (inStrictMode())
 				crash(invalidLocationError(loc));
 			return nullptr;
-		}
+		} break;
 	}
 	if (inStrictMode())
 		crash(invalidLocationError(loc));

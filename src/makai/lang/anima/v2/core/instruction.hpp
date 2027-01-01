@@ -18,6 +18,8 @@ namespace Makai::Anima::V2::Core {
 			AV2_VLS_REAL,
 			/// @brief Text value.
 			AV2_VLS_STRING,
+			/// @brief Binary value.
+			AV2_VLS_BYTES,
 			/// @brief Value in absolute position in the global stack.
 			AV2_VLS_STACK,
 			/// @brief Value in offset from the top of the global stack.
@@ -64,6 +66,11 @@ namespace Makai::Anima::V2::Core {
 		struct [[CTL_PACKED_STRUCT]] ForString {
 			Source	source:	4;
 		} forString;
+		/// @brief Description of a constant byte value.
+		struct [[CTL_PACKED_STRUCT]] ForBytes {
+			Source	source:			4;
+			bool	treatAsType:	1;
+		} forBytes;
 		/// @brief Description of a non-constant value.
 		struct [[CTL_PACKED_STRUCT]] ForObject {
 			enum class Transfer: uint8 {

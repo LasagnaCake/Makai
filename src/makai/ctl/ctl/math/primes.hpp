@@ -71,6 +71,8 @@ namespace Math {
 	///		- If not divisible by the first 32 primes, and is less than
 	///			2x the 32nd prime (131), then it is a prime.
 	///
+	///		- If number is 255, then it is not a prime.
+	///
 	///		- Does modulo exponentiation with a set of random bases,
 	///			With `value-1` as the exponent, and `value` as the modulo.
 	///			The amount of times done is equal to `accuracy`.
@@ -92,7 +94,8 @@ namespace Math {
 			if (value < factor)			break;
 			if (value % factor == 0)	return 0;
 		}
-		if (value < FIRST_PRIMES[31] * 2) return 1;
+		if (value < FIRST_PRIMES[31 - (sizeof(T) < 2)] * 2) return 1;
+		if (value == 255) return 0;
 		usize certainty = 0;
 		T last[MEMORY] = {0};
 		for (usize i = 0; i < accuracy; ++i) {

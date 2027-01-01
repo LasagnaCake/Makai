@@ -90,6 +90,7 @@ namespace Makai::Anima::V2::Core::BinaryFormat {
 		u64le				totalTypes		= 0;
 		u64le				totalMethods	= 0;
 		StringTable<String>	strings;
+		ByteBlockTable		byteValues;
 		Data<u64le>			jumps;
 		Data<Instruction>	code;
 		Data<u64le>			relocations;

@@ -39,6 +39,10 @@ Result<Core::Module, BF::Error> BF::fromBytes(Bytes<> const& source) {
 		if (auto const strings = unpack<String>(file.strings, reader))
 			out.strings = strings.value();
 		else return Error{"Failed to get string table!"};
+		MAKAILIB_DEBUGLN_FULL("Getting byte values...");
+		if (auto const byteValues = unpack<Bytes<>>(file.byteValues, reader))
+			out.byteValues = byteValues.value();
+		else return Error{"Failed to get byte value table!"};
 		MAKAILIB_DEBUGLN_FULL("Getting method & type information...");
 		usize actualTotalTypes = 0;
 		usize actualTotalMethods = 0;
@@ -185,6 +189,7 @@ Result<Bytes<>, BF::Error> BF::toBytes(Core::Module const& module, bool const st
 				builder.file.totalTypes		= module.sym.types.size();
 				builder.file.totalMethods	= strip ? 0 : module.sym.methods.size();
 				builder.file.strings		= {builder.embed(module.strings.toList<String>())};
+				builder.file.byteValues		= {builder.embed(module.byteValues)};
 				builder.file.jumps			= {builder.append(module.jumpTable)};
 				builder.file.code			= {builder.append(module.code)};
 				builder.file.relocations	= {builder.append(module.relocations)};

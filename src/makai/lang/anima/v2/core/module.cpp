@@ -15,6 +15,10 @@ static void deserializeV1(Module& mod, Makai::Data::Value const& v) {
 		for (auto& str: v["strings"].getArray())
 			if (str.isString())
 				mod.strings.pushBack(str.getString());
+	if (v.contains("bins"))
+		for (auto& str: v["bins"].getArray())
+			if (str.isBytes())
+				mod.byteValues.pushBack(str.getBytes());
 	MAKAILIB_DEBUG_BLOCK_FULL {
 		MAKAILIB_DEBUG_BLOCK_FULL
 			for (auto& str: mod.strings)
@@ -91,6 +95,7 @@ Module Module::deserialize(Makai::Data::Value const& v) {
 Makai::Data::Value Module::serialize(bool forceSymbolsToBeKept) const {
 	Makai::Data::Value out;
 	out["strings"]	= strings.toList<Makai::Data::Value>();
+	out["bins"]		= byteValues.toList<Makai::Data::Value>();
 	MAKAILIB_DEBUGLN_FULL("Binary: ", code.size());
 	if (jumpTable.size())
 		out["jumps"] = Makai::Pack::compress(jumpTable.toBytes()).value();

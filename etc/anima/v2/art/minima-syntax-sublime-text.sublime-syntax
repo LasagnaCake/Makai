@@ -14,6 +14,7 @@ contexts:
       push: [minima]
 
   minima:
+    - include: named_constants
     - include: strings
     - include: numbers
     - include: comments
@@ -21,7 +22,6 @@ contexts:
     - include: operators
     - include: declarations
     - include: blocks
-    - include: basic_types
 
   strings:
     - match: '"'
@@ -68,10 +68,10 @@ contexts:
       scope: variable.parameter.minima
 
     - match: '\b(true|false|null)\b'
-      scope: constant.language
+      scope: constant.language.minima
 
-    - match: '\b(void|i8|i16|i32|i64|u8|u16|u32|u64|f32|f64|f128|str|vec|mat|min)\b'
-      scope: storage.type
+    - match: '\b(void|i8|i16|i32|i64|u8|u16|u32|u64|f32|f64|f128|str|vec|mat|bin)\b'
+      scope: storage.type.minima
 
   operators:
     - match: '([*/%]|[+\-]{1,2})'
@@ -118,6 +118,10 @@ contexts:
     - match: '@{{id}}'
       scope: punctuation.definition.annotation.minima
 
+  named_constants:
+    - match: '#{{id}}'
+      scope: punctuation.definition.type.minima
+
   blocks:
     - match: '\['
       scope: punctuation.section.brackets.begin.minima
@@ -129,23 +133,10 @@ contexts:
 
   named_blocks:
     - match: '\b(struct)\b'
-      scope: storage.type.struct
-
-    - match: '\b(trait)\b'
-      scope: storage.type.trait
+      scope: storage.type.struct.minima
 
     - match: '\b(enum)\b'
-      scope: storage.type.enum
-
-    - match: '\b(extend|with)\b'
-      scope: storage.type.impl
-
-    - match: '\b(prop|module)\b'
-      scope: storage.type.interface
-
-  basic_types:
-    - match: '\b(void|u?int(8|16|32|64)?|float(32|64|128)?|real|char|string|vector|matrix|type|any|bool|bytes)\b'
-      scope: storage.type.minima
+      scope: storage.type.enum.minima
 
   escape_char:
     - match: '\\.|\\u\{[0-9]+\}'
@@ -154,7 +145,6 @@ contexts:
   double_quoted_string:
     - meta_scope: string.quoted.double.minima
     - include: escape_char
-    - include: interpolations
     - match: '"'
       scope: punctuation.definition.string.end.minima
       pop: true
@@ -162,7 +152,6 @@ contexts:
   single_quoted_string:
     - meta_scope: string.quoted.single.minima
     - include: escape_char
-    - include: interpolations
     - match: "'"
       scope: punctuation.definition.string.end.minima
       pop: true
@@ -170,7 +159,6 @@ contexts:
   backtick_string:
     - meta_scope: string.quoted.other.minima
     - include: escape_char
-    - include: interpolations
     - match: "`"
       scope: punctuation.definition.string.end.minima
       pop: true
