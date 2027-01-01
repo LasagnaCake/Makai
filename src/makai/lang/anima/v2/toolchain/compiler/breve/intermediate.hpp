@@ -655,6 +655,19 @@ namespace Makai::Anima::V2::Toolchain::Compiler::Breve {
 
 		UTF8String createStringAlias(UTF8String const& name, UTF8String const& str);
 		UTF8String createByteAlias(UTF8String const& name, Bytes<> const& bin);
+
+		struct BuiltIn {
+			using Args		= Data::Value::ArrayType;
+			using Return	= Data::Value;
+			using Call		= Makai::Function<Return(Intermediate&, Args const&)>;
+			using Functions	= UTF8Dictionary<Call>;
+
+			Functions functions;
+		};
+
+		static BuiltIn builtins;
+
+		static bool addBuiltInFunction(UTF8String const& name, BuiltIn::Call const& call);
 	};
 }
 

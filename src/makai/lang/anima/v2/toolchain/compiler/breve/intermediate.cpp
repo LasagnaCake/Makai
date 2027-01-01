@@ -28,6 +28,19 @@ Attribute::~Attribute() {}
 
 Intermediate::~Intermediate() {}
 
+Intermediate::BuiltIn Intermediate::builtins = {};
+
+bool Intermediate::addBuiltInFunction(UTF8String const& name, BuiltIn::Call const& function) {
+	if (builtins.functions.contains(name)) return false;
+	builtins[name] = function;
+	return true;
+}
+
+[[gnu::constructor]]
+static void addBuiltInFunctions() {
+	//Intermediate::addBuiltInFunction();
+}
+
 Namespace::Instance Namespace::resolve(UTF8StringList const& path) const {
 	if (path.empty()) return nullptr;
 	MAKAILIB_DEBUG_FULL("Subspaces in '", name,"' : [ ");
