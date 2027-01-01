@@ -495,7 +495,7 @@ static Location getStringAliasLocation(Context& context) {
 	return loc;
 }
 
-static Location getStringAliasLocation(Context& context) {
+static Location getNamedConstantLocation(Context& context) {
 	Location loc;
 	auto const ct = context.getNext(LTS_TT_IDENTIFIER, "constant type").getString();
 	if (ct == "str")
@@ -1888,9 +1888,9 @@ static void declareBinaryInfo(Context& context) {
 	else context.error("Invalid binary declaration!");
 }
 
-static void declareStringAlias(Context& context, String const& name) {
+static void declareStringAlias(Context& context, Makai::String const& name) {
 	if (context.hasStringAlias(name))
-		contex.error("Redeclaration of string alias!");
+		context.error("Redeclaration of string alias!");
 	context.next();
 	switch (context.type()) {
 		case LTS_TT_SINGLE_QUOTE_STRING:
@@ -1900,13 +1900,14 @@ static void declareStringAlias(Context& context, String const& name) {
 		case LTS_TT_FR_DOUBLE_QUOTE_STRING:
 		case LTS_TT_JP_SINGLE_QUOTE_STRING:
 		case LTS_TT_JP_DOUBLE_QUOTE_STRING:
-			context.addStringAlias(decl, context.value().getString());
+			context.addStringAlias(name, context.addStringLiteral(context.value().getString()));
 		break;
-		case Token{'#'}:
-			context.addStringAlias(decl, getStringAliasLocation(context).id);
+		case Type{'#'}:
+			context.addStringAlias(name, getStringAliasLocation(context).id);
 		default:
 			context.error("Expected string here!");
 		break;
+	}
 }
 
 static void declareConstant(Context& context) {
@@ -1921,7 +1922,7 @@ static void declareConstant(Context& context) {
 		case LTS_TT_FR_DOUBLE_QUOTE_STRING:
 		case LTS_TT_JP_SINGLE_QUOTE_STRING:
 		case LTS_TT_JP_DOUBLE_QUOTE_STRING:
-			return declareStringAlias(context, name);
+			return declareStringAlias(context, decl);
 		break;
 		default: context.error("Unsupported constant!");
 	}
