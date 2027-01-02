@@ -28,11 +28,11 @@ Attribute::~Attribute() {}
 
 Intermediate::~Intermediate() {}
 
-Intermediate::BuiltIn Intermediate::builtins = {};
+Intermediate::BuiltIns Intermediate::builtins = {};
 
-bool Intermediate::addBuiltInFunction(UTF8String const& name, BuiltIn::Call const& function) {
+bool Intermediate::addBuiltInFunction(UTF8String const& name, Overload::BuiltIn::Call const& function) {
 	if (builtins.functions.contains(name)) return false;
-	builtins[name] = function;
+	builtins.functions[name] = function;
 	return true;
 }
 
@@ -529,6 +529,35 @@ static Namespace::AttributeRef createSharedAttribute() {
 			}
 		if (!hit)
 			Transformer::ATransformer::Context::error("Missing valid shared function declaration!", ns->node);
+	};
+	return attrib;
+}
+
+static Namespace::AttributeRef createBuiltInAttribute() {
+	using enum Makai::Data::Value::Kind;
+	using enum Core::BasicType;
+	Namespace::AttributeRef attrib = attrib.create();
+	attrib->name = "BuiltIn";
+	attrib->target = Attribute::Target::AV2_TAAT_FUNCTION;
+	attrib->fields["name"] = {.type=DVK_STRING, .path=true};
+	attrib->transform = ATTRIBUTE_TRANSFORMER() {
+		static usize id = 0;
+		auto const name = (v["name"].getString());
+		bool hit = false;
+		if (!inter.builtins.functions.contains(name))
+			Transformer::ATransformer::Context::error("Built-in function does not exist!", ns->node);
+		for (auto& ov: ns->function->current)
+			if (ov->variant.context == ExecutionContext::AV2_TCB_EC_NONE && !ov->hasImplementation) {
+				if (!(ov->result->flags.isNullable or ov->result->flags.isEmpty))
+					continue;
+				if (ov->variant.context == ExecutionContext::AV2_TCB_EC_NONE)
+					ov->variant.context = ExecutionContext::AV2_TCB_EC_COMPILE;
+				hit = true;
+				ov->hasImplementation = true;
+				ov->builtin = Overload::BuiltIn{.call = inter.builtins.functions[name]};
+			}
+		if (!hit)
+			Transformer::ATransformer::Context::error("Missing valid built-in call declaration!", ns->node);
 	};
 	return attrib;
 }
@@ -1259,6 +1288,7 @@ Intermediate::Intermediate() {
 	addGlobalAttribute(createConstructorNewAttribute());
 	addGlobalAttribute(createExplicitNewAttribute());
 	addGlobalAttribute(createRemapAttribute());
+	addGlobalAttribute(createBuiltInAttribute());
 }
 
 Makai::Data::Value Implementation::serialize() const {

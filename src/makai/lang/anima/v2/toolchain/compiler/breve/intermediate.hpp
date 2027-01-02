@@ -276,13 +276,14 @@ namespace Makai::Anima::V2::Toolchain::Compiler::Breve {
 				Data::Value			value;
 			};
 
+			using Args = Data::Value::ArrayType;
 			using Result = Makai::Result<Return, CallError>;
-			using Call = Makai::Function<Result(Data::Value::ArrayType const&)>;
+			using Call = Makai::Function<Result(Intermediate&, Args const&)>;
 
 			Call call = noCall();
 
 			static Call noCall() {
-				return [] (auto const&) {
+				return [] (auto, auto) -> Result {
 					return CallError{
 						CallError::Kind::AV2_TCB_FO_BICEK_NO_BUILTIN
 					};
@@ -656,18 +657,15 @@ namespace Makai::Anima::V2::Toolchain::Compiler::Breve {
 		UTF8String createStringAlias(UTF8String const& name, UTF8String const& str);
 		UTF8String createByteAlias(UTF8String const& name, Bytes<> const& bin);
 
-		struct BuiltIn {
-			using Args		= Data::Value::ArrayType;
-			using Return	= Data::Value;
-			using Call		= Makai::Function<Return(Intermediate&, Args const&)>;
-			using Functions	= UTF8Dictionary<Call>;
+		struct BuiltIns {
+			using Functions	= UTF8Dictionary<Overload::BuiltIn::Call>;
 
 			Functions functions;
 		};
 
-		static BuiltIn builtins;
+		static BuiltIns builtins;
 
-		static bool addBuiltInFunction(UTF8String const& name, BuiltIn::Call const& call);
+		static bool addBuiltInFunction(UTF8String const& name, Overload::BuiltIn::Call const& call);
 	};
 }
 
