@@ -30,11 +30,11 @@ namespace IO {
 		constexpr static String asLevelText(Level const log) {
 			switch (log) {
 				using enum Level;
-				case LL_DEBUG:		return "!> " + *ANSI::MAGENTA + "[: DEBUG :]" + *ANSI::NONE;
-				case LL_INFO:		return "!> " + *ANSI::BLUE + "[: INFO :]" + *ANSI::NONE;
-				case LL_WARNING:	return "!> " + *ANSI::YELLOW + "[: WARN :]" + *ANSI::NONE;
-				case LL_ERROR:		return "!> " + *ANSI::RED + "[: ERROR :]" + *ANSI::NONE;
-				case LL_CRITICAL:	return "!> " + *ANSI::UH_OH + "[: CRITICAL :]" + *ANSI::NONE;
+				case LL_DEBUG:		return *ANSI::MAGENTA + "!> [: DEBUG :]" + *ANSI::NONE;
+				case LL_INFO:		return *ANSI::BLUE + "!> [: INFO :]" + *ANSI::NONE;
+				case LL_WARNING:	return *ANSI::YELLOW + "!> [: WARN :]" + *ANSI::NONE;
+				case LL_ERROR:		return *ANSI::RED + "!> [: ERROR :]" + *ANSI::NONE;
+				case LL_CRITICAL:	return *ANSI::UH_OH + "!> [: CRITICAL :]" + *ANSI::NONE;
 				default:
 				case LL_NONE:		return "";
 			}
@@ -44,25 +44,35 @@ namespace IO {
 		Level level = Level::LL_CRITICAL;
 		Config config;
 
-		void write(cstring const data, usize const size) {
+		void put(cstring const data, usize const size) const {
 			cout().tryWrite(data, size);
 		}
 
 		template <usize N>
-		void write(scstring<N> const& what) {
-			write(what, N);
+		void put(scstring<N> const& what) const {
+			put(what, N);
 		}
 
-		template <class T> void write(T const& what);
+		template <class T> void put(T const& what) const;
 
 		template <class T>
-		void write(T const& what)
+		void put(T const& what) const
 		requires (
 			requires (T t) {
-				{write(t.data(), t.size())};
+				{put(t.data(), t.size())};
 			}
 		) {
-			write(what.data(), what.size());
+			put(what.data(), what.size());
+		}
+
+		template <class... TArgs>
+		void write(TArgs const&... args) const {
+			(..., put(CTL::toString(args)));
+		}
+
+		template <class... TArgs>
+		void writeLine(TArgs const&... args) const {
+			writeLine(args..., "\n");
 		}
 
 		template <class... TArgs>
@@ -86,6 +96,8 @@ namespace IO {
 			static Logger out{cout()};
 			return out;
 		}
+
+	private:
 	};
 }
 
