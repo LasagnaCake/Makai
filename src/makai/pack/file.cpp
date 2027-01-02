@@ -202,19 +202,24 @@ Archive& Archive::close() {
 		builder
 			.begin()
 			.run([&] (BF::Encoder<PackInfo>& builder) {
-				builder.file = pack;
+				builder.file = pack.orElse({});
+				if (!pack) MAKAILIB_DEBUGLN_FULL("[Pingas Moment!] Unexpected item in bagging area -> utilizing default thneed...");
 				Directory dd;
 				dd.mode = baseMode;
 				dd.hash = 0;
+				MAKAILIB_DEBUGLN_FULL("Directory -> Mode { ", enumcast(dd.mode.compression), ", ", enumcast(dd.mode.encryption), ", ", dd.mode.level, " }");
 				List<Entry> packedFiles;
 				Bytes<> fileNames;
 				for (auto const& file: files().orElse({})) {
 					tryGet(file)
 						.then([&] (auto const& fd) -> void {
-							File fzx {{.unpacked = fd.data.size(), .mode = fd.mode}};
+							File fzx;
+							fzx.unpacked = fd.data.size();
+							.mode = fd.mode;
 							auto const blk = Block::createFor(fd.mode.encryption);
 							fzx.hash = hashOf(fd.data.span());
-							auto const pk = Pack::pack(fd.data.span(), blk, key, fd.mode.encryption, fd.mode.compression, fd.mode.level);
+							auto const pk = Pack::pack(fd.data.span(), blk, key, fd.mode.compression, fd.mode.compression, fd.mode.level);
+							MAKAILIB_DEBUGLN_FULL("File -> Mode { ", enumcast(fd.mode.encryption), ", ", enumcast(fd.mode.encryption), ", ", fd.mode.level, " }");
 							if (!pk) throw Error::FailedAction("Failed to pack file!");
 							pk.then([&] (auto const& cd) -> void {
 									// Only for testing
