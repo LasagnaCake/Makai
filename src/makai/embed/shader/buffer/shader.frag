@@ -89,14 +89,14 @@ uniform float	rainbowPolarShift	= 0;
 // [ BLURRING EFFECT ]
 uniform bool	useBlur			= false;
 uniform vec2	blurStrength	= vec2(0.0005);
-uniform uvec2	blurKernel		= vec2(1, 1);
+uniform uvec2	blurKernel		= uvec2(5, 5);
 
 // [ OUTLINE EFFECT ]
 uniform bool	useOutline				= false;
 uniform vec2	outlineSize				= vec2(0.01);
 uniform vec4	outlineColor			= vec4(1);
 uniform bool	outlineRelativeAlpha	= true;
-uniform uvec2	outlineKernel			= vec2(1, 1);
+uniform uvec2	outlineKernel			= uvec2(5, 5);
 
 // [ NOISE EFFECT ]
 uniform bool	useNoise				= false;
@@ -205,14 +205,18 @@ vec4 applyRainbow(vec4 color, vec2 coords) {
 	return vec4(rainbow.xyz, color.w);
 }
 
-// Integrals...
-vec4 dogShitBlur(vec2 uv) {
-	vec2 ks = 1.0 / (vec2(blurKernel) * 2 + 1);
+vec4 avg2d(vec2 uv, uvec2 kernel, uvec2 strength) {
+	vec2 ks = 1.0 / (vec2(kernel) * 2 + 1);
 	vec4 pixel = texture(screen, uv);
 	for (float x = 0; x < 1; x += ks.x)
-		for (float y = 0; y < 1; y += ks.x)
-			pixel += texture(screen, fma(fma(vec2(x, y), vec2(2), vec2(-0.5)), blurStrength, uv));
-	return pixel / ks;
+		for (float y = 0; y < 1; y += ks.y)
+			pixel += texture(screen, fma(fma(vec2(x, y), vec2(2), vec2(-0.5)), strength, uv));
+	return pixel * (ks.x * ks.y);
+}
+
+// Integrals...
+vec4 dogShitBlur(vec2 uv) {
+	return avg2d(uv, blurKernel, blurStrength);
 }
 
 vec4 getPixelColor(vec2 uv) {
@@ -222,12 +226,7 @@ vec4 getPixelColor(vec2 uv) {
 
 // Integrals...
 float dogShitOutline(vec2 uv, vec2 size) {
-	vec2 ks = 1.0 / (vec2(outlineKernel) * 2 + 1);
-	float out = 0;
-	for (float x = 0; x < 1; x += ks.x)
-		for (float y = 0; y < 1; y += ks.x)
-			pixel += texture(screen, fma(fma(vec2(x, y), vec2(2), vec2(-0.5)), size, uv)).a;
-	return pixel / ks;
+	return avg2d(uv, outlineKernel, size).a;
 }
 
 float getOutlineValue(vec2 uv, vec2 oSize) {

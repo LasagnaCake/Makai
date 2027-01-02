@@ -1523,7 +1523,7 @@ private:
 	constexpr static DataType toLowerImpl(DataType const& c)	{return toLowerChar<DataType>(c);		}
 	constexpr static DataType toUpperImpl(DataType const& c)	{return toUpperChar<DataType>(c);		}
 	constexpr static bool isHexImpl(DataType const& c)			{return isHexChar<DataType>(c);			}
-	constexpr static bool isDecimalChar(DataType const& c)		{return isNumberChar<DataType>(c);		}
+	constexpr static bool isDecimalImpl(DataType const& c)		{return isNumberChar<DataType>(c);		}
 	constexpr static bool isNullOrSpaceImpl(DataType const& c)	{return isNullOrSpaceChar<DataType>(c);	}
 
 	[[noreturn]] void invalidNumberError(CStringType const& v) const {
