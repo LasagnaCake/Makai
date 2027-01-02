@@ -69,9 +69,11 @@ Nullable<Archive::LoadError> Archive::open(String const& passkey, Source&& inx, 
 				MAKAILIB_DEBUGLN_FULL("Expected [", ddx.packed, "], got [", nx.size(), "]");
 				if (nx.size() != ddx.packed)
 					return LoadError::PLE_BROKEN_FILE_NAMES;
+				MAKAILIB_DEBUGLN_FULL("Directory -> Mode { ", enumcast(ddx.mode.compression), ", ", enumcast(ddx.mode.encryption), ", ", ddx.mode.level, " }");
 				auto const qe = Pack::unpack(nx, *bbx, key, ddx.mode.encryption, ddx.mode.compression, ddx.mode.level);
 				if (!qe) return LoadError::PLE_BROKEN_FILE_NAMES;
 				auto const fnb = *qe;
+				MAKAILIB_DEBUGLN_FULL("Expected [", ddx.unpacked, "], got [", fnb.size(), "]");
 				if (fnb.size() != ddx.unpacked)
 					return LoadError::PLE_BROKEN_FILE_NAMES;
 				if (ddx.hash != hashOf(Makai::rospan(fnb)))
@@ -215,10 +217,10 @@ Archive& Archive::close() {
 						.then([&] (auto const& fd) -> void {
 							File fzx;
 							fzx.unpacked = fd.data.size();
-							.mode = fd.mode;
+							fzx.mode = fd.mode;
 							auto const blk = Block::createFor(fd.mode.encryption);
 							fzx.hash = hashOf(fd.data.span());
-							auto const pk = Pack::pack(fd.data.span(), blk, key, fd.mode.compression, fd.mode.compression, fd.mode.level);
+							auto const pk = Pack::pack(fd.data.span(), blk, key, fd.mode.encryption, fd.mode.compression, fd.mode.level);
 							MAKAILIB_DEBUGLN_FULL("File -> Mode { ", enumcast(fd.mode.encryption), ", ", enumcast(fd.mode.encryption), ", ", fd.mode.level, " }");
 							if (!pk) throw Error::FailedAction("Failed to pack file!");
 							pk.then([&] (auto const& cd) -> void {

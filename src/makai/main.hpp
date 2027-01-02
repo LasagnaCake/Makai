@@ -25,13 +25,14 @@ namespace Makai {
 		virtual ~AMain() {}
 
 		virtual IO::Logger& logger() const {
-			static auto& log = [] -> IO::Logger& {
+			static auto& log = [] () -> IO::Logger& {
 				auto& log = IO::Logger::console();
 				log.config.time = log.config.time.some([] {
 					return "[ " + DateTime::now().toISOString() + " ] ";
 				});
 				return log;
 			} ();
+			return log;
 		}
 
 		/// @brief Prints a string of text to the command-line.

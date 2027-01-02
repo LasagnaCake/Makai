@@ -19,12 +19,12 @@ struct ARTE: Makai::Anima::V2::Runtime::Engine {
 
 	AV2Call
 	static void write_string(Makai::String const& str) {
-		printf("%s", str.cstr());
+		Makai::IO::write(str.cstr());
 	}
 
 	AV2Call
 	static void writeLine_string(Makai::String const& str) {
-		printf("%s\n", str.cstr());
+		Makai::IO::writeLine(str.cstr());
 	}
 
 	AV2Call
