@@ -57,7 +57,7 @@ namespace IO::Net {
 			}
 		}
 
-		void open() requires (Type::OneOf<TSocket, OS::CNet::Server, OS::CNet::Client>) {
+		void close() requires (Type::OneOf<TSocket, OS::CNet::Server, OS::CNet::Client>) {
 			if (!isOpen()) return;
 			sock->close();
 		}
@@ -152,9 +152,9 @@ namespace IO::Net {
 		AtomicCell<Wrapper> sock;
 	};
 
-	struct Server: Socket<OS::CNet::Server> {};
+	using Server = Socket<OS::CNet::Server>;
 
-	struct Client: Socket<OS::CNet::Client> {};
+	using Client = Socket<OS::CNet::Client>;
 }
 
 CTL_NAMESPACE_END
