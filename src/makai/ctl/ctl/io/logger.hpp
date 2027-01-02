@@ -96,8 +96,6 @@ namespace IO {
 			static Logger out{cout()};
 			return out;
 		}
-
-	private:
 	};
 }
 
