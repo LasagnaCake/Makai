@@ -34,7 +34,9 @@ Nullable<Archive::LoadError> Archive::open(String const& passkey, Source&& inx, 
 	inBuf.clear();
 	outBuf.clear();
 	key = passkey;
+	MAKAILIB_DEBUGLN_FULL("Base -> Mode { ", enumcast(mode.compression), ", ", enumcast(mode.encryption), ", ", mode.level, " }");
 	baseMode = mode;
+	MAKAILIB_DEBUGLN_FULL("Base -> Mode { ", enumcast(baseMode.compression), ", ", enumcast(baseMode.encryption), ", ", baseMode.level, " }");
 	if (inx)	in = inx.transfer();
 	if (outx)	out = outx.transfer();
 	if (in) {
@@ -221,7 +223,7 @@ Archive& Archive::close() {
 							auto const blk = Block::createFor(fd.mode.encryption);
 							fzx.hash = hashOf(fd.data.span());
 							auto const pk = Pack::pack(fd.data.span(), blk, key, fd.mode.encryption, fd.mode.compression, fd.mode.level);
-							MAKAILIB_DEBUGLN_FULL("File -> Mode { ", enumcast(fd.mode.encryption), ", ", enumcast(fd.mode.encryption), ", ", fd.mode.level, " }");
+							MAKAILIB_DEBUGLN_FULL("File -> Mode { ", enumcast(fd.mode.compression), ", ", enumcast(fd.mode.encryption), ", ", fd.mode.level, " }");
 							if (!pk) throw Error::FailedAction("Failed to pack file!");
 							pk.then([&] (auto const& cd) -> void {
 									// Only for testing

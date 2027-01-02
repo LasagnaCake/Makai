@@ -103,14 +103,15 @@ namespace Command {
 		auto const packRoot = packName.replaced('\\', '/').splitAtLast('/').back();
 		Makai::Pack::PackedEntry::Mode mode;
 		auto const encName = cfg.fetchString("encrypt", "gcm-aes256");
-		if (encName == "none")				mode.encryption == Makai::Pack::Encryption::PE_NO_ENCRYPTION;
-		else if (encName == "gcm-aes256")	mode.encryption == Makai::Pack::Encryption::PE_GCM_AES256;
+		if (encName == "none")				mode.encryption = Makai::Pack::Encryption::PE_NO_ENCRYPTION;
+		else if (encName == "gcm-aes256")	mode.encryption = Makai::Pack::Encryption::PE_GCM_AES256;
 		else throw Makai::Error::InvalidValue("Invalid encryption scheme [" + encName + "]!");
 		auto const compName = cfg.fetchString("compress", "zip");
-		if (compName == "none")		mode.compression == Makai::Pack::Compression::PC_NO_COMPRESSION;
-		else if (compName == "zip")	mode.compression == Makai::Pack::Compression::PC_ZIP;
+		if (compName == "none")		mode.compression = Makai::Pack::Compression::PC_NO_COMPRESSION;
+		else if (compName == "zip")	mode.compression = Makai::Pack::Compression::PC_ZIP;
 		else throw Makai::Error::InvalidValue("Invalid compression scheme [" + compName + "]!");
 		mode.level = Makai::Math::clamp<usize>(cfg.fetchUnsigned("level", 9), 0, 9);
+		DEBUGLN("Args -> Mode { ", Makai::enumcast(mode.compression), ", ", Makai::enumcast(mode.encryption), ", ", mode.level, " }");
 		Makai::Pack::Archive pa;
 		pa.open(
 			getKey(cfg),
