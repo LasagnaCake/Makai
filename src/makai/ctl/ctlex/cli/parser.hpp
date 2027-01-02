@@ -37,9 +37,9 @@ namespace CLI {
 							opt.value = Data::Value::undefined();
 						else {
 							auto const str = Data::Value::StringType(args[current]);
-							if (str.isDecimal()) opt.value = toUInt64(args[current], 10);
-							else if (str.isHex()) opt.value = toUInt64(args[current], 16);
-							else opt.value = Data::Value::StringType(args[current]);
+							if (str.isDecimal())
+								opt.value = toUInt64(str, 10);
+							else opt.value = str;
 						}
 					} else if (opt.key == "--") {
 						StringList argx;
