@@ -11,7 +11,7 @@ CTL_NAMESPACE_BEGIN
 /// @tparam TChar Character type.
 /// @param c Character to check.
 /// @return Whether it is a hex character.
-template<Type::ASCII TChar>
+template<class TChar>
 constexpr bool isHexChar(TChar const& c) noexcept {
 	if (c >= '0' && c <= '9') return true;
 	if (c >= 'A' && c <= 'F') return true;
@@ -23,7 +23,7 @@ constexpr bool isHexChar(TChar const& c) noexcept {
 /// @tparam TChar Character type.
 /// @param c Character to check.
 /// @return Whether it is a whitespace character.
-template <Type::ASCII TChar>
+template <class TChar>
 constexpr bool isSpaceChar(TChar const& c) noexcept {
 	return (
 		c == ' '
@@ -39,7 +39,7 @@ constexpr bool isSpaceChar(TChar const& c) noexcept {
 /// @tparam TChar Character type.
 /// @param c Character to check.
 /// @return Whether it is a null character.
-template <Type::ASCII TChar>
+template <class TChar>
 constexpr bool isNullChar(TChar const& c) noexcept {
 	return (c == '\0');
 }
@@ -48,7 +48,7 @@ constexpr bool isNullChar(TChar const& c) noexcept {
 /// @tparam TChar Character type.
 /// @param c Character to check.
 /// @return Whether it is a null or whitespace character.
-template <Type::ASCII TChar>
+template <class TChar>
 constexpr bool isNullOrSpaceChar(TChar const& c) noexcept {
 	return isNullChar(c) || isSpaceChar(c);
 }
@@ -57,7 +57,7 @@ constexpr bool isNullOrSpaceChar(TChar const& c) noexcept {
 /// @tparam TChar Character type.
 /// @param c Character to check.
 /// @return Whether it is a new line character.
-template <Type::ASCII TChar>
+template <class TChar>
 constexpr bool isNewLineChar(TChar const& c) noexcept {
 	return (c == '\n' || c == '\r' || c == '\f');
 }
@@ -66,7 +66,7 @@ constexpr bool isNewLineChar(TChar const& c) noexcept {
 /// @tparam TChar Character type.
 /// @param c Character to check.
 /// @return Whether it is a bracket character.
-template <Type::ASCII TChar>
+template <class TChar>
 constexpr bool isBracketChar(TChar const& c) noexcept {
 	return (
 		c == '{' || c == '}'
@@ -78,7 +78,7 @@ constexpr bool isBracketChar(TChar const& c) noexcept {
 /// @tparam TChar Character type.
 /// @param c Character to check.
 /// @return Whether it is a parentheses character.
-template <Type::ASCII TChar>
+template <class TChar>
 constexpr bool isParensChar(TChar const& c) noexcept {
 	return (c == '(' || c == ')');
 }
@@ -87,7 +87,7 @@ constexpr bool isParensChar(TChar const& c) noexcept {
 /// @tparam TChar Character type.
 /// @param c Character to check.
 /// @return Whether it is a quote character.
-template <Type::ASCII TChar>
+template <class TChar>
 constexpr bool isQuoteChar(TChar const& c) noexcept {
 	return (c == '"' || c == '\'');
 }
@@ -96,7 +96,7 @@ constexpr bool isQuoteChar(TChar const& c) noexcept {
 /// @tparam TChar Character type.
 /// @param c Character to check.
 /// @return Whether it is a scope character.
-template <Type::ASCII TChar>
+template <class TChar>
 constexpr bool isScopeChar(TChar const& c) noexcept {
 	return isParensChar(c) || isBracketChar(c) || isQuoteChar(c) || c == '<' || c == '>';
 }
@@ -105,7 +105,7 @@ constexpr bool isScopeChar(TChar const& c) noexcept {
 /// @tparam TChar Character type.
 /// @param c Character to check.
 /// @return Whether it is a number character.
-template <Type::ASCII TChar>
+template <class TChar>
 constexpr bool isNumberChar(TChar const& c) noexcept {
 	return (c >= '0' && c <= '9');
 }
@@ -114,7 +114,7 @@ constexpr bool isNumberChar(TChar const& c) noexcept {
 /// @tparam TChar Character type.
 /// @param c Character to check.
 /// @return Whether it is a upercase letter character.
-template <Type::ASCII TChar>
+template <class TChar>
 constexpr bool isUppercaseChar(TChar const& c) noexcept {
 	return (c >= 'A' && c <= 'Z');
 }
@@ -123,7 +123,7 @@ constexpr bool isUppercaseChar(TChar const& c) noexcept {
 /// @tparam TChar Character type.
 /// @param c Character to check.
 /// @return Whether it is a lowercase letter character.
-template <Type::ASCII TChar>
+template <class TChar>
 constexpr bool isLowercaseChar(TChar const& c) noexcept {
 	return (c >= 'a' && c <= 'z');
 }
@@ -132,7 +132,7 @@ constexpr bool isLowercaseChar(TChar const& c) noexcept {
 /// @tparam TChar Character type.
 /// @param c Character to check.
 /// @return Whether it is a letter character.
-template <Type::ASCII TChar>
+template <class TChar>
 constexpr bool isLetterChar(TChar const& c) noexcept {
 	return isUppercaseChar(c) || isLowercaseChar(c);
 }
@@ -141,7 +141,7 @@ constexpr bool isLetterChar(TChar const& c) noexcept {
 /// @tparam TChar Character type.
 /// @param c Character to check.
 /// @return Whether it is an alphanumeric character.
-template <Type::ASCII TChar>
+template <class TChar>
 constexpr bool isAlphanumericChar(TChar const& c) noexcept {
 	return isLetterChar(c) || isNumberChar(c);
 }
@@ -150,7 +150,7 @@ constexpr bool isAlphanumericChar(TChar const& c) noexcept {
 /// @tparam TChar Character type.
 /// @param c Character to check.
 /// @return Whether it is an identifier name character.
-template <Type::ASCII TChar>
+template <class TChar>
 constexpr bool isIdentifierNameChar(TChar const& c) noexcept {
 	return isAlphanumericChar(c) || c == '_';
 }

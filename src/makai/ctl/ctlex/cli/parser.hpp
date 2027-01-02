@@ -35,8 +35,12 @@ namespace CLI {
 						++current;
 						if (current >= count)
 							opt.value = Data::Value::undefined();
-						else
-							opt.value = Data::Value::StringType(args[current]);
+						else {
+							auto const str = Data::Value::StringType(args[current]);
+							if (str.isDecimal()) opt.value = toUInt64(args[current], 10);
+							else if (str.isHex()) opt.value = toUInt64(args[current], 16);
+							else opt.value = Data::Value::StringType(args[current]);
+						}
 					} else if (opt.key == "--") {
 						StringList argx;
 						while (current < count)

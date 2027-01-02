@@ -1656,7 +1656,30 @@ namespace UTF {
 			return SelfType(String::fromBytes(bytes));
 		}
 
+		/// @brief Returns the string as lowercase.
+		/// @return Lowercase string.
+		constexpr SelfType lower() const {return transformed(toLowerImpl);	}
+		/// @brief Returns the string as uppercase.
+		/// @return Uppercase string.
+		constexpr SelfType upper() const {return transformed(toUpperImpl);	}
+
+		/// @brief Returns whether the string represents a decimal value.
+		/// @return Whether the string represents a decimal value.
+		constexpr bool isDecimal() const		{return validate(isDecimalImpl);		}
+		/// @brief Returns whether the string represents a hex value.
+		/// @return Whether the string represents a hex value.
+		constexpr bool isHex() const			{return validate(isHexImpl);			}
+		/// @brief Returns whether the string is composed fully of null or whitespace characters.
+		/// @return Whether the string is null or entirely whitespace.
+		constexpr bool isNullOrSpaces() const	{return validate(isNullOrSpaceImpl);	}
+
 	private:
+		constexpr static DataType toLowerImpl(DataType const& c)	{return toLowerChar<DataType>(c);		}
+		constexpr static DataType toUpperImpl(DataType const& c)	{return toUpperChar<DataType>(c);		}
+		constexpr static bool isHexImpl(DataType const& c)			{return isHexChar<DataType>(c);			}
+		constexpr static bool isDecimalChar(DataType const& c)		{return isNumberChar<DataType>(c);		}
+		constexpr static bool isNullOrSpaceImpl(DataType const& c)	{return isNullOrSpaceChar<DataType>(c);	}
+
 		constexpr void assertIsInBounds(IndexType const index) const {
 			if (index >= 0 && usize(index) > (size()-1)) outOfBoundsError(index);
 		}
